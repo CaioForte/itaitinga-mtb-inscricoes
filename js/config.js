@@ -7,6 +7,8 @@ window.MTB_CONFIG = {
   DISTANCE: "50 km",
   LOCATION: "Itaitinga – CE",
   USE_MOCK_API: true,
+  LOAD_CATEGORIES_FROM_API: true,
+  EVENT_ID: "MTB2026",
   API_BASE_URL: "https://api.itaitingamtbrace.com.br",
   CATEGORIES: [
     {
