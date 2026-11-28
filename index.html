@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Itaitinga MTB Race — Inscrições Oficiais</title>
+  <meta name="description" content="Portal oficial de inscrições do Itaitinga MTB Race. Percurso de 50 km em Itaitinga – CE." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Navegação -->
+  <header class="navbar">
+    <div class="container navbar-inner">
+      <a href="#inicio" class="brand" aria-label="Itaitinga MTB Race">
+        <span class="brand-badge">MTB</span>
+        <div class="brand-text">
+          <span class="brand-title">ITAITINGA</span>
+          <span class="brand-sub">MTB RACE</span>
+        </div>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Menu principal">
+        <a href="#prova">A Prova</a>
+        <a href="#categorias">Categorias</a>
+        <a href="#regulamento">Regulamento</a>
+        <a href="#consulta">Consultar Inscrição</a>
+        <a href="#inscricao" class="btn btn-primary btn-sm">Inscrever-se</a>
+      </nav>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. Página Inicial (Hero) -->
+    <section id="inicio" class="hero">
+      <div class="hero-media">
+        <img
+          src="https://images.unsplash.com/photo-1544191696-102dbdaeeaa0?auto=format&fit=crop&w=1920&q=80"
+          alt="Atleta de Mountain Bike em trilha"
+          loading="eager"
+        />
+        <div class="hero-overlay"></div>
+      </div>
+
+      <div class="container hero-content">
+        <div class="hero-tag">
+          <span class="dot"></span>
+          <span>ITAITINGA – CE • 50 KM</span>
+        </div>
+
+        <h1 class="hero-title">
+          ITAITINGA<br />
+          <span class="text-accent">MTB RACE</span>
+        </h1>
+
+        <p class="hero-lead">
+          Desafio de mountain bike em Itaitinga – CE. Escolha sua categoria, preencha seus dados e garanta sua participação.
+        </p>
+
+        <div class="hero-actions">
+          <a href="#inscricao" class="btn btn-primary btn-lg">
+            Realizar Inscrição
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </a>
+          <a href="#consulta" class="btn btn-secondary btn-lg">
+            Consultar Inscrição
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Informações da Prova -->
+    <section id="prova" class="section section-border">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">DADOS OFICIAIS</span>
+          <h2 class="section-title">INFORMAÇÕES DA PROVA</h2>
+        </div>
+
+        <div class="info-grid">
+          <article class="info-card">
+            <div class="info-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/></svg>
+            </div>
+            <div class="info-body">
+              <span class="info-label">PERCURSO OFICIAL</span>
+              <strong class="info-value">50 km</strong>
+              <p class="info-desc">Trajeto único para todas as categorias oficiais da competição.</p>
+            </div>
+          </article>
+
+          <article class="info-card">
+            <div class="info-icon">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <div class="info-body">
+              <span class="info-label">LOCALIZAÇÃO</span>
+              <strong class="info-value">Itaitinga – CE</strong>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Itaitinga%2C+CE"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="map-link"
+              >
+                Abrir localização no Google Maps
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7"/><path d="M7 7h10v10"/></svg>
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Categorias Disponíveis -->
+    <section id="categorias" class="section section-alt section-border">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">MODALIDADES</span>
+          <h2 class="section-title">CATEGORIAS DISPONÍVEIS</h2>
+          <p class="section-subtitle">Selecione uma categoria abaixo ou escolha diretamente na lista do formulário de inscrição.</p>
+        </div>
+
+        <div class="categories-grid" id="categoriesGrid">
+          <!-- Renderizado via js/app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Regulamento -->
+    <section id="regulamento" class="section section-border">
+      <div class="container">
+        <div class="reg-banner">
+          <div class="reg-info">
+            <span class="eyebrow">DOCUMENTO OFICIAL</span>
+            <h2 class="section-title">REGULAMENTO DA PROVA</h2>
+            <p class="reg-text">
+              Consulte as diretrizes gerais, obrigatoriedades de segurança e normas técnicas do Itaitinga MTB Race antes de concluir sua inscrição.
+            </p>
+          </div>
+
+          <div class="reg-actions">
+            <button type="button" class="btn btn-secondary" id="btnViewReg">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              Visualizar Regulamento
+            </button>
+            <a
+              href="./assets/docs/regulamento-oficial.pdf"
+              download="Regulamento-Itaitinga-MTB-Race.pdf"
+              class="btn btn-primary"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Baixar PDF
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5 & 6. Formulário de Inscrição (Categoria em Lista + Dados Unificados) -->
+    <section id="inscricao" class="section section-alt section-border">
+      <div class="container container-narrow">
+        <div class="section-header">
+          <span class="eyebrow">PARTICIPE</span>
+          <h2 class="section-title">FICHA DE INSCRIÇÃO</h2>
+          <p class="section-subtitle">Selecione a categoria na lista e preencha os dados solicitados. Para duplas, informe os dois atletas.</p>
+        </div>
+
+        <!-- Stepper em 3 etapas -->
+        <div class="stepper" role="navigation" aria-label="Etapas da inscrição">
+          <div class="step active" data-step="1">
+            <span class="step-num">1</span>
+            <span class="step-label">Categoria e Dados</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step" data-step="2">
+            <span class="step-num">2</span>
+            <span class="step-label">Revisão</span>
+          </div>
+          <div class="step-line"></div>
+          <div class="step" data-step="3">
+            <span class="step-num">3</span>
+            <span class="step-label">Pagamento</span>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <form id="registrationForm" novalidate>
+            <!-- Etapa 1: Lista de Categorias + Dados dos Atletas -->
+            <div class="form-step active" id="step1">
+              <div class="category-select-wrapper">
+                <div class="field field-full">
+                  <label for="categorySelect" class="category-select-label">Categoria da Prova *</label>
+                  <select id="categorySelect" name="categorySelect" class="category-select-input" required>
+                    <option value="">Selecione a categoria...</option>
+                    <!-- Opções populadas via js/app.js -->
+                  </select>
+                  <span class="category-hint" id="categoryHint">Escolha sua categoria na lista acima.</span>
+                </div>
+              </div>
+
+              <!-- Atleta 1 -->
+              <fieldset class="athlete-fieldset">
+                <legend id="athlete1Legend">Dados do Atleta</legend>
+                <div class="fields-grid">
+                  <div class="field field-full">
+                    <label for="a1Nome">Nome Completo *</label>
+                    <input type="text" id="a1Nome" name="a1Nome" placeholder="Ex: João da Silva" required />
+                  </div>
+
+                  <div class="field">
+                    <label for="a1Cpf">CPF *</label>
+                    <input type="text" id="a1Cpf" name="a1Cpf" placeholder="000.000.000-00" maxlength="14" inputmode="numeric" required />
+                  </div>
+
+                  <div class="field">
+                    <label for="a1Nascimento">Data de Nascimento *</label>
+                    <input type="date" id="a1Nascimento" name="a1Nascimento" required />
+                  </div>
+
+                  <div class="field">
+                    <label for="a1Sexo">Sexo *</label>
+                    <select id="a1Sexo" name="a1Sexo" required>
+                      <option value="">Selecione</option>
+                      <option value="Masculino">Masculino</option>
+                      <option value="Feminino">Feminino</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="a1Telefone">Telefone / WhatsApp *</label>
+                    <input type="tel" id="a1Telefone" name="a1Telefone" placeholder="(85) 99999-9999" maxlength="15" inputmode="tel" required />
+                  </div>
+
+                  <div class="field">
+                    <label for="a1Email">E-mail *</label>
+                    <input type="email" id="a1Email" name="a1Email" placeholder="atleta@email.com" required />
+                  </div>
+
+                  <div class="field">
+                    <label for="a1Cidade">Cidade / UF *</label>
+                    <input type="text" id="a1Cidade" name="a1Cidade" placeholder="Itaitinga - CE" required />
+                  </div>
+
+                  <div class="field field-full">
+                    <label for="a1Equipe">Equipe / Assessoria (opcional)</label>
+                    <input type="text" id="a1Equipe" name="a1Equipe" placeholder="Nome da equipe ou independente" />
+                  </div>
+                </div>
+              </fieldset>
+
+              <!-- Atleta 2 (Exibido automaticamente quando a lista seleciona uma categoria em Dupla) -->
+              <fieldset class="athlete-fieldset hidden" id="athlete2Fieldset">
+                <legend>Dados do Atleta 2 (Parceiro de Dupla)</legend>
+                <div class="fields-grid">
+                  <div class="field field-full">
+                    <label for="a2Nome">Nome Completo *</label>
+                    <input type="text" id="a2Nome" name="a2Nome" placeholder="Nome completo do segundo atleta" />
+                  </div>
+
+                  <div class="field">
+                    <label for="a2Cpf">CPF *</label>
+                    <input type="text" id="a2Cpf" name="a2Cpf" placeholder="000.000.000-00" maxlength="14" inputmode="numeric" />
+                  </div>
+
+                  <div class="field">
+                    <label for="a2Nascimento">Data de Nascimento *</label>
+                    <input type="date" id="a2Nascimento" name="a2Nascimento" />
+                  </div>
+
+                  <div class="field">
+                    <label for="a2Sexo">Sexo *</label>
+                    <select id="a2Sexo" name="a2Sexo">
+                      <option value="">Selecione</option>
+                      <option value="Masculino">Masculino</option>
+                      <option value="Feminino">Feminino</option>
+                    </select>
+                  </div>
+
+                  <div class="field">
+                    <label for="a2Telefone">Telefone / WhatsApp *</label>
+                    <input type="tel" id="a2Telefone" name="a2Telefone" placeholder="(85) 99999-9999" maxlength="15" inputmode="tel" />
+                  </div>
+
+                  <div class="field">
+                    <label for="a2Email">E-mail *</label>
+                    <input type="email" id="a2Email" name="a2Email" placeholder="parceiro@email.com" />
+                  </div>
+
+                  <div class="field">
+                    <label for="a2Cidade">Cidade / UF *</label>
+                    <input type="text" id="a2Cidade" name="a2Cidade" placeholder="Itaitinga - CE" />
+                  </div>
+                </div>
+              </fieldset>
+
+              <div class="form-error" id="step1Error" role="alert"></div>
+
+              <div class="form-footer right">
+                <button type="button" class="btn btn-primary" id="btnToStep2">
+                  Revisar Inscrição
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Etapa 2: Revisão -->
+            <div class="form-step" id="step2">
+              <h3 class="step-title">Revise os dados antes de confirmar</h3>
+              <div class="review-box" id="reviewContent">
+                <!-- Preenchido dinamicamente -->
+              </div>
+
+              <label class="checkbox-agree">
+                <input type="checkbox" id="acceptTerms" />
+                <span>Declaro que li e concordo com o Regulamento Oficial do Itaitinga MTB Race e confirmo a veracidade dos dados informados.</span>
+              </label>
+
+              <div class="form-error" id="step2Error" role="alert"></div>
+
+              <div class="form-footer space-between">
+                <button type="button" class="btn btn-secondary" id="btnBackToStep1">Editar Dados</button>
+                <button type="submit" class="btn btn-primary" id="btnConfirmRegistration">
+                  Confirmar Inscrição
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <!-- Etapa 3: Confirmação e Pagamento (InfinitePay) -->
+          <div class="form-step" id="step3">
+            <div class="payment-box">
+              <div class="status-pill status-pending" id="regStatusBadge">
+                AGUARDANDO PAGAMENTO
+              </div>
+
+              <h3 class="payment-title">Inscrição Registrada</h3>
+              <p class="payment-desc">
+                Sua pré-inscrição foi registrada com protocolo <strong id="regProtocol">—</strong>. A confirmação oficial da vaga ocorrerá após a validação do pagamento pela <strong>InfinitePay</strong>.
+              </p>
+
+              <div class="payment-summary" id="paymentSummary">
+                <!-- Resumo do protocolo -->
+              </div>
+
+              <div class="payment-actions" id="paymentActionsArea">
+                <button type="button" class="btn btn-primary btn-lg" id="btnProceedInfinitePay">
+                  Prosseguir para Pagamento (InfinitePay)
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnSimulateWebhook">
+                  Simular Confirmação de Pagamento (Ambiente de Teste)
+                </button>
+              </div>
+
+              <div class="form-footer center">
+                <button type="button" class="btn-link" id="btnNewRegistration">Realizar outra inscrição</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Consulta de Inscrição -->
+    <section id="consulta" class="section">
+      <div class="container container-narrow">
+        <div class="section-header">
+          <span class="eyebrow">ACOMPANHAMENTO</span>
+          <h2 class="section-title">CONSULTA DE INSCRIÇÃO</h2>
+          <p class="section-subtitle">Informe o CPF do atleta ou o número de protocolo para verificar a situação da inscrição e do pagamento.</p>
+        </div>
+
+        <form class="lookup-form" id="lookupForm">
+          <input
+            type="text"
+            id="lookupInput"
+            placeholder="Digite o CPF (000.000.000-00) ou Protocolo (MTB-2026-...)"
+            aria-label="CPF ou Protocolo"
+            required
+          />
+          <button type="submit" class="btn btn-primary">Consultar</button>
+        </form>
+
+        <div class="lookup-hint">
+          Ambiente de demonstração: teste com o CPF <code>000.000.000-00</code> ou com um cadastro feito acima.
+        </div>
+
+        <div id="lookupResult" class="lookup-result" aria-live="polite"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>ITAITINGA MTB RACE</strong>
+        <span>Percurso 50 km • Itaitinga – CE</span>
+      </div>
+      <div class="footer-copy">
+        Portal Oficial de Inscrições • Todos os direitos reservados.
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal do Regulamento -->
+  <div class="modal-backdrop" id="regModal" aria-hidden="true" role="dialog" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="modalTitle">Regulamento Oficial — Itaitinga MTB Race</h3>
+        <button type="button" class="modal-close" id="btnCloseModal" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body">
+        <iframe
+          src="./assets/docs/regulamento-oficial.pdf"
+          title="Visualizador do Regulamento Oficial"
+          class="pdf-frame"
+        ></iframe>
+      </div>
+      <div class="modal-footer">
+        <a
+          href="./assets/docs/regulamento-oficial.pdf"
+          download="Regulamento-Itaitinga-MTB-Race.pdf"
+          class="btn btn-primary"
+        >
+          Baixar PDF Oficial
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script src="./js/config.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
