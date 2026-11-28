@@ -43,7 +43,7 @@
     const cfg = window.MTB_CONFIG;
     if (!cfg.LOAD_CATEGORIES_FROM_API || !cfg.API_BASE_URL) return;
     try {
-      const url = cfg.API_BASE_URL.replace(/\\/$/, "") + "/public/categories?evento=" + encodeURIComponent(cfg.EVENT_ID || "MTB2026");
+      const url = cfg.API_BASE_URL.replace(/\/$/, "") + "/public/categories?evento=" + encodeURIComponent(cfg.EVENT_ID || "MTB2026");
       const response = await fetch(url, { headers: { "Accept": "application/json" } });
       const result = await response.json();
       if (!response.ok || !result.sucesso || !Array.isArray(result.dados?.categorias)) {
