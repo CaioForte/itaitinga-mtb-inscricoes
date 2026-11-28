@@ -2,8 +2,8 @@
  * Controlador principal da interface Itaitinga MTB Race.
  * Fluxo com lista de seleção de categorias integrada diretamente ao formulário.
  */
-(function () {
-  const { CATEGORIES } = window.MTB_CONFIG;
+(async function () {
+  let CATEGORIES = [...window.MTB_CONFIG.CATEGORIES];
   let selectedCategory = null;
   let currentStep = 1;
   let lastCreatedRecord = null;
@@ -37,6 +37,22 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  async function carregarCategoriasPublicas() {
+    const cfg = window.MTB_CONFIG;
+    if (!cfg.LOAD_CATEGORIES_FROM_API || !cfg.API_BASE_URL) return;
+    try {
+      const url = cfg.API_BASE_URL.replace(/\/$/, "") + "/public/categories?evento=" + encodeURIComponent(cfg.EVENT_ID || "MTB2026");
+      const response = await fetch(url, { headers: { "Accept": "application/json" } });
+      const result = await response.json();
+      if (!response.ok || !result.sucesso || !Array.isArray(result.dados?.categorias)) {
+        throw new Error(result.mensagem || "Não foi possível carregar as categorias.");
+      }
+      CATEGORIES = result.dados.categorias;
+    } catch (error) {
+      console.error("Falha ao carregar categorias do evento; mantendo categorias locais:", error);
+    }
   }
 
   // Renderiza vitrine de categorias e popula o <select> em lista no formulário
@@ -74,6 +90,10 @@
       categoryHint.classList.remove("is-team");
       athlete1Legend.textContent = "Dados do Atleta";
       athlete2Fieldset.classList.add("hidden");
+      ["a2Nome", "a2Cpf", "a2Nascimento", "a2Sexo", "a2Telefone", "a2Email", "a2Cidade"].forEach((id) => {
+        const field = document.getElementById(id);
+        if (field) field.required = false;
+      });
       return;
     }
 
@@ -82,11 +102,19 @@
       categoryHint.classList.add("is-team");
       athlete1Legend.textContent = "Dados do Atleta 1 (Responsável)";
       athlete2Fieldset.classList.remove("hidden");
+      ["a2Nome", "a2Cpf", "a2Nascimento", "a2Sexo", "a2Telefone", "a2Email", "a2Cidade"].forEach((id) => {
+        const field = document.getElementById(id);
+        if (field) field.required = true;
+      });
     } else {
       categoryHint.textContent = `Modalidade individual (${selectedCategory.name}) • Percurso 50 km.`;
       categoryHint.classList.remove("is-team");
       athlete1Legend.textContent = "Dados do Atleta";
       athlete2Fieldset.classList.add("hidden");
+      ["a2Nome", "a2Cpf", "a2Nascimento", "a2Sexo", "a2Telefone", "a2Email", "a2Cidade"].forEach((id) => {
+        const field = document.getElementById(id);
+        if (field) field.required = false;
+      });
     }
   }
 
@@ -149,6 +177,16 @@
       return "Informe um e-mail válido para o Atleta 1.";
     }
 
+    if (!data.isTeam) {
+      const composicaoIndividual = String(selectedCategory.composition || "LIVRE").toUpperCase();
+      if (composicaoIndividual === "MASCULINA" && a1.sexo !== "Masculino") {
+        return "Esta categoria é exclusiva para atletas do sexo masculino.";
+      }
+      if (composicaoIndividual === "FEMININA" && a1.sexo !== "Feminino") {
+        return "Esta categoria é exclusiva para atletas do sexo feminino.";
+      }
+    }
+
     if (data.isTeam && data.athlete2) {
       const a2 = data.athlete2;
       if (!a2.nome || a2.cpf.replace(/\D/g, "").length !== 11 || !a2.nascimento || !a2.sexo || !a2.telefone || !a2.email || !a2.cidade) {
@@ -157,11 +195,15 @@
       if (a1.cpf.replace(/\D/g, "") === a2.cpf.replace(/\D/g, "")) {
         return "Os CPFs dos dois integrantes da dupla não podem ser iguais.";
       }
-      if (selectedCategory.id === "dupla-mista" && a1.sexo === a2.sexo) {
+      const composicao = String(selectedCategory.composition || "LIVRE").toUpperCase();
+      if (composicao === "MISTA" && a1.sexo === a2.sexo) {
         return "Na categoria Dupla Mista, os integrantes devem ser um do sexo masculino e outro do sexo feminino.";
       }
-      if (selectedCategory.id === "dupla-masculina" && (a1.sexo !== "Masculino" || a2.sexo !== "Masculino")) {
-        return "Na categoria Dupla Masculina, ambos os atletas devem ser do sexo masculino.";
+      if (composicao === "MASCULINA" && (a1.sexo !== "Masculino" || a2.sexo !== "Masculino")) {
+        return "Nesta categoria, ambos os atletas devem ser do sexo masculino.";
+      }
+      if (composicao === "FEMININA" && (a1.sexo !== "Feminino" || a2.sexo !== "Feminino")) {
+        return "Nesta categoria, ambas as atletas devem ser do sexo feminino.";
       }
     }
     return null;
@@ -236,7 +278,8 @@
     `;
   }
 
-  // Inicialização
+  // Inicialização: busca as categorias configuradas no ADM antes de montar o formulário.
+  await carregarCategoriasPublicas();
   renderCategories();
 
   // Menu mobile
