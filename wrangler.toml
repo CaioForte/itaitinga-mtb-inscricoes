@@ -1,0 +1,7 @@
+name = "itaitinga-mtb-inscricoes"
+compatibility_date = "2026-11-28"
+pages_build_output_dir = "."
+
+# O frontend será publicado no Cloudflare Pages.
+# A ligação com o Worker da API será configurada após a implementação
+# das rotas públicas e a validação em ambiente de testes.
