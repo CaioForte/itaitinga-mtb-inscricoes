@@ -378,7 +378,7 @@
     box.innerHTML='<div class="result-card">Buscando inscrição...</div>';
 
     try {
-      const response=await fetch(cfg.API_BASE_URL.replace(/\\/$/,"")+"/public/registration-lookup",{
+      const response=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-lookup",{
         method:"POST",
         headers:{"Content-Type":"application/json","Accept":"application/json"},
         body:JSON.stringify({evento:cfg.EVENT_ID,cpf})
@@ -404,7 +404,7 @@
               <strong>Inscrição localizada</strong>
               <div class="lookup-hint">${escapeHTML(data.categoria || "Categoria não informada")}</div>
             </div>
-            <span class="status-pill ${statusPagamento==="PAGO" ? "status-confirmed" : "status-pending"}">${escapeHTML(pagamentoLabel)}</span>
+            <span class="status-pill">${escapeHTML(pagamentoLabel)}</span>
           </div>
           <p><strong>${escapeHTML(inscricaoLabel)}</strong></p>
           <h4>${data.dupla ? "Atletas da dupla" : "Atleta"}</h4>
