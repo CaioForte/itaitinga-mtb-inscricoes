@@ -1139,3 +1139,55 @@ body {
   .cat-card { padding: 1.4rem; }
   .form-card { border-radius: 16px; }
 }
+
+
+/* Detalhes em laranja — contraste e energia da prova */
+:root {
+  --accent-orange: #ff8a24;
+  --accent-orange-soft: rgba(255, 138, 36, .12);
+  --accent-orange-border: rgba(255, 138, 36, .32);
+}
+
+.hero-tag {
+  border-color: var(--accent-orange-border);
+}
+.hero-tag .dot {
+  background-color: var(--accent-orange);
+  box-shadow: 0 0 12px rgba(255, 138, 36, .55);
+}
+
+.eyebrow {
+  color: var(--accent-orange);
+}
+
+.info-card:nth-child(even) .info-icon {
+  color: var(--accent-orange);
+  background-color: var(--accent-orange-soft);
+}
+
+.map-link {
+  color: var(--accent-orange);
+}
+
+.map-link:hover {
+  color: #ffad61;
+}
+
+.reg-banner {
+  border-left: 4px solid var(--accent-orange);
+}
+
+.btn-secondary:hover {
+  border-color: var(--accent-orange-border);
+}
+
+.cat-card:hover {
+  border-color: var(--accent-orange);
+  box-shadow: 0 16px 36px rgba(0,0,0,.28), 0 0 0 1px rgba(255,138,36,.1);
+}
+
+@media (max-width: 680px) {
+  .reg-banner {
+    border-left-width: 3px;
+  }
+}
