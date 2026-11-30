@@ -4,8 +4,11 @@
  */
 (async function () {
   const cfg = window.MTB_CONFIG;
+  const currentYear = new Date().getFullYear();
   const heroYear = document.getElementById("heroYear");
-  if (heroYear) heroYear.textContent = new Date().getFullYear();
+  const footerYear = document.getElementById("footerYear");
+  if (heroYear) heroYear.textContent = currentYear;
+  if (footerYear) footerYear.textContent = currentYear;
   let categories = [];
   let selectedCategory = null;
   let lastCreatedRecord = null;
