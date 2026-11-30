@@ -193,7 +193,7 @@
             <div class="form-step active" id="step1">
               <div class="category-select-wrapper">
                 <div class="field field-full">
-                  <label for="categorySelect" class="category-select-label">Categoria da Prova *</label>
+                  <label for="categorySelect" class="category-select-label">Categoria (Valor) *</label>
                   <select id="categorySelect" name="categorySelect" class="category-select-input" required>
                     <option value="">Selecione a categoria...</option>
                     <!-- Opções populadas via js/app.js -->
@@ -241,8 +241,16 @@
                   </div>
 
                   <div class="field">
-                    <label for="a1Cidade">Cidade / UF *</label>
-                    <input type="text" id="a1Cidade" name="a1Cidade" placeholder="Itaitinga - CE" required />
+                    <label for="a1Estado">Estado (UF) *</label>
+                    <select id="a1Estado" name="a1Estado" required><option value="">Selecione o estado</option></select>
+                  </div>
+                  <div class="field">
+                    <label for="a1Cidade">Cidade *</label>
+                    <select id="a1Cidade" name="a1Cidade" required disabled><option value="">Selecione primeiro o estado</option></select>
+                  </div>
+                  <div class="field">
+                    <label for="a1Pcd">Pessoa com deficiência (PCD) *</label>
+                    <select id="a1Pcd" name="a1Pcd" required><option value="NAO">Não</option><option value="SIM">Sim</option></select>
                   </div>
 
                   <div class="field field-full">
@@ -291,11 +299,21 @@
                   </div>
 
                   <div class="field">
-                    <label for="a2Cidade">Cidade / UF *</label>
-                    <input type="text" id="a2Cidade" name="a2Cidade" placeholder="Itaitinga - CE" />
+                    <label for="a2Estado">Estado (UF) *</label>
+                    <select id="a2Estado" name="a2Estado"><option value="">Selecione o estado</option></select>
+                  </div>
+                  <div class="field">
+                    <label for="a2Cidade">Cidade *</label>
+                    <select id="a2Cidade" name="a2Cidade" disabled><option value="">Selecione primeiro o estado</option></select>
+                  </div>
+                  <div class="field">
+                    <label for="a2Pcd">Pessoa com deficiência (PCD) *</label>
+                    <select id="a2Pcd" name="a2Pcd"><option value="NAO">Não</option><option value="SIM">Sim</option></select>
                   </div>
                 </div>
               </fieldset>
+
+              <div id="registrationDocuments" class="registration-documents" hidden></div>
 
               <div class="form-error" id="step1Error" role="alert"></div>
 
@@ -350,9 +368,7 @@
                 <button type="button" class="btn btn-primary btn-lg" id="btnProceedInfinitePay">
                   Prosseguir para Pagamento (InfinitePay)
                 </button>
-                <button type="button" class="btn btn-secondary btn-sm" id="btnSimulateWebhook">
-                  Simular Confirmação de Pagamento (Ambiente de Teste)
-                </button>
+
               </div>
 
               <div class="form-footer center">
@@ -385,7 +401,7 @@
         </form>
 
         <div class="lookup-hint">
-          Ambiente de demonstração: teste com o CPF <code>000.000.000-00</code> ou com um cadastro feito acima.
+Consulte a situação da sua inscrição utilizando o CPF ou protocolo informado no cadastro.
         </div>
 
         <div id="lookupResult" class="lookup-result" aria-live="polite"></div>
