@@ -1191,3 +1191,45 @@ body {
     border-left-width: 3px;
   }
 }
+
+
+/* Cartões de categoria: laranja apenas como pequeno destaque no preço */
+.hero-tag { border-color: rgba(183, 227, 75, .38); }
+.hero-tag .dot { background-color: var(--accent); box-shadow: none; }
+.eyebrow { color: var(--accent); }
+.info-card:nth-child(even) .info-icon {
+  color: var(--accent);
+  background-color: rgba(183, 227, 75, .13);
+}
+.map-link { color: var(--accent); }
+.map-link:hover { color: var(--accent-hover); }
+.reg-banner { border-left: 1px solid rgba(183, 227, 75, .2); }
+.btn-secondary:hover { border-color: var(--text-secondary); }
+.cat-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 16px 36px rgba(0,0,0,.28), 0 0 0 1px rgba(183,227,75,.12);
+}
+.cat-price {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 1px;
+  margin-top: .85rem;
+  padding: .45rem .75rem;
+  border-left: 2px solid rgba(255, 138, 36, .55);
+  border-radius: 0 7px 7px 0;
+  background: rgba(255, 138, 36, .055);
+}
+.cat-price-label {
+  color: var(--text-muted);
+  font-size: .68rem;
+  font-weight: 600;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.cat-price strong {
+  color: #ffad61;
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
