@@ -210,11 +210,24 @@
     };
   }
 
+  function calcularIdade(dataNascimento) {
+    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(dataNascimento || "")) return null;
+    const [ano,mes,dia] = dataNascimento.split("-").map(Number);
+    const hoje = new Date();
+    let idade = hoje.getFullYear() - ano;
+    if (hoje.getMonth()+1 < mes || (hoje.getMonth()+1 === mes && hoje.getDate() < dia)) idade--;
+    const data = new Date(ano,mes-1,dia);
+    if (data.getFullYear() !== ano || data.getMonth() !== mes-1 || data.getDate() !== dia || data > new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate())) return null;
+    return idade;
+  }
+
   function validarAtleta(a,n) {
     if (!a.nome || !validarCPF(a.cpf) || !a.dataNascimento || !a.sexo || !a.telefone || !a.email || !a.estado || !a.cidade) {
-      return `Preencha corretamente todos os campos obrigatórios do atleta ${n}, incluindo um CPF válido.`;
+      return `Confira os campos obrigatórios do atleta ${n}. Verifique se o CPF e os demais dados foram preenchidos corretamente.`;
     }
-    if (!a.email.includes("@")) return `Informe um e-mail válido para o atleta ${n}.`;
+    if (calcularIdade(a.dataNascimento) === null) return `Informe uma data de nascimento válida para o atleta ${n}.`;
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(a.email)) return `Informe um e-mail válido para o atleta ${n}.`;
+    if (a.telefone.replace(/\\D/g,"").length < 10) return `Informe um telefone válido para o atleta ${n}.`;
     return null;
   }
 
@@ -228,6 +241,13 @@
     if (!selectedCategory) return "Selecione uma categoria.";
     let error = validarAtleta(data.athlete1,1);
     if (error) return error;
+    const idadeMaxima = selectedCategory.maxAge == null ? null : Number(selectedCategory.maxAge);
+    for (const [atleta,n] of (data.isTeam ? [[data.athlete1,1],[data.athlete2,2]] : [[data.athlete1,1]])) {
+      const idade = calcularIdade(atleta.dataNascimento);
+      if (idadeMaxima !== null && Number.isFinite(idadeMaxima) && idade > idadeMaxima) {
+        return `O atleta ${n} tem ${idade} anos e não atende ao limite de idade desta categoria (máximo de ${idadeMaxima} anos).`;
+      }
+    }
     const composition = String(selectedCategory.composition || "LIVRE").toUpperCase();
     if (!data.isTeam && ((composition === "MASCULINA" && data.athlete1.sexo !== "Masculino") ||
       (composition === "FEMININA" && data.athlete1.sexo !== "Feminino"))) {
@@ -314,12 +334,50 @@
     $("inscricao").scrollIntoView({behavior:"smooth"});
     setTimeout(()=>$("a1Nome").focus(),350);
   });
-  $("btnToStep2").addEventListener("click",() => {
+  async function verificarCpfCadastrado(cpf) {
+    const response = await fetch(cfg.API_BASE_URL.replace(/\\/$/,"")+"/public/registration-check", {
+      method:"POST",
+      headers:{"Content-Type":"application/json","Accept":"application/json"},
+      body:JSON.stringify({evento:cfg.EVENT_ID,cpf:String(cpf).replace(/\\D/g,"")})
+    });
+    const result = await response.json().catch(()=>({}));
+    if (!response.ok || !result.sucesso) throw new Error(result.mensagem || "Não foi possível verificar o CPF.");
+    return Boolean(result.dados?.jaCadastrado);
+  }
+
+  function direcionarParaConsulta(cpf) {
+    const input=$("lookupInput");
+    input.value=maskCPF(cpf);
+    $("lookupResult").innerHTML='<div class="result-card">Este CPF já possui cadastro no evento. Consulte abaixo a situação da inscrição.</div>';
+    $("consulta").scrollIntoView({behavior:"smooth"});
+    setTimeout(()=>$("lookupForm").requestSubmit(),450);
+  }
+
+  $("btnToStep2").addEventListener("click",async () => {
+    const button=$("btnToStep2");
+    const errorBox=$("step1Error");
     const data=coletarFormData(), error=validarFormulario(data);
-    $("step1Error").textContent=error || "";
-    if (error) return;
-    renderReview(data);
-    goToStep(2);
+    errorBox.textContent=error || "";
+    if (error) { errorBox.scrollIntoView({behavior:"smooth",block:"center"}); return; }
+    button.disabled=true;
+    const original=button.innerHTML;
+    button.textContent="VERIFICANDO DADOS...";
+    try {
+      for (const atleta of (data.isTeam ? [data.athlete1,data.athlete2] : [data.athlete1])) {
+        if (await verificarCpfCadastrado(atleta.cpf)) {
+          direcionarParaConsulta(atleta.cpf);
+          return;
+        }
+      }
+      renderReview(data);
+      goToStep(2);
+    } catch(err) {
+      errorBox.textContent=err.message || "Não foi possível validar os dados. Tente novamente.";
+      errorBox.scrollIntoView({behavior:"smooth",block:"center"});
+    } finally {
+      button.disabled=false;
+      button.innerHTML=original;
+    }
   });
   $("btnBackToStep1").addEventListener("click",()=>goToStep(1));
   $("registrationForm").addEventListener("submit",async e => {
