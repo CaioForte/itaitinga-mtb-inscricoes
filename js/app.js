@@ -1,449 +1,373 @@
 /**
- * Controlador principal da interface Itaitinga MTB Race.
- * Fluxo com lista de seleção de categorias integrada diretamente ao formulário.
+ * Portal público Itaitinga MTB Race.
+ * Consome as categorias e regras do ADM pela API compartilhada.
  */
 (async function () {
-  let CATEGORIES = [...window.MTB_CONFIG.CATEGORIES];
+  const cfg = window.MTB_CONFIG;
+  let categories = [];
   let selectedCategory = null;
-  let currentStep = 1;
   let lastCreatedRecord = null;
 
-  const categoriesGrid = document.getElementById("categoriesGrid");
-  const categorySelect = document.getElementById("categorySelect");
-  const categoryHint = document.getElementById("categoryHint");
-  const athlete2Fieldset = document.getElementById("athlete2Fieldset");
-  const athlete1Legend = document.getElementById("athlete1Legend");
+  const $ = id => document.getElementById(id);
+  const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+  }[ch]));
 
   function maskCPF(value) {
-    return value
-      .replace(/\D/g, "")
-      .slice(0, 11)
-      .replace(/(\d{3})(\d)/, "$1.$2")
-      .replace(/(\d{3})(\d)/, "$1.$2")
-      .replace(/(\d{3})(\d{1,2})$/, "$1-$2");
+    const d = String(value || "").replace(/\D/g, "").slice(0, 11);
+    return d.replace(/^(\d{3})(\d)/, "$1.$2")
+      .replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3")
+      .replace(/^(\d{3})\.(\d{3})\.(\d{3})(\d{1,2})$/, "$1.$2.$3-$4");
   }
-
   function maskPhone(value) {
-    return value
-      .replace(/\D/g, "")
-      .slice(0, 11)
-      .replace(/^(\d{2})(\d)/g, "($1) $2")
-      .replace(/(\d)(\d{4})$/, "$1-$2");
+    const d = String(value || "").replace(/\D/g, "").slice(0, 11);
+    if (d.length < 3) return d;
+    if (d.length < 7) return d.replace(/^(\d{2})(\d+)/, "($1) $2");
+    return d.replace(/^(\d{2})(\d{5})(\d{0,4})$/, "($1) $2-$3")
+      .replace(/^(\d{2})(\d{4})(\d{0,4})$/, "($1) $2-$3");
+  }
+  function validarCPF(value) {
+    const cpf = String(value || "").replace(/\D/g, "");
+    if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
+    let sum = 0;
+    for (let i=0;i<9;i++) sum += Number(cpf[i]) * (10-i);
+    let r = sum % 11, d1 = r < 2 ? 0 : 11-r;
+    if (d1 !== Number(cpf[9])) return false;
+    sum = 0;
+    for (let i=0;i<10;i++) sum += Number(cpf[i]) * (11-i);
+    r = sum % 11;
+    return (r < 2 ? 0 : 11-r) === Number(cpf[10]);
+  }
+  function dinheiro(value) {
+    return Number(value) > 0
+      ? Number(value).toLocaleString("pt-BR",{style:"currency",currency:"BRL"})
+      : "Valor indisponível";
   }
 
-  function escapeHTML(str) {
-    return String(str || "")
-      .replace(/&/g, "&amp;")
-      .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
-  }
-
-  async function carregarCategoriasPublicas() {
-    const cfg = window.MTB_CONFIG;
-    if (!cfg.LOAD_CATEGORIES_FROM_API || !cfg.API_BASE_URL) return;
-    try {
-      const url = cfg.API_BASE_URL.replace(/\/$/, "") + "/public/categories?evento=" + encodeURIComponent(cfg.EVENT_ID || "MTB2026");
-      const response = await fetch(url, { headers: { "Accept": "application/json" } });
-      const result = await response.json();
-      if (!response.ok || !result.sucesso || !Array.isArray(result.dados?.categorias)) {
-        throw new Error(result.mensagem || "Não foi possível carregar as categorias.");
-      }
-      CATEGORIES = result.dados.categorias;
-    } catch (error) {
-      console.error("Falha ao carregar categorias do evento; mantendo categorias locais:", error);
+  async function carregarCategorias() {
+    const url = cfg.API_BASE_URL.replace(/\/$/,"") + "/public/categories?evento=" + encodeURIComponent(cfg.EVENT_ID);
+    const response = await fetch(url, {headers:{Accept:"application/json"}});
+    const result = await response.json();
+    if (!response.ok || !result.sucesso || !Array.isArray(result.dados?.categorias)) {
+      throw new Error(result.mensagem || "Não foi possível carregar as categorias.");
     }
+    categories = result.dados.categorias;
   }
 
-  // Renderiza vitrine de categorias e popula o <select> em lista no formulário
   function renderCategories() {
-    categoriesGrid.innerHTML = CATEGORIES.map(
-      (cat) => `
+    $("categoriesGrid").innerHTML = categories.map(cat => `
       <article class="cat-card">
         <div>
           <span class="cat-type">${escapeHTML(cat.type)}</span>
           <h3 class="cat-name">${escapeHTML(cat.name)}</h3>
-          <p class="cat-meta">${escapeHTML(cat.description)}</p>
-          ${Number.isFinite(Number(cat.price)) && Number(cat.price) > 0 ? `
-            <div class="cat-price">
-              <span class="cat-price-label">Valor da inscrição</span>
-              <strong>${Number(cat.price).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong>
-            </div>
-          ` : ""}
+          <p class="cat-meta">${escapeHTML(cat.description || "")}</p>
+          <div class="cat-price"><span class="cat-price-label">Valor da inscrição</span>
+            <strong>${escapeHTML(dinheiro(cat.price))}</strong></div>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm" data-select-cat="${cat.id}">
-          Inscrever nesta categoria
-        </button>
-      </article>
-    `
-    ).join("");
+        <button type="button" class="btn btn-secondary btn-sm" data-select-cat="${escapeHTML(cat.id)}">Inscrever nesta categoria</button>
+      </article>`).join("");
 
-    const optionsHtml = CATEGORIES.map(
-      (cat) => `<option value="${cat.id}">${escapeHTML(cat.name)} — ${escapeHTML(cat.type)}</option>`
-    ).join("");
-
-    categorySelect.innerHTML = `<option value="">Selecione a categoria...</option>` + optionsHtml;
+    $("categorySelect").innerHTML = '<option value="">Selecione a categoria...</option>' +
+      categories.map(cat => `<option value="${escapeHTML(cat.id)}">${escapeHTML(cat.name)} (${escapeHTML(dinheiro(cat.price))})</option>`).join("");
   }
 
-  // Atualiza dinamicamente os campos do formulário conforme a categoria escolhida na lista
-  function handleCategoryChange(catId) {
-    selectedCategory = CATEGORIES.find((c) => c.id === catId) || null;
-    categorySelect.value = selectedCategory ? selectedCategory.id : "";
-    document.getElementById("step1Error").textContent = "";
+  async function carregarEstados() {
+    const response = await fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados");
+    if (!response.ok) throw new Error("Não foi possível carregar os estados.");
+    const estados = await response.json();
+    estados.sort((a,b) => a.nome.localeCompare(b.nome,"pt-BR"));
+    ["a1Estado","a2Estado"].forEach(id => {
+      const select = $(id);
+      select.innerHTML = '<option value="">Selecione o estado</option>' +
+        estados.map(e => `<option value="${escapeHTML(e.sigla)}">${escapeHTML(e.sigla)} - ${escapeHTML(e.nome)}</option>`).join("");
+    });
+  }
 
-    if (!selectedCategory) {
-      categoryHint.textContent = "Escolha sua categoria na lista acima.";
-      categoryHint.classList.remove("is-team");
-      athlete1Legend.textContent = "Dados do Atleta";
-      athlete2Fieldset.classList.add("hidden");
-      ["a2Nome", "a2Cpf", "a2Nascimento", "a2Sexo", "a2Telefone", "a2Email", "a2Cidade"].forEach((id) => {
-        const field = document.getElementById(id);
-        if (field) field.required = false;
-      });
+  async function carregarCidades(atleta, uf) {
+    const select = $("a"+atleta+"Cidade");
+    select.disabled = true;
+    select.innerHTML = '<option value="">Carregando cidades...</option>';
+    if (!uf) {
+      select.innerHTML = '<option value="">Selecione primeiro o estado</option>';
       return;
     }
-
-    if (selectedCategory.isTeam) {
-      categoryHint.textContent = `Modalidade em dupla (${selectedCategory.name}): preencha os dados dos dois integrantes abaixo.`;
-      categoryHint.classList.add("is-team");
-      athlete1Legend.textContent = "Dados do Atleta 1 (Responsável)";
-      athlete2Fieldset.classList.remove("hidden");
-      ["a2Nome", "a2Cpf", "a2Nascimento", "a2Sexo", "a2Telefone", "a2Email", "a2Cidade"].forEach((id) => {
-        const field = document.getElementById(id);
-        if (field) field.required = true;
-      });
-    } else {
-      categoryHint.textContent = `Modalidade individual (${selectedCategory.name}) • Percurso 50 km.`;
-      categoryHint.classList.remove("is-team");
-      athlete1Legend.textContent = "Dados do Atleta";
-      athlete2Fieldset.classList.add("hidden");
-      ["a2Nome", "a2Cpf", "a2Nascimento", "a2Sexo", "a2Telefone", "a2Email", "a2Cidade"].forEach((id) => {
-        const field = document.getElementById(id);
-        if (field) field.required = false;
-      });
+    try {
+      const r = await fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados/"+encodeURIComponent(uf)+"/municipios");
+      if (!r.ok) throw new Error("Falha ao consultar cidades.");
+      const cities = await r.json();
+      cities.sort((a,b) => a.nome.localeCompare(b.nome,"pt-BR"));
+      select.innerHTML = '<option value="">Selecione a cidade</option>' +
+        cities.map(c => `<option value="${escapeHTML(c.nome)}">${escapeHTML(c.nome)}</option>`).join("");
+      select.disabled = false;
+    } catch (e) {
+      select.innerHTML = '<option value="">Não foi possível carregar as cidades</option>';
+      select.disabled = true;
+      throw e;
     }
   }
 
-  function goToStep(step) {
-    currentStep = step;
-    document.querySelectorAll(".form-step").forEach((el, idx) => {
-      el.classList.toggle("active", idx + 1 === step);
+  function documentosCategoria() {
+    const docs = Array.isArray(selectedCategory?.requiredDocuments) ? [...selectedCategory.requiredDocuments] : [];
+    if (selectedCategory?.isLocal && !docs.includes("COMPROVANTE_RESIDENCIA")) docs.push("COMPROVANTE_RESIDENCIA");
+    return docs;
+  }
+  const docLabels = {
+    RG:"RG", CPF:"CPF", CERTIDAO:"Certidão", COMPROVANTE_RESIDENCIA:"Comprovante de residência"
+  };
+  function renderDocumentos() {
+    const area = $("registrationDocuments");
+    const docs = documentosCategoria();
+    if (!selectedCategory || !docs.length) {
+      area.hidden = true;
+      area.innerHTML = "";
+      return;
+    }
+    const dupla = Boolean(selectedCategory.isTeam);
+    const group = (athlete,title) => `
+      <div class="registration-documents-box">
+        <h3>${title}</h3>
+        ${docs.map(type => `
+          <label class="registration-document-item">
+            <small>${escapeHTML(docLabels[type] || type)} *</small>
+            <input type="file" data-document-type="${escapeHTML(type)}" data-athlete="${athlete}"
+              accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required>
+            <span class="registration-document-help">PDF, JPG, PNG ou WEBP — até 5 MB</span>
+          </label>`).join("")}
+      </div>`;
+    area.innerHTML = dupla
+      ? group(1,"DOCUMENTOS DO PRIMEIRO ATLETA") + group(2,"DOCUMENTOS DO SEGUNDO ATLETA")
+      : group(1,"DOCUMENTOS OBRIGATÓRIOS");
+    area.hidden = false;
+  }
+
+  function handleCategoryChange(id) {
+    selectedCategory = categories.find(c => String(c.id) === String(id)) || null;
+    $("categorySelect").value = selectedCategory?.id || "";
+    $("step1Error").textContent = "";
+    const dupla = Boolean(selectedCategory?.isTeam);
+    $("athlete2Fieldset").classList.toggle("hidden",!dupla);
+    $("athlete1Legend").textContent = dupla ? "Dados do Atleta 1 (Responsável)" : "Dados do Atleta";
+    $("categoryHint").textContent = !selectedCategory
+      ? "Escolha sua categoria na lista acima."
+      : dupla
+        ? `Categoria em dupla (${selectedCategory.name}): informe os dados dos dois atletas.`
+        : `Categoria individual (${selectedCategory.name}).`;
+    $("categoryHint").classList.toggle("is-team",dupla);
+    ["a2Nome","a2Cpf","a2Nascimento","a2Sexo","a2Telefone","a2Email","a2Estado","a2Cidade","a2Pcd"].forEach(id => {
+      const el = $(id);
+      el.required = dupla;
+      el.disabled = !dupla && id !== "a2Cidade";
+      if (!dupla) {
+        if (el.tagName === "SELECT") el.selectedIndex = 0;
+        else el.value = "";
+      }
     });
-    document.querySelectorAll(".stepper .step").forEach((el) => {
-      const s = Number(el.dataset.step);
-      el.classList.toggle("active", s === step);
-      el.classList.toggle("completed", s < step);
+    renderDocumentos();
+  }
+
+  function lerArquivo(file) {
+    return new Promise((resolve,reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error("Não foi possível ler um dos documentos."));
+      reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+      reader.readAsDataURL(file);
     });
   }
 
-  function collectFormData() {
-    const athlete1 = {
-      nome: document.getElementById("a1Nome").value.trim(),
-      cpf: document.getElementById("a1Cpf").value.trim(),
-      nascimento: document.getElementById("a1Nascimento").value,
-      sexo: document.getElementById("a1Sexo").value,
-      telefone: document.getElementById("a1Telefone").value.trim(),
-      email: document.getElementById("a1Email").value.trim(),
-      cidade: document.getElementById("a1Cidade").value.trim(),
-      equipe: document.getElementById("a1Equipe").value.trim() || "Independente"
-    };
-
-    let athlete2 = null;
-    if (selectedCategory && selectedCategory.isTeam) {
-      athlete2 = {
-        nome: document.getElementById("a2Nome").value.trim(),
-        cpf: document.getElementById("a2Cpf").value.trim(),
-        nascimento: document.getElementById("a2Nascimento").value,
-        sexo: document.getElementById("a2Sexo").value,
-        telefone: document.getElementById("a2Telefone").value.trim(),
-        email: document.getElementById("a2Email").value.trim(),
-        cidade: document.getElementById("a2Cidade").value.trim()
-      };
+  async function coletarDocumentos(athlete) {
+    const docs = [];
+    const inputs = Array.from(document.querySelectorAll(`input[data-document-type][data-athlete="${athlete}"]`));
+    for (const input of inputs) {
+      const file = input.files?.[0];
+      if (!file) throw new Error(`Anexe o documento obrigatório ${input.dataset.documentType} do atleta ${athlete}.`);
+      const allowed = ["application/pdf","image/jpeg","image/png","image/webp"];
+      if (file.size > 5*1024*1024 || !allowed.includes(file.type)) {
+        throw new Error(`O documento ${input.dataset.documentType} deve ser PDF, JPG, PNG ou WEBP e ter até 5 MB.`);
+      }
+      docs.push({tipo:input.dataset.documentType,nome:file.name,mimeType:file.type,arquivoBase64:await lerArquivo(file)});
     }
+    return docs;
+  }
 
+  function atleta(prefix) {
     return {
-      categoryId: selectedCategory ? selectedCategory.id : "",
-      categoryName: selectedCategory ? selectedCategory.name : "",
-      isTeam: selectedCategory ? selectedCategory.isTeam : false,
-      athlete1,
-      athlete2
+      nome:$(prefix+"Nome").value.trim(),
+      cpf:$(prefix+"Cpf").value.trim(),
+      dataNascimento:$(prefix+"Nascimento").value,
+      sexo:$(prefix+"Sexo").value,
+      telefone:$(prefix+"Telefone").value.trim(),
+      email:$(prefix+"Email").value.trim(),
+      estado:$(prefix+"Estado").value,
+      cidade:$(prefix+"Cidade").value,
+      pcd:$(prefix+"Pcd").value || "NAO",
+      equipe:prefix === "a1" ? ($("a1Equipe").value.trim() || "Independente") : ""
     };
   }
 
-  function validateStep1(data) {
-    if (!selectedCategory) {
-      return "Selecione uma categoria na lista antes de continuar.";
+  function validarAtleta(a,n) {
+    if (!a.nome || !validarCPF(a.cpf) || !a.dataNascimento || !a.sexo || !a.telefone || !a.email || !a.estado || !a.cidade) {
+      return `Preencha corretamente todos os campos obrigatórios do atleta ${n}, incluindo um CPF válido.`;
     }
+    if (!a.email.includes("@")) return `Informe um e-mail válido para o atleta ${n}.`;
+    return null;
+  }
 
-    const a1 = data.athlete1;
-    if (!a1.nome || a1.cpf.replace(/\D/g, "").length !== 11 || !a1.nascimento || !a1.sexo || !a1.telefone || !a1.email || !a1.cidade) {
-      return "Preencha todos os campos obrigatórios do Atleta 1 corretamente (incluindo CPF com 11 dígitos).";
-    }
-    if (!a1.email.includes("@")) {
-      return "Informe um e-mail válido para o Atleta 1.";
-    }
+  function coletarFormData() {
+    const a1 = atleta("a1");
+    const a2 = selectedCategory?.isTeam ? atleta("a2") : null;
+    return {categoryId:selectedCategory?.id,categoryName:selectedCategory?.name,isTeam:Boolean(selectedCategory?.isTeam),athlete1:a1,athlete2:a2};
+  }
 
-    if (!data.isTeam) {
-      const composicaoIndividual = String(selectedCategory.composition || "LIVRE").toUpperCase();
-      if (composicaoIndividual === "MASCULINA" && a1.sexo !== "Masculino") {
-        return "Esta categoria é exclusiva para atletas do sexo masculino.";
-      }
-      if (composicaoIndividual === "FEMININA" && a1.sexo !== "Feminino") {
-        return "Esta categoria é exclusiva para atletas do sexo feminino.";
+  function validarFormulario(data) {
+    if (!selectedCategory) return "Selecione uma categoria.";
+    let error = validarAtleta(data.athlete1,1);
+    if (error) return error;
+    const composition = String(selectedCategory.composition || "LIVRE").toUpperCase();
+    if (!data.isTeam && ((composition === "MASCULINA" && data.athlete1.sexo !== "Masculino") ||
+      (composition === "FEMININA" && data.athlete1.sexo !== "Feminino"))) {
+      return "O sexo informado não corresponde à composição desta categoria.";
+    }
+    if (data.isTeam) {
+      error = validarAtleta(data.athlete2,2);
+      if (error) return error;
+      if (data.athlete1.cpf.replace(/\D/g,"") === data.athlete2.cpf.replace(/\D/g,"")) return "Os CPFs dos dois atletas não podem ser iguais.";
+      if ((composition === "MISTA" && data.athlete1.sexo === data.athlete2.sexo) ||
+          (composition === "MASCULINA" && (data.athlete1.sexo !== "Masculino" || data.athlete2.sexo !== "Masculino")) ||
+          (composition === "FEMININA" && (data.athlete1.sexo !== "Feminino" || data.athlete2.sexo !== "Feminino"))) {
+        return "O sexo informado para os atletas não corresponde à composição da categoria.";
       }
     }
-
-    if (data.isTeam && data.athlete2) {
-      const a2 = data.athlete2;
-      if (!a2.nome || a2.cpf.replace(/\D/g, "").length !== 11 || !a2.nascimento || !a2.sexo || !a2.telefone || !a2.email || !a2.cidade) {
-        return "Preencha todos os campos obrigatórios do Atleta 2 (Parceiro de Dupla).";
-      }
-      if (a1.cpf.replace(/\D/g, "") === a2.cpf.replace(/\D/g, "")) {
-        return "Os CPFs dos dois integrantes da dupla não podem ser iguais.";
-      }
-      const composicao = String(selectedCategory.composition || "LIVRE").toUpperCase();
-      if (composicao === "MISTA" && a1.sexo === a2.sexo) {
-        return "Na categoria Dupla Mista, os integrantes devem ser um do sexo masculino e outro do sexo feminino.";
-      }
-      if (composicao === "MASCULINA" && (a1.sexo !== "Masculino" || a2.sexo !== "Masculino")) {
-        return "Nesta categoria, ambos os atletas devem ser do sexo masculino.";
-      }
-      if (composicao === "FEMININA" && (a1.sexo !== "Feminino" || a2.sexo !== "Feminino")) {
-        return "Nesta categoria, ambas as atletas devem ser do sexo feminino.";
+    const docs = documentosCategoria();
+    for (const n of (data.isTeam ? [1,2] : [1])) {
+      for (const type of docs) {
+        const input = document.querySelector(`input[data-document-type="${type}"][data-athlete="${n}"]`);
+        if (!input?.files?.[0]) return `Anexe o documento obrigatório ${docLabels[type] || type} do atleta ${n}.`;
       }
     }
     return null;
   }
 
+  function goToStep(step) {
+    document.querySelectorAll(".form-step").forEach((el,i) => el.classList.toggle("active",i+1===step));
+    document.querySelectorAll(".stepper .step").forEach(el => {
+      const n=Number(el.dataset.step);
+      el.classList.toggle("active",n===step);
+      el.classList.toggle("completed",n<step);
+    });
+  }
+
   function renderReview(data) {
-    const reviewContent = document.getElementById("reviewContent");
-    let html = `
-      <div class="review-group">
-        <h4>Categoria Escolhida</h4>
-        <div><strong>${escapeHTML(data.categoryName)}</strong> • Percurso 50 km</div>
-      </div>
-      <div class="review-group">
-        <h4>${data.isTeam ? "Atleta 1" : "Dados do Atleta"}</h4>
-        <div class="review-grid">
-          <div><span>Nome:</span> ${escapeHTML(data.athlete1.nome)}</div>
-          <div><span>CPF:</span> ${escapeHTML(data.athlete1.cpf)}</div>
-          <div><span>Nascimento:</span> ${escapeHTML(data.athlete1.nascimento)}</div>
-          <div><span>Sexo:</span> ${escapeHTML(data.athlete1.sexo)}</div>
-          <div><span>Telefone:</span> ${escapeHTML(data.athlete1.telefone)}</div>
-          <div><span>E-mail:</span> ${escapeHTML(data.athlete1.email)}</div>
-          <div><span>Cidade:</span> ${escapeHTML(data.athlete1.cidade)}</div>
-          <div><span>Equipe:</span> ${escapeHTML(data.athlete1.equipe)}</div>
-        </div>
-      </div>
-    `;
-
-    if (data.isTeam && data.athlete2) {
-      html += `
-        <div class="review-group">
-          <h4>Atleta 2 (Parceiro de Dupla)</h4>
-          <div class="review-grid">
-            <div><span>Nome:</span> ${escapeHTML(data.athlete2.nome)}</div>
-            <div><span>CPF:</span> ${escapeHTML(data.athlete2.cpf)}</div>
-            <div><span>Nascimento:</span> ${escapeHTML(data.athlete2.nascimento)}</div>
-            <div><span>Sexo:</span> ${escapeHTML(data.athlete2.sexo)}</div>
-            <div><span>Telefone:</span> ${escapeHTML(data.athlete2.telefone)}</div>
-            <div><span>E-mail:</span> ${escapeHTML(data.athlete2.email)}</div>
-            <div><span>Cidade:</span> ${escapeHTML(data.athlete2.cidade)}</div>
-          </div>
-        </div>
-      `;
-    }
-
-    reviewContent.innerHTML = html;
+    const one = data.athlete1;
+    const two = data.athlete2;
+    const card = (a,title) => `
+      <div class="review-group"><h4>${title}</h4><div class="review-grid">
+        <div><span>Nome:</span> ${escapeHTML(a.nome)}</div><div><span>CPF:</span> ${escapeHTML(a.cpf)}</div>
+        <div><span>Nascimento:</span> ${escapeHTML(a.dataNascimento)}</div><div><span>Sexo:</span> ${escapeHTML(a.sexo)}</div>
+        <div><span>Telefone:</span> ${escapeHTML(a.telefone)}</div><div><span>E-mail:</span> ${escapeHTML(a.email)}</div>
+        <div><span>Estado:</span> ${escapeHTML(a.estado)}</div><div><span>Cidade:</span> ${escapeHTML(a.cidade)}</div>
+        <div><span>PCD:</span> ${a.pcd === "SIM" ? "Sim" : "Não"}</div>
+        ${a.equipe ? `<div><span>Equipe:</span> ${escapeHTML(a.equipe)}</div>` : ""}
+      </div></div>`;
+    $("reviewContent").innerHTML = `
+      <div class="review-group"><h4>Categoria escolhida</h4><div><strong>${escapeHTML(data.categoryName)}</strong> — ${escapeHTML(dinheiro(selectedCategory.price))}</div></div>
+      ${card(one,data.isTeam ? "Atleta 1" : "Dados do atleta")}
+      ${two ? card(two,"Atleta 2") : ""}`;
   }
 
   function renderPaymentStep(record) {
     lastCreatedRecord = record;
-    const badge = document.getElementById("regStatusBadge");
-    const protocolEl = document.getElementById("regProtocol");
-    const summaryEl = document.getElementById("paymentSummary");
-    const actionsEl = document.getElementById("paymentActionsArea");
-
-    protocolEl.textContent = record.protocol;
-
-    if (record.status === "CONFIRMADA") {
-      badge.className = "status-pill status-paid";
-      badge.textContent = "INSCRIÇÃO CONFIRMADA";
-      actionsEl.innerHTML = `<p style="color: var(--success); font-weight: 600;">Pagamento validado com sucesso. Sua inscrição está garantida!</p>`;
-    } else {
-      badge.className = "status-pill status-pending";
-      badge.textContent = "AGUARDANDO PAGAMENTO";
-    }
-
-    summaryEl.innerHTML = `
+    $("regProtocol").textContent = record.protocol || "—";
+    $("regStatusBadge").className = "status-pill status-pending";
+    $("regStatusBadge").textContent = "AGUARDANDO PAGAMENTO";
+    $("paymentSummary").innerHTML = `
       <div><strong>Protocolo:</strong> ${escapeHTML(record.protocol)}</div>
       <div><strong>Categoria:</strong> ${escapeHTML(record.categoryName)}</div>
-      <div><strong>Atleta 1:</strong> ${escapeHTML(record.athlete1.nome)} (${escapeHTML(record.athlete1.cpfFormatted)})</div>
-      ${record.athlete2 ? `<div><strong>Atleta 2:</strong> ${escapeHTML(record.athlete2.nome)} (${escapeHTML(record.athlete2.cpfFormatted)})</div>` : ""}
-      <div><strong>Situação:</strong> ${record.status === "CONFIRMADA" ? "Pagamento Confirmado" : "Pendente de confirmação via InfinitePay"}</div>
-    `;
+      <div><strong>Valor:</strong> ${escapeHTML(dinheiro(record.amount))}</div>
+      <div><strong>Atleta 1:</strong> ${escapeHTML(record.athlete1Name)}</div>
+      ${record.athlete2Name ? `<div><strong>Atleta 2:</strong> ${escapeHTML(record.athlete2Name)}</div>` : ""}
+      <div><strong>Situação:</strong> Aguardando pagamento via InfinitePay</div>`;
+    $("paymentActionsArea").innerHTML = record.checkoutUrl
+      ? '<button type="button" class="btn btn-primary btn-lg" id="btnProceedInfinitePay">Prosseguir para pagamento (InfinitePay)</button>'
+      : '<p class="form-error">Inscrição registrada, mas não foi possível gerar o checkout. Entre em contato com a organização informando seu protocolo.</p>';
+    $("btnProceedInfinitePay")?.addEventListener("click",() => window.location.assign(record.checkoutUrl));
   }
 
-  // Inicialização: busca as categorias configuradas no ADM antes de montar o formulário.
-  await carregarCategoriasPublicas();
+  await carregarCategorias();
   renderCategories();
+  await carregarEstados();
 
-  // Menu mobile
-  const menuToggle = document.getElementById("menuToggle");
-  const navLinks = document.getElementById("navLinks");
-  menuToggle.addEventListener("click", () => {
-    const isOpen = navLinks.classList.toggle("open");
-    menuToggle.setAttribute("aria-expanded", String(isOpen));
-  });
-  navLinks.querySelectorAll("a").forEach((link) => {
-    link.addEventListener("click", () => navLinks.classList.remove("open"));
-  });
-
-  // Alteração na lista <select> de categorias dentro do formulário
-  categorySelect.addEventListener("change", (e) => {
-    handleCategoryChange(e.target.value);
-  });
-
-  // Atalho nos cards de categoria: pré-seleciona na lista e rola para o formulário
-  categoriesGrid.addEventListener("click", (e) => {
-    const btn = e.target.closest("[data-select-cat]");
+  $("a1Estado").addEventListener("change",e => carregarCidades(1,e.target.value).catch(console.error));
+  $("a2Estado").addEventListener("change",e => carregarCidades(2,e.target.value).catch(console.error));
+  ["a1Cpf","a2Cpf"].forEach(id => $(id).addEventListener("input",e => e.target.value=maskCPF(e.target.value)));
+  ["a1Telefone","a2Telefone"].forEach(id => $(id).addEventListener("input",e => e.target.value=maskPhone(e.target.value)));
+  $("categorySelect").addEventListener("change",e => handleCategoryChange(e.target.value));
+  $("categoriesGrid").addEventListener("click",e => {
+    const btn=e.target.closest("[data-select-cat]");
     if (!btn) return;
-    goToStep(1);
     handleCategoryChange(btn.dataset.selectCat);
-    document.getElementById("inscricao").scrollIntoView({ behavior: "smooth" });
-    setTimeout(() => document.getElementById("a1Nome").focus(), 400);
+    $("inscricao").scrollIntoView({behavior:"smooth"});
+    setTimeout(()=>$("a1Nome").focus(),350);
   });
-
-  // Máscaras nos inputs
-  ["a1Cpf", "a2Cpf"].forEach((id) => {
-    document.getElementById(id).addEventListener("input", (e) => {
-      e.target.value = maskCPF(e.target.value);
-    });
-  });
-
-  ["a1Telefone", "a2Telefone"].forEach((id) => {
-    document.getElementById(id).addEventListener("input", (e) => {
-      e.target.value = maskPhone(e.target.value);
-    });
-  });
-
-  // Etapa 1 -> Etapa 2 (Revisão)
-  document.getElementById("btnToStep2").addEventListener("click", () => {
-    const data = collectFormData();
-    const err = validateStep1(data);
-    const errEl = document.getElementById("step1Error");
-    if (err) {
-      errEl.textContent = err;
-      return;
-    }
-    errEl.textContent = "";
+  $("btnToStep2").addEventListener("click",() => {
+    const data=coletarFormData(), error=validarFormulario(data);
+    $("step1Error").textContent=error || "";
+    if (error) return;
     renderReview(data);
     goToStep(2);
   });
-
-  // Etapa 2 -> Voltar para Etapa 1
-  document.getElementById("btnBackToStep1").addEventListener("click", () => goToStep(1));
-
-  // Submissão da inscrição (Etapa 2 -> Etapa 3)
-  document.getElementById("registrationForm").addEventListener("submit", async (e) => {
+  $("btnBackToStep1").addEventListener("click",()=>goToStep(1));
+  $("registrationForm").addEventListener("submit",async e => {
     e.preventDefault();
-    const errEl = document.getElementById("step2Error");
-    if (!document.getElementById("acceptTerms").checked) {
-      errEl.textContent = "Você precisa concordar com o Regulamento Oficial para confirmar.";
-      return;
-    }
-    errEl.textContent = "";
-
+    const error=$("step2Error");
+    if (!$("acceptTerms").checked) {error.textContent="Você precisa concordar com o Regulamento Oficial.";return;}
+    error.textContent="";
+    const button=$("btnConfirmRegistration");
+    button.disabled=true;
+    button.textContent="ENVIANDO INSCRIÇÃO...";
     try {
-      const payload = collectFormData();
-      const record = await window.MTBStorage.createRegistration(payload);
+      const data=coletarFormData();
+      const first={...data.athlete1,documentos:await coletarDocumentos(1)};
+      let payload;
+      if (data.isTeam) {
+        const second={...data.athlete2,documentos:await coletarDocumentos(2)};
+        payload={evento:cfg.EVENT_ID,categoria:data.categoryName,atletas:[first,second]};
+      } else {
+        payload={evento:cfg.EVENT_ID,categoria:data.categoryName,...first};
+      }
+      const record=await window.MTBStorage.createRegistration(payload);
       renderPaymentStep(record);
       goToStep(3);
-    } catch (error) {
-      errEl.textContent = error.message;
+    } catch (err) {
+      error.textContent=err.message || "Não foi possível registrar a inscrição.";
+    } finally {
+      button.disabled=false;
+      button.textContent="Confirmar Inscrição";
     }
   });
-
-  // Ações de Pagamento (InfinitePay / Simulação)
-  document.getElementById("btnProceedInfinitePay").addEventListener("click", () => {
-    alert(
-      "Integração InfinitePay: na etapa final de backend (Cloudflare Workers), este botão redirecionará o atleta para o link de checkout oficial vinculado ao protocolo " +
-        (lastCreatedRecord ? lastCreatedRecord.protocol : "") +
-        "."
-    );
-  });
-
-  document.getElementById("btnSimulateWebhook").addEventListener("click", async () => {
-    if (!lastCreatedRecord) return;
-    const updated = await window.MTBStorage.confirmPaymentMock(lastCreatedRecord.protocol);
-    if (updated) renderPaymentStep(updated);
-  });
-
-  document.getElementById("btnNewRegistration").addEventListener("click", () => {
-    document.getElementById("registrationForm").reset();
+  $("btnNewRegistration").addEventListener("click",() => {
+    $("registrationForm").reset();
+    selectedCategory=null;
     handleCategoryChange("");
+    $("registrationDocuments").hidden=true;
     goToStep(1);
   });
 
-  // Consulta de inscrição
-  document.getElementById("lookupForm").addEventListener("submit", async (e) => {
+  $("lookupForm").addEventListener("submit",async e => {
     e.preventDefault();
-    const query = document.getElementById("lookupInput").value;
-    const resultBox = document.getElementById("lookupResult");
-    resultBox.innerHTML = "";
-
-    try {
-      const record = await window.MTBStorage.findRegistration(query);
-      if (!record) {
-        resultBox.innerHTML = `<div class="result-card"><p style="color: var(--text-secondary);">Nenhuma inscrição encontrada para os dados informados.</p></div>`;
-        return;
-      }
-
-      const isPaid = record.status === "CONFIRMADA";
-      resultBox.innerHTML = `
-        <div class="result-card">
-          <div class="result-header">
-            <div>
-              <span style="font-size: 0.78rem; color: var(--text-muted); display: block;">PROTOCOLO</span>
-              <strong style="font-size: 1.25rem;">${escapeHTML(record.protocol)}</strong>
-            </div>
-            <span class="status-pill ${isPaid ? "status-paid" : "status-pending"}" style="margin-bottom: 0;">
-              ${isPaid ? "INSCRIÇÃO CONFIRMADA" : "PAGAMENTO PENDENTE"}
-            </span>
-          </div>
-          <div class="review-grid">
-            <div><span>Categoria:</span> <strong>${escapeHTML(record.categoryName)}</strong></div>
-            <div><span>Percurso:</span> 50 km • Itaitinga – CE</div>
-            <div><span>Atleta 1:</span> ${escapeHTML(record.athlete1.nome)}</div>
-            <div><span>CPF Atleta 1:</span> ${escapeHTML(record.athlete1.cpfFormatted)}</div>
-            ${
-              record.athlete2
-                ? `<div><span>Atleta 2:</span> ${escapeHTML(record.athlete2.nome)}</div>
-                   <div><span>CPF Atleta 2:</span> ${escapeHTML(record.athlete2.cpfFormatted)}</div>`
-                : ""
-            }
-          </div>
-        </div>
-      `;
-    } catch (err) {
-      resultBox.innerHTML = `<div class="result-card"><p style="color: var(--danger);">${escapeHTML(err.message)}</p></div>`;
-    }
+    const box=$("lookupResult");
+    box.textContent="A consulta pública será disponibilizada na próxima etapa da integração.";
   });
-
-  // Modal Regulamento
-  const regModal = document.getElementById("regModal");
-  document.getElementById("btnViewReg").addEventListener("click", () => {
-    regModal.classList.add("open");
-    regModal.setAttribute("aria-hidden", "false");
+  $("menuToggle")?.addEventListener("click",() => {
+    const open=$("navLinks").classList.toggle("open");
+    $("menuToggle").setAttribute("aria-expanded",String(open));
   });
-  document.getElementById("btnCloseModal").addEventListener("click", () => {
-    regModal.classList.remove("open");
-    regModal.setAttribute("aria-hidden", "true");
-  });
-  regModal.addEventListener("click", (e) => {
-    if (e.target === regModal) {
-      regModal.classList.remove("open");
-      regModal.setAttribute("aria-hidden", "true");
-    }
-  });
-})();
+  $("navLinks")?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>$("navLinks").classList.remove("open")));
+  const modal=$("regModal");
+  $("btnViewReg").addEventListener("click",()=>{modal.classList.add("open");modal.setAttribute("aria-hidden","false");});
+  $("btnCloseModal").addEventListener("click",()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true");});
+  modal.addEventListener("click",e=>{if(e.target===modal){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}});
+})().catch(error => {
+  console.error("Falha ao inicializar o portal público:",error);
+  const hint=document.getElementById("categoryHint");
+  if (hint) hint.textContent=error.message || "Não foi possível carregar o formulário. Atualize a página.";
+});
