@@ -4,6 +4,8 @@
  */
 (async function () {
   const cfg = window.MTB_CONFIG;
+  const heroYear = document.getElementById("heroYear");
+  if (heroYear) heroYear.textContent = new Date().getFullYear();
   let categories = [];
   let selectedCategory = null;
   let lastCreatedRecord = null;
