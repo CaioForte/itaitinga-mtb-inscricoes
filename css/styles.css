@@ -705,9 +705,35 @@ img {
 
 .form-error {
   color: var(--danger);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
   margin-top: 1rem;
   min-height: 1.2rem;
+  font-weight: 600;
+}
+.form-error:not(:empty) {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--danger) 35%, transparent);
+  border-left: 4px solid var(--danger);
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+}
+.form-error:not(:empty)::before {
+  content: "!";
+  display: inline-flex;
+  flex: 0 0 1.35rem;
+  width: 1.35rem;
+  height: 1.35rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 800;
 }
 
 .form-footer {
