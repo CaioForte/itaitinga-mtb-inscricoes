@@ -1233,3 +1233,37 @@ body {
   font-weight: 800;
   line-height: 1.1;
 }
+
+
+/* Documentos obrigatórios da inscrição pública */
+.registration-documents {
+  margin: 1.25rem 0;
+  display: grid;
+  gap: 1rem;
+}
+.registration-documents[hidden] { display: none; }
+.registration-documents-box {
+  border: 1px solid var(--border, #d9e0e8);
+  border-radius: 12px;
+  padding: 1rem;
+  background: var(--surface, #fff);
+}
+.registration-documents-box h3 {
+  margin: 0 0 .9rem;
+  font-size: .95rem;
+}
+.registration-document-item {
+  display: grid;
+  gap: .45rem;
+  margin: .75rem 0;
+}
+.registration-document-item small { font-weight: 700; }
+.registration-document-item input[type="file"] {
+  width: 100%;
+  max-width: 100%;
+  padding: .7rem;
+  border: 1px solid var(--border, #d9e0e8);
+  border-radius: 8px;
+  background: var(--background, #fff);
+}
+.registration-document-help { color: var(--text-muted, #667085); font-size: .8rem; }
