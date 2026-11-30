@@ -64,6 +64,12 @@
           <span class="cat-type">${escapeHTML(cat.type)}</span>
           <h3 class="cat-name">${escapeHTML(cat.name)}</h3>
           <p class="cat-meta">${escapeHTML(cat.description)}</p>
+          ${Number.isFinite(Number(cat.price)) && Number(cat.price) > 0 ? `
+            <div class="cat-price">
+              <span class="cat-price-label">Valor da inscrição</span>
+              <strong>${Number(cat.price).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</strong>
+            </div>
+          ` : ""}
         </div>
         <button type="button" class="btn btn-secondary btn-sm" data-select-cat="${cat.id}">
           Inscrever nesta categoria
