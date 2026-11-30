@@ -1329,3 +1329,9 @@ body {
 
 /* Destaque verde exclusivo para MTB no título principal */
 .hero-title .hero-mtb-green { color: #f28c28; }
+
+
+/* Identidade do nome da prova no rodapé */
+.footer-brand strong { color: inherit; }
+.footer-brand .footer-brand-white { color: #fff; }
+.footer-brand .footer-brand-orange { color: #ff8a24; }
