@@ -961,3 +961,181 @@ img {
     flex-direction: column;
   }
 }
+
+
+/* Identidade visual Itaitinga MTB Race */
+:root {
+  --bg-primary: #090b0a;
+  --bg-secondary: #111511;
+  --bg-card: #171d17;
+  --bg-card-hover: #20291f;
+  --border-color: #2a3528;
+  --border-strong: #46543f;
+  --text-primary: #f7f8f5;
+  --text-secondary: #b4bcae;
+  --text-muted: #7e8977;
+  --accent: #b7e34b;
+  --accent-hover: #c9f36a;
+  --accent-text: #11170a;
+  --success: #75d36a;
+  --radius-sm: 9px;
+  --radius-md: 15px;
+  --radius-lg: 21px;
+}
+
+body {
+  background:
+    radial-gradient(ellipse at 85% 5%, rgba(183, 227, 75, .07), transparent 34rem),
+    var(--bg-primary);
+}
+
+.navbar {
+  background: rgba(9, 11, 10, .94);
+  border-bottom-color: rgba(183, 227, 75, .18);
+}
+
+.brand { min-width: 0; }
+.brand-logo {
+  width: auto;
+  height: 54px;
+  max-width: min(230px, 48vw);
+  object-fit: contain;
+  object-position: left center;
+}
+
+.hero {
+  min-height: min(790px, 84vh);
+  border-bottom-color: rgba(183, 227, 75, .2);
+}
+.hero-media img {
+  filter: saturate(.82) contrast(1.12);
+}
+.hero-overlay {
+  background:
+    linear-gradient(90deg, rgba(7, 10, 7, .97) 0%, rgba(7, 10, 7, .83) 48%, rgba(7, 10, 7, .28) 100%),
+    linear-gradient(0deg, rgba(7, 10, 7, .45), transparent 55%);
+}
+.hero-title {
+  text-shadow: 0 8px 35px rgba(0,0,0,.3);
+}
+.hero-tag {
+  background: rgba(183, 227, 75, .11);
+  border-color: rgba(183, 227, 75, .38);
+}
+
+.section { padding: clamp(3.5rem, 7vw, 5.5rem) 0; }
+.section-header { max-width: 760px; }
+.section-title { letter-spacing: .035em; }
+.info-card,
+.cat-card,
+.reg-banner,
+.form-card,
+.result-card {
+  box-shadow: 0 16px 42px rgba(0,0,0,.16);
+}
+.info-card {
+  background: linear-gradient(145deg, rgba(29, 38, 27, .94), rgba(19, 24, 19, .98));
+  border-color: rgba(183, 227, 75, .15);
+}
+.info-icon {
+  background: rgba(183, 227, 75, .13);
+}
+.cat-card {
+  background: linear-gradient(155deg, #1b2419, #141914 72%);
+  border-color: #303c2d;
+}
+.cat-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 16px 36px rgba(0,0,0,.28), 0 0 0 1px rgba(183,227,75,.12);
+}
+.cat-type {
+  color: var(--accent);
+  background: rgba(183, 227, 75, .08);
+  border-color: rgba(183, 227, 75, .2);
+}
+.reg-banner {
+  background: linear-gradient(120deg, #1a2318, #151a15);
+  border-color: rgba(183, 227, 75, .2);
+}
+.btn {
+  border-radius: 9px;
+  letter-spacing: .01em;
+}
+.btn-primary {
+  box-shadow: 0 5px 18px rgba(183, 227, 75, .13);
+}
+.btn-primary:hover {
+  box-shadow: 0 8px 24px rgba(183, 227, 75, .22);
+}
+.btn-secondary {
+  background: rgba(255,255,255,.025);
+}
+.stepper {
+  max-width: 690px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.step.active .step-num,
+.step.completed .step-num {
+  box-shadow: 0 0 0 5px rgba(183, 227, 75, .12);
+}
+.step.completed .step-label { color: var(--accent); }
+.form-card {
+  background: linear-gradient(150deg, #1a2019, #141814 75%);
+  border-color: rgba(183, 227, 75, .18);
+}
+.category-select-wrapper {
+  background: rgba(8, 11, 8, .72);
+  border-color: rgba(183, 227, 75, .24);
+  border-left-color: var(--accent);
+}
+.athlete-fieldset {
+  background: rgba(8, 11, 8, .18);
+  border-color: #354132;
+}
+.athlete-fieldset legend { color: var(--accent); }
+.field input,
+.field select,
+.lookup-form input {
+  background: #0d110d;
+  border-color: #3a4735;
+  border-radius: 9px;
+  min-height: 46px;
+}
+.field input:focus,
+.field select:focus,
+.lookup-form input:focus {
+  box-shadow: 0 0 0 3px rgba(183, 227, 75, .12);
+}
+.review-box,
+.payment-summary {
+  background: #0e130e;
+  border-color: #34412f;
+}
+.review-group + .review-group {
+  padding-top: 1rem;
+  border-top: 1px solid var(--border-color);
+}
+.lookup-form input { min-width: 0; }
+.result-card {
+  background: linear-gradient(145deg, #1b2419, #141914);
+  border-color: rgba(183, 227, 75, .18);
+}
+.footer {
+  background: #0c100c;
+  border-top-color: rgba(183, 227, 75, .18);
+}
+.footer-brand strong { color: var(--accent); letter-spacing: .04em; }
+
+@media (max-width: 680px) {
+  .brand-logo { height: 46px; max-width: 190px; }
+  .hero { min-height: 690px; }
+  .hero-overlay {
+    background: linear-gradient(90deg, rgba(7,10,7,.94), rgba(7,10,7,.67)),
+                linear-gradient(0deg, rgba(7,10,7,.5), transparent);
+  }
+  .hero-content { padding-top: 4rem; padding-bottom: 4rem; }
+  .info-card { padding: 1.4rem; }
+  .cat-card { padding: 1.4rem; }
+  .form-card { border-radius: 16px; }
+}
