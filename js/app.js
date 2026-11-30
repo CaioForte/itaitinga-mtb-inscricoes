@@ -9,6 +9,39 @@
   const footerYear = document.getElementById("footerYear");
   if (heroYear) heroYear.textContent = currentYear;
   if (footerYear) footerYear.textContent = currentYear;
+
+  // Abertura das inscrições: 01/06/2027 às 00h, horário de Fortaleza (UTC-3).
+  const registrationOpensAt = new Date("2027-06-01T00:00:00-03:00").getTime();
+  const countdown = {
+    days: document.getElementById("countdownDays"),
+    hours: document.getElementById("countdownHours"),
+    minutes: document.getElementById("countdownMinutes"),
+    seconds: document.getElementById("countdownSeconds"),
+    heading: document.getElementById("countdownHeading"),
+    units: document.getElementById("countdownUnits"),
+    date: document.getElementById("countdownDate")
+  };
+  function updateRegistrationCountdown() {
+    const remaining = registrationOpensAt - Date.now();
+    if (remaining <= 0) {
+      countdown.heading.textContent = "INSCRIÇÕES ABERTAS!";
+      countdown.units.hidden = true;
+      countdown.date.textContent = "AS INSCRIÇÕES JÁ COMEÇARAM";
+      return false;
+    }
+    const totalSeconds = Math.floor(remaining / 1000);
+    countdown.days.textContent = String(Math.floor(totalSeconds / 86400)).padStart(3, "0");
+    countdown.hours.textContent = String(Math.floor((totalSeconds % 86400) / 3600)).padStart(2, "0");
+    countdown.minutes.textContent = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
+    countdown.seconds.textContent = String(totalSeconds % 60).padStart(2, "0");
+    return true;
+  }
+  if (countdown.days && updateRegistrationCountdown()) {
+    const countdownTimer = setInterval(() => {
+      if (!updateRegistrationCountdown()) clearInterval(countdownTimer);
+    }, 1000);
+  }
+
   let categories = [];
   let selectedCategory = null;
   let lastCreatedRecord = null;
