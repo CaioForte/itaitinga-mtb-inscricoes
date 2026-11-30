@@ -1325,3 +1325,7 @@ body {
 .lookup-pay-button:hover{transform:translateY(-1px);filter:brightness(1.08)}
 .lookup-payment-notice{margin-top:1.1rem;padding:1rem;border-radius:var(--radius-md);background:var(--bg-secondary);color:var(--text-secondary)}
 @media(max-width:600px){.lookup-result-header,.lookup-payment-box{flex-direction:column;align-items:stretch}.status-pill{align-self:flex-start}.lookup-pay-button{width:100%}.lookup-status-line{align-items:flex-start;flex-direction:column;gap:.35rem}}
+
+
+/* Destaque verde exclusivo para MTB no título principal */
+.hero-title .hero-mtb-green { color: #a3e635; }
