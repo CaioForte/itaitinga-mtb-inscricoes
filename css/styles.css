@@ -1243,10 +1243,10 @@ body {
 }
 .registration-documents[hidden] { display: none; }
 .registration-documents-box {
-  border: 1px solid var(--border, #d9e0e8);
+  border: 1px solid var(--border-color, #27272a);
   border-radius: 12px;
   padding: 1rem;
-  background: var(--surface, #fff);
+  background: var(--bg-card, #16161a);
 }
 .registration-documents-box h3 {
   margin: 0 0 .9rem;
@@ -1264,6 +1264,6 @@ body {
   padding: .7rem;
   border: 1px solid var(--border, #d9e0e8);
   border-radius: 8px;
-  background: var(--background, #fff);
+  background: var(--bg-primary, #09090b);
 }
-.registration-document-help { color: var(--text-muted, #667085); font-size: .8rem; }
+.registration-document-help { color: var(--text-muted, #71717a); font-size: .8rem; }
