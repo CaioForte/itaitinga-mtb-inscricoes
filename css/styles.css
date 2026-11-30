@@ -1335,3 +1335,68 @@ body {
 .footer-brand strong { color: inherit; }
 .footer-brand .footer-brand-white { color: #fff; }
 .footer-brand .footer-brand-orange { color: #ff8a24; }
+
+
+/* Contador regressivo para a abertura das inscrições */
+.registration-countdown {
+  display: inline-block;
+  margin: 1.7rem 0 1.9rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid rgba(255, 138, 36, .38);
+  border-left: 4px solid #ff8a24;
+  border-radius: 12px;
+  background: rgba(9, 11, 10, .72);
+  backdrop-filter: blur(6px);
+}
+.countdown-heading {
+  margin: 0 0 .75rem;
+  color: #ffad61;
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .13em;
+}
+.countdown-units {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(.8rem, 2.5vw, 1.6rem);
+}
+.countdown-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 2.8rem;
+}
+.countdown-unit strong {
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.countdown-unit span {
+  margin-top: .35rem;
+  color: var(--text-secondary);
+  font-size: .62rem;
+  font-weight: 700;
+  letter-spacing: .1em;
+}
+.countdown-date {
+  margin: .8rem 0 0;
+  color: var(--text-secondary);
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .06em;
+}
+.countdown-units[hidden] { display: none; }
+@media (max-width: 680px) {
+  .registration-countdown {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
+    margin: 1.4rem 0 1.6rem;
+    padding: .9rem 1rem;
+  }
+  .countdown-units { gap: .85rem; }
+  .countdown-unit { min-width: 2.45rem; }
+}
