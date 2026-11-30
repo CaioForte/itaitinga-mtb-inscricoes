@@ -22,9 +22,9 @@
   function maskPhone(value) {
     const d = String(value || "").replace(/\D/g, "").slice(0, 11);
     if (d.length < 3) return d;
-    if (d.length < 7) return d.replace(/^(\d{2})(\d+)/, "($1) $2");
-    return d.replace(/^(\d{2})(\d{5})(\d{0,4})$/, "($1) $2-$3")
-      .replace(/^(\d{2})(\d{4})(\d{0,4})$/, "($1) $2-$3");
+    if (d.length < 3) return d;
+    if (d.length <= 10) return d.replace(/^(\d{2})(\d{0,4})(\d{0,4})$/, "($1) $2-$3").replace(/-$/, "");
+    return d.replace(/^(\d{2})(\d{5})(\d{0,4})$/, "($1) $2-$3");
   }
   function validarCPF(value) {
     const cpf = String(value || "").replace(/\D/g, "");
@@ -72,9 +72,16 @@
   }
 
   async function carregarEstados() {
-    const response = await fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados");
-    if (!response.ok) throw new Error("Não foi possível carregar os estados.");
-    const estados = await response.json();
+    const fallback = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"].map(sigla => ({sigla,nome:sigla}));
+    let estados;
+    try {
+      const response = await fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados");
+      if (!response.ok) throw new Error("Não foi possível carregar os estados.");
+      estados = await response.json();
+    } catch (error) {
+      console.warn("IBGE indisponível; usando lista local de UFs.",error);
+      estados = fallback;
+    }
     estados.sort((a,b) => a.nome.localeCompare(b.nome,"pt-BR"));
     ["a1Estado","a2Estado"].forEach(id => {
       const select = $(id);
