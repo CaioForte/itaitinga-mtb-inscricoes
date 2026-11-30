@@ -364,7 +364,7 @@
     const input=$("lookupInput");
     const box=$("lookupResult");
     const button=form.querySelector('button[type="submit"]');
-    const cpf=String(input.value || "").replace(/\\D/g,"");
+    const cpf=String(input.value || "").replace(/\D/g,"");
 
     box.innerHTML="";
     if (!validarCPF(cpf)) {
