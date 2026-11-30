@@ -211,7 +211,7 @@
   }
 
   function calcularIdade(dataNascimento) {
-    if (!/^\\d{4}-\\d{2}-\\d{2}$/.test(dataNascimento || "")) return null;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dataNascimento || "")) return null;
     const [ano,mes,dia] = dataNascimento.split("-").map(Number);
     const hoje = new Date();
     let idade = hoje.getFullYear() - ano;
@@ -226,8 +226,8 @@
       return `Confira os campos obrigatórios do atleta ${n}. Verifique se o CPF e os demais dados foram preenchidos corretamente.`;
     }
     if (calcularIdade(a.dataNascimento) === null) return `Informe uma data de nascimento válida para o atleta ${n}.`;
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(a.email)) return `Informe um e-mail válido para o atleta ${n}.`;
-    if (a.telefone.replace(/\\D/g,"").length < 10) return `Informe um telefone válido para o atleta ${n}.`;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email)) return `Informe um e-mail válido para o atleta ${n}.`;
+    if (a.telefone.replace(/\D/g,"").length < 10) return `Informe um telefone válido para o atleta ${n}.`;
     return null;
   }
 
@@ -335,10 +335,10 @@
     setTimeout(()=>$("a1Nome").focus(),350);
   });
   async function verificarCpfCadastrado(cpf) {
-    const response = await fetch(cfg.API_BASE_URL.replace(/\\/$/,"")+"/public/registration-check", {
+    const response = await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-check", {
       method:"POST",
       headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body:JSON.stringify({evento:cfg.EVENT_ID,cpf:String(cpf).replace(/\\D/g,"")})
+      body:JSON.stringify({evento:cfg.EVENT_ID,cpf:String(cpf).replace(/\D/g,"")})
     });
     const result = await response.json().catch(()=>({}));
     if (!response.ok || !result.sucesso) throw new Error(result.mensagem || "Não foi possível verificar o CPF.");
