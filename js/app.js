@@ -360,8 +360,70 @@
 
   $("lookupForm").addEventListener("submit",async e => {
     e.preventDefault();
+    const form=$("lookupForm");
+    const input=$("lookupInput");
     const box=$("lookupResult");
-    box.textContent="A consulta pública será disponibilizada na próxima etapa da integração.";
+    const button=form.querySelector('button[type="submit"]');
+    const cpf=String(input.value || "").replace(/\\D/g,"");
+
+    box.innerHTML="";
+    if (!validarCPF(cpf)) {
+      box.innerHTML='<div class="result-card">Informe um CPF válido para consultar a inscrição.</div>';
+      return;
+    }
+
+    button.disabled=true;
+    const originalText=button.textContent;
+    button.textContent="Consultando...";
+    box.innerHTML='<div class="result-card">Buscando inscrição...</div>';
+
+    try {
+      const response=await fetch(cfg.API_BASE_URL.replace(/\\/$/,"")+"/public/registration-lookup",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","Accept":"application/json"},
+        body:JSON.stringify({evento:cfg.EVENT_ID,cpf})
+      });
+      const result=await response.json();
+      if (!response.ok || !result.sucesso || !result.dados) {
+        throw new Error(result.mensagem || "Não foi possível localizar a inscrição.");
+      }
+
+      const data=result.dados;
+      const statusPagamento=String(data.pagamento || "").toUpperCase();
+      const statusInscricao=String(data.statusInscricao || "").toUpperCase();
+      const pagamentoLabel=statusPagamento==="PAGO" ? "Pagamento confirmado" :
+        statusPagamento==="PENDENTE" ? "Aguardando pagamento" : (data.pagamento || "Não informado");
+      const inscricaoLabel=statusInscricao==="CONFIRMADO" ? "Inscrição confirmada" :
+        statusInscricao==="PENDENTE" ? "Inscrição pendente" :
+        statusInscricao==="CANCELADO" ? "Inscrição cancelada" : (data.statusInscricao || "Não informado");
+
+      box.innerHTML=`
+        <article class="result-card">
+          <div class="result-header">
+            <div>
+              <strong>Inscrição localizada</strong>
+              <div class="lookup-hint">${escapeHTML(data.categoria || "Categoria não informada")}</div>
+            </div>
+            <span class="status-pill ${statusPagamento==="PAGO" ? "status-confirmed" : "status-pending"}">${escapeHTML(pagamentoLabel)}</span>
+          </div>
+          <p><strong>${escapeHTML(inscricaoLabel)}</strong></p>
+          <h4>${data.dupla ? "Atletas da dupla" : "Atleta"}</h4>
+          <div class="lookup-athletes">
+            ${(data.atletas || []).map(atleta=>`
+              <div class="lookup-athlete">
+                <strong>${escapeHTML(atleta.nome)}</strong>
+                <span>Inscrição: ${escapeHTML(atleta.numeroInscricao || "—")}</span>
+                <span>Placa: ${escapeHTML(atleta.numeroPlaca || "—")}</span>
+              </div>
+            `).join("")}
+          </div>
+        </article>`;
+    } catch (error) {
+      box.innerHTML=`<div class="result-card">${escapeHTML(error.message || "Não foi possível consultar a inscrição.")}</div>`;
+    } finally {
+      button.disabled=false;
+      button.textContent=originalText;
+    }
   });
   $("menuToggle")?.addEventListener("click",() => {
     const open=$("navLinks").classList.toggle("open");
