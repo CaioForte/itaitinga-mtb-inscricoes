@@ -22,7 +22,6 @@
   function maskPhone(value) {
     const d = String(value || "").replace(/\D/g, "").slice(0, 11);
     if (d.length < 3) return d;
-    if (d.length < 3) return d;
     if (d.length <= 10) return d.replace(/^(\d{2})(\d{0,4})(\d{0,4})$/, "($1) $2-$3").replace(/-$/, "");
     return d.replace(/^(\d{2})(\d{5})(\d{0,4})$/, "($1) $2-$3");
   }
@@ -273,7 +272,6 @@
         <div><span>Telefone:</span> ${escapeHTML(a.telefone)}</div><div><span>E-mail:</span> ${escapeHTML(a.email)}</div>
         <div><span>Estado:</span> ${escapeHTML(a.estado)}</div><div><span>Cidade:</span> ${escapeHTML(a.cidade)}</div>
         <div><span>PCD:</span> ${a.pcd === "SIM" ? "Sim" : "Não"}</div>
-        ${a.equipe ? `<div><span>Equipe:</span> ${escapeHTML(a.equipe)}</div>` : ""}
         ${a.equipe ? `<div><span>Equipe:</span> ${escapeHTML(a.equipe)}</div>` : ""}
       </div></div>`;
     $("reviewContent").innerHTML = `
