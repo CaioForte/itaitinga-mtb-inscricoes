@@ -398,44 +398,44 @@
         statusInscricao==="CANCELADO" ? "Inscrição cancelada" : (data.statusInscricao || "Não informado");
 
       const checkoutUrl=statusPagamento==="PENDENTE" && /^https:\/\/checkout\.infinitepay\.io\//i.test(data.checkoutUrl || "") ? data.checkoutUrl : "";
-      box.innerHTML=\`
+      box.innerHTML=`
         <article class="result-card lookup-card">
           <div class="result-header lookup-result-header">
             <div>
               <span class="lookup-eyebrow">ITATINGA MTB RACE</span>
               <strong class="lookup-title">Inscrição localizada</strong>
-              <div class="lookup-hint">\${escapeHTML(data.categoria || "Categoria não informada")}</div>
+              <div class="lookup-hint">${escapeHTML(data.categoria || "Categoria não informada")}</div>
             </div>
-            <span class="status-pill \${statusPagamento==="PAGO" ? "status-paid" : statusPagamento==="PENDENTE" ? "status-waiting" : "status-other"}">
-              <span class="status-dot"></span>\${escapeHTML(pagamentoLabel)}
+            <span class="status-pill ${statusPagamento==="PAGO" ? "status-paid" : statusPagamento==="PENDENTE" ? "status-waiting" : "status-other"}">
+              <span class="status-dot"></span>${escapeHTML(pagamentoLabel)}
             </span>
           </div>
           <div class="lookup-status-line">
             <span class="lookup-status-label">Situação da inscrição</span>
-            <strong>\${escapeHTML(inscricaoLabel)}</strong>
+            <strong>${escapeHTML(inscricaoLabel)}</strong>
           </div>
-          <h4 class="lookup-section-title">\${data.dupla ? "Atletas da dupla" : "Dados do atleta"}</h4>
+          <h4 class="lookup-section-title">${data.dupla ? "Atletas da dupla" : "Dados do atleta"}</h4>
           <div class="lookup-athletes">
-            \${(data.atletas || []).map((atleta,index)=>\`
+            ${(data.atletas || []).map((atleta,index)=>`
               <div class="lookup-athlete">
                 <div class="lookup-athlete-heading">
-                  <span class="lookup-athlete-index">\${data.dupla ? "ATLETA "+(index+1) : "PARTICIPANTE"}</span>
-                  <strong>\${escapeHTML(atleta.nome).toLocaleUpperCase("pt-BR")}</strong>
+                  <span class="lookup-athlete-index">${data.dupla ? "ATLETA "+(index+1) : "PARTICIPANTE"}</span>
+                  <strong>${escapeHTML(atleta.nome).toLocaleUpperCase("pt-BR")}</strong>
                 </div>
                 <div class="lookup-athlete-meta">
-                  <span><small>INSCRIÇÃO</small><b>\${escapeHTML(atleta.numeroInscricao || "—")}</b></span>
-                  <span><small>PLACA</small><b>\${escapeHTML(atleta.numeroPlaca || "—")}</b></span>
+                  <span><small>INSCRIÇÃO</small><b>${escapeHTML(atleta.numeroInscricao || "—")}</b></span>
+                  <span><small>PLACA</small><b>${escapeHTML(atleta.numeroPlaca || "—")}</b></span>
                 </div>
               </div>
-            \`).join("")}
+            `).join("")}
           </div>
-          \${statusPagamento==="PENDENTE" ? (checkoutUrl ?
-            \`<div class="lookup-payment-box">
+          ${statusPagamento==="PENDENTE" ? (checkoutUrl ?
+            `<div class="lookup-payment-box">
               <div><strong>Falta pouco para confirmar sua participação!</strong><span>Finalize o pagamento pelo checkout seguro da InfinitePay.</span></div>
-              <a class="lookup-pay-button" href="\${escapeHTML(checkoutUrl)}" target="_blank" rel="noopener noreferrer">Pagar inscrição <span aria-hidden="true">↗</span></a>
-            </div>\` :
-            \`<div class="lookup-payment-notice">Pagamento pendente. O link de pagamento ainda não está disponível. Entre em contato com a organização.</div>\`) : ""}
-        </article>\`;
+              <a class="lookup-pay-button" href="${escapeHTML(checkoutUrl)}" target="_blank" rel="noopener noreferrer">Pagar inscrição <span aria-hidden="true">↗</span></a>
+            </div>` :
+            `<div class="lookup-payment-notice">Pagamento pendente. O link de pagamento ainda não está disponível. Entre em contato com a organização.</div>`) : ""}
+        </article>`;
     } catch (error) {
       box.innerHTML=`<div class="result-card">${escapeHTML(error.message || "Não foi possível consultar a inscrição.")}</div>`;
     } finally {
