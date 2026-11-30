@@ -200,7 +200,7 @@
       estado:$(prefix+"Estado").value,
       cidade:$(prefix+"Cidade").value,
       pcd:$(prefix+"Pcd").value || "NAO",
-      equipe:prefix === "a1" ? ($("a1Equipe").value.trim() || "Independente") : ""
+      equipe:$(prefix+"Equipe") ? ($(prefix+"Equipe").value.trim() || (prefix === "a1" ? "Independente" : "")) : ""
     };
   }
 
@@ -266,6 +266,7 @@
         <div><span>Telefone:</span> ${escapeHTML(a.telefone)}</div><div><span>E-mail:</span> ${escapeHTML(a.email)}</div>
         <div><span>Estado:</span> ${escapeHTML(a.estado)}</div><div><span>Cidade:</span> ${escapeHTML(a.cidade)}</div>
         <div><span>PCD:</span> ${a.pcd === "SIM" ? "Sim" : "Não"}</div>
+        ${a.equipe ? `<div><span>Equipe:</span> ${escapeHTML(a.equipe)}</div>` : ""}
         ${a.equipe ? `<div><span>Equipe:</span> ${escapeHTML(a.equipe)}</div>` : ""}
       </div></div>`;
     $("reviewContent").innerHTML = `
