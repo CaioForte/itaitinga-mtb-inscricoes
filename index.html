@@ -23,7 +23,7 @@
         <a href="#categorias">Categorias</a>
         <a href="#regulamento">Regulamento</a>
         <a href="#consulta">Consultar Inscrição</a>
-        <a href="#avatar">Criar meu avatar</a>
+        <a href="./avatar.html">Criar meu avatar</a>
         <a href="#inscricao" class="btn btn-primary btn-sm">Inscrever-se</a>
       </nav>
 
@@ -80,6 +80,9 @@
           </a>
           <a href="#consulta" class="btn btn-secondary btn-lg">
             Consultar Inscrição
+          </a>
+          <a href="./avatar.html" class="btn btn-secondary btn-lg">
+            Criar meu avatar
           </a>
         </div>
       </div>
@@ -435,62 +438,6 @@ Consulte a situação da sua inscrição utilizando o CPF informado no cadastro.
       </div>
     </section>
 
-    <!-- Gerador de avatar: processamento local no navegador -->
-    <section id="avatar" class="section section-alt section-border">
-      <div class="container">
-        <div class="section-header">
-          <span class="eyebrow">MOSTRE QUE VOCÊ ESTÁ CONFIRMADO</span>
-          <h2 class="section-title">CRIE SEU AVATAR</h2>
-          <p class="section-subtitle">Personalize sua imagem para compartilhar sua participação no Itaitinga MTB Race.</p>
-        </div>
-
-        <div class="avatar-layout">
-          <div class="avatar-form-panel">
-            <div class="avatar-fields">
-              <div class="field field-full">
-                <label for="avatarName">Nome do atleta *</label>
-                <input id="avatarName" type="text" maxlength="42" placeholder="Digite seu nome" autocomplete="name" />
-              </div>
-              <div class="field field-full">
-                <label for="avatarTeam">Equipe</label>
-                <input id="avatarTeam" type="text" maxlength="38" placeholder="Nome da equipe (opcional)" />
-              </div>
-              <div class="field field-full">
-                <label for="avatarCategory">Categoria *</label>
-                <select id="avatarCategory">
-                  <option value="">Carregando categorias...</option>
-                </select>
-                <small id="avatarCategoryStatus" class="avatar-help" aria-live="polite"></small>
-              </div>
-            </div>
-
-            <input id="avatarPhoto" class="avatar-file-input" type="file" accept="image/jpeg,image/png,image/webp" />
-            <button type="button" class="btn btn-primary btn-lg avatar-create-button" id="btnCreateAvatar">CRIAR MEU AVATAR</button>
-            <p class="avatar-privacy">Sua foto é processada somente neste dispositivo. Ela não é enviada nem armazenada no servidor.</p>
-
-            <div class="avatar-adjustments">
-              <label for="avatarZoom">Ajustar zoom</label>
-              <input id="avatarZoom" type="range" min="1" max="3" step="0.01" value="1" disabled />
-              <small>Arraste a foto dentro da moldura para ajustar o enquadramento.</small>
-              <button type="button" class="btn btn-secondary" id="btnDownloadAvatar" disabled>BAIXAR AVATAR</button>
-            </div>
-            <p id="avatarMessage" class="avatar-message" role="status" aria-live="polite">Preencha os dados e escolha uma foto para começar.</p>
-          </div>
-
-          <div class="avatar-preview-panel">
-            <div class="avatar-preview-heading">
-              <strong>PRÉVIA DO AVATAR</strong>
-              <span>MOLDURA PROVISÓRIA</span>
-            </div>
-            <div class="avatar-canvas-wrap">
-              <canvas id="avatarCanvas" width="720" height="900" aria-label="Prévia do avatar do atleta"></canvas>
-              <div class="avatar-empty" id="avatarEmpty">Sua foto aparecerá aqui</div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
   </main>
 
   <!-- Rodapé -->
@@ -535,6 +482,5 @@ Consulte a situação da sua inscrição utilizando o CPF informado no cadastro.
   <script src="./js/config.js"></script>
   <script src="./js/storage.js"></script>
   <script src="./js/app.js"></script>
-  <script src="./js/avatar.js"></script>
 </body>
 </html>
