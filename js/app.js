@@ -260,12 +260,24 @@
   }
 
   function validarAtleta(a,n) {
-    if (!a.nome || !validarCPF(a.cpf) || !a.dataNascimento || !a.sexo || !a.telefone || !a.email || !a.estado || !a.cidade) {
-      return `Confira os campos obrigatórios do atleta ${n}. Verifique se o CPF e os demais dados foram preenchidos corretamente.`;
+    const prefix = "a" + n;
+    const checks = [
+      ["Nome", a.nome, `Informe o nome completo do atleta ${n}.`],
+      ["Cpf", a.cpf, `Informe o CPF do atleta ${n}.`],
+      ["Nascimento", a.dataNascimento, `Informe a data de nascimento do atleta ${n}.`],
+      ["Sexo", a.sexo, `Selecione o sexo do atleta ${n}.`],
+      ["Telefone", a.telefone, `Informe o telefone do atleta ${n}.`],
+      ["Email", a.email, `Informe o e-mail do atleta ${n}.`],
+      ["Estado", a.estado, `Selecione o estado do atleta ${n}.`],
+      ["Cidade", a.cidade, `Selecione a cidade do atleta ${n}.`]
+    ];
+    for (const [suffix,value,message] of checks) {
+      if (!String(value || "").trim()) return {message,fieldId:prefix+suffix};
     }
-    if (calcularIdade(a.dataNascimento) === null) return `Informe uma data de nascimento válida para o atleta ${n}.`;
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email)) return `Informe um e-mail válido para o atleta ${n}.`;
-    if (a.telefone.replace(/\D/g,"").length < 10) return `Informe um telefone válido para o atleta ${n}.`;
+    if (!validarCPF(a.cpf)) return {message:`O CPF do atleta ${n} é inválido. Confira os números digitados.`,fieldId:prefix+"Cpf"};
+    if (calcularIdade(a.dataNascimento) === null) return {message:`A data de nascimento do atleta ${n} é inválida.`,fieldId:prefix+"Nascimento"};
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(a.email)) return {message:`O e-mail do atleta ${n} está em formato inválido.`,fieldId:prefix+"Email"};
+    if (a.telefone.replace(/\\D/g,"").length < 10) return {message:`O telefone do atleta ${n} está incompleto. Informe o DDD e o número.`,fieldId:prefix+"Telefone"};
     return null;
   }
 
@@ -276,39 +288,69 @@
   }
 
   function validarFormulario(data) {
-    if (!selectedCategory) return "Selecione uma categoria.";
+    if (!selectedCategory) return {message:"Selecione uma categoria para continuar.",fieldId:"categorySelect"};
     let error = validarAtleta(data.athlete1,1);
     if (error) return error;
     const idadeMaxima = selectedCategory.maxAge == null ? null : Number(selectedCategory.maxAge);
-    for (const [atleta,n] of (data.isTeam ? [[data.athlete1,1],[data.athlete2,2]] : [[data.athlete1,1]])) {
-      const idade = calcularIdade(atleta.dataNascimento);
+    for (const [dados,n] of (data.isTeam ? [[data.athlete1,1],[data.athlete2,2]] : [[data.athlete1,1]])) {
+      const idade = calcularIdade(dados.dataNascimento);
       if (idadeMaxima !== null && Number.isFinite(idadeMaxima) && idade > idadeMaxima) {
-        return `O atleta ${n} tem ${idade} anos e não atende ao limite de idade desta categoria (máximo de ${idadeMaxima} anos).`;
+        return {message:`O atleta ${n} tem ${idade} anos e não atende ao limite desta categoria (máximo de ${idadeMaxima} anos). Confira a data de nascimento.`,fieldId:`a${n}Nascimento`};
       }
     }
     const composition = String(selectedCategory.composition || "LIVRE").toUpperCase();
     if (!data.isTeam && ((composition === "MASCULINA" && data.athlete1.sexo !== "Masculino") ||
       (composition === "FEMININA" && data.athlete1.sexo !== "Feminino"))) {
-      return "O sexo informado não corresponde à composição desta categoria.";
+      return {message:"O sexo selecionado não corresponde à composição desta categoria.",fieldId:"a1Sexo"};
     }
     if (data.isTeam) {
       error = validarAtleta(data.athlete2,2);
       if (error) return error;
-      if (data.athlete1.cpf.replace(/\D/g,"") === data.athlete2.cpf.replace(/\D/g,"")) return "Os CPFs dos dois atletas não podem ser iguais.";
+      if (data.athlete1.cpf.replace(/\\D/g,"") === data.athlete2.cpf.replace(/\\D/g,"")) {
+        return {message:"Os dois atletas estão com o mesmo CPF. Informe um CPF diferente para cada participante.",fieldId:"a2Cpf"};
+      }
       if ((composition === "MISTA" && data.athlete1.sexo === data.athlete2.sexo) ||
           (composition === "MASCULINA" && (data.athlete1.sexo !== "Masculino" || data.athlete2.sexo !== "Masculino")) ||
           (composition === "FEMININA" && (data.athlete1.sexo !== "Feminino" || data.athlete2.sexo !== "Feminino"))) {
-        return "O sexo informado para os atletas não corresponde à composição da categoria.";
+        const fieldId = data.athlete1.sexo === data.athlete2.sexo ? "a2Sexo" : "a1Sexo";
+        return {message:"O sexo informado para os atletas não corresponde à composição da categoria. Confira os campos de sexo.",fieldId};
       }
     }
     const docs = documentosCategoria();
     for (const n of (data.isTeam ? [1,2] : [1])) {
       for (const type of docs) {
         const input = document.querySelector(`input[data-document-type="${type}"][data-athlete="${n}"]`);
-        if (!input?.files?.[0]) return `Anexe o documento obrigatório ${docLabels[type] || type} do atleta ${n}.`;
+        if (!input?.files?.[0]) return {message:`Anexe o documento obrigatório ${docLabels[type] || type} do atleta ${n}.`,fieldId:null,element:input};
+        const file=input.files[0];
+        const allowed=["application/pdf","image/jpeg","image/png","image/webp"];
+        if (file.size>5*1024*1024 || !allowed.includes(file.type)) {
+          return {message:`O documento ${docLabels[type] || type} do atleta ${n} deve ser PDF, JPG, PNG ou WEBP e ter até 5 MB.`,fieldId:null,element:input};
+        }
       }
     }
     return null;
+  }
+
+  function limparErrosValidacao() {
+    document.querySelectorAll("#step1 .is-invalid").forEach(el => {
+      el.classList.remove("is-invalid");
+      el.removeAttribute("aria-invalid");
+    });
+  }
+
+  function mostrarErroValidacao(error) {
+    limparErrosValidacao();
+    const box=$("step1Error");
+    box.textContent=error.message;
+    const target=error.fieldId ? $(error.fieldId) : error.element;
+    if (target) {
+      target.classList.add("is-invalid");
+      target.setAttribute("aria-invalid","true");
+      target.scrollIntoView({behavior:"smooth",block:"center"});
+      setTimeout(()=>target.focus({preventScroll:true}),250);
+    } else {
+      box.scrollIntoView({behavior:"smooth",block:"center"});
+    }
   }
 
   function goToStep(step) {
@@ -368,8 +410,28 @@
   renderCategories();
   await carregarEstados();
 
-  $("a1Estado").addEventListener("change",e => carregarCidades(1,e.target.value).catch(console.error));
-  $("a2Estado").addEventListener("change",e => carregarCidades(2,e.target.value).catch(console.error));
+  $("a1Estado").addEventListener("change",e => carregarCidades(1,e.target.value).catch(error => {
+    $("step1Error").textContent="Não foi possível carregar as cidades. Tente selecionar o estado novamente.";
+  }));
+  $("a2Estado").addEventListener("change",e => carregarCidades(2,e.target.value).catch(error => {
+    $("step1Error").textContent="Não foi possível carregar as cidades do segundo atleta. Tente novamente.";
+  }));
+  $("registrationForm").querySelectorAll("#step1 input, #step1 select").forEach(el => {
+    const clear=() => {
+      el.classList.remove("is-invalid");
+      el.removeAttribute("aria-invalid");
+      $("step1Error").textContent="";
+    };
+    el.addEventListener("input",clear);
+    el.addEventListener("change",clear);
+  });
+  $("registrationDocuments").addEventListener("change",e => {
+    if (e.target.matches('input[type="file"]')) {
+      e.target.classList.remove("is-invalid");
+      e.target.removeAttribute("aria-invalid");
+      $("step1Error").textContent="";
+    }
+  });
   ["a1Cpf","a2Cpf"].forEach(id => $(id).addEventListener("input",e => e.target.value=maskCPF(e.target.value)));
   ["a1Telefone","a2Telefone"].forEach(id => $(id).addEventListener("input",e => e.target.value=maskPhone(e.target.value)));
   $("categorySelect").addEventListener("change",e => handleCategoryChange(e.target.value));
@@ -404,8 +466,9 @@
     const button=$("btnToStep2");
     const errorBox=$("step1Error");
     const data=coletarFormData(), error=validarFormulario(data);
-    errorBox.textContent=error || "";
-    if (error) { errorBox.scrollIntoView({behavior:"smooth",block:"center"}); return; }
+    errorBox.textContent="";
+    if (error) { mostrarErroValidacao(error); return; }
+    limparErrosValidacao();
     scrollToRegistration();
     button.disabled=true;
     const original=button.innerHTML;
