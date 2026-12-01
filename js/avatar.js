@@ -5,7 +5,7 @@
   const canvas = $("avatarCanvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  const W = canvas.width, H = canvas.height;
+  let W = canvas.width, H = canvas.height;
   const photoInput = $("avatarPhoto");
   const zoomInput = $("avatarZoom");
   const downloadButton = $("btnDownloadAvatar");
@@ -14,7 +14,14 @@
   let photo = null, objectUrl = "", zoom = 1, offsetX = 0, offsetY = 0;
   let dragging = false, lastX = 0, lastY = 0;
   const frame = new Image();
-  frame.onload = draw;
+  frame.onload = () => {
+    // Usa as dimensões nativas da moldura como resolução final do avatar.
+    W = frame.naturalWidth;
+    H = frame.naturalHeight;
+    canvas.width = W;
+    canvas.height = H;
+    draw();
+  };
   frame.src = "./assets/docs/ModuraItaitingaMtbRace.png";
 
   function status(text) { message.textContent = text; }
