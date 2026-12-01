@@ -1453,8 +1453,9 @@ body {
 
 /* Ajustes específicos para telas de celular */
 @media(max-width:760px){
-  .avatar-page .avatar-main{padding:1rem 0 2rem}
-  .avatar-page .avatar-back-link{margin-bottom:1rem;font-size:.88rem}
+  .avatar-page .avatar-main{padding:.8rem 0 1.5rem}
+  .avatar-page .avatar-page-header{display:none}
+  .avatar-page .avatar-back-link{margin-bottom:.8rem;font-size:.88rem}
   .avatar-page .avatar-page-header{margin:0 auto 1.25rem}
   .avatar-page .avatar-page-header .eyebrow{font-size:.72rem}
   .avatar-page .avatar-page-header .section-title{font-size:clamp(2rem,8vw,2.7rem);line-height:1.1;margin:.35rem 0}
@@ -1479,5 +1480,6 @@ body {
   .avatar-page .avatar-create-button{margin-top:.65rem;min-height:2.8rem}
   .avatar-page .avatar-adjustments{gap:.4rem;margin-top:.6rem;padding-top:.6rem}
   .avatar-page .avatar-adjustments .btn{margin-top:.2rem;min-height:2.8rem}
+  .avatar-page .avatar-canvas-wrap.avatar-no-photo{touch-action:pan-y}
   .avatar-page .avatar-canvas-wrap.avatar-no-photo #avatarCanvas{touch-action:pan-y;cursor:default}
 }
