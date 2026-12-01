@@ -1424,3 +1424,12 @@ body {
 .avatar-empty{position:absolute;inset:0;display:grid;place-items:center;padding:1rem;text-align:center;color:#aeb8a6;font-size:.9rem;pointer-events:none}
 .avatar-empty[hidden]{display:none}
 @media(max-width:760px){.avatar-layout{grid-template-columns:1fr}.avatar-form-panel,.avatar-preview-panel{padding:1.1rem}.avatar-preview-panel{grid-row:1}.avatar-preview-heading{align-items:flex-start;flex-direction:column;gap:.25rem}}
+
+/* Página independente do gerador de avatar */
+.avatar-page{min-height:100vh;background:radial-gradient(ellipse at 85% 5%,rgba(183,227,75,.07),transparent 34rem),var(--bg-primary)}
+.avatar-main{padding:clamp(1.5rem,4vw,3rem) 0 4rem}
+.avatar-back-link{display:inline-flex;margin-bottom:2rem;color:var(--text-secondary);font-size:.9rem;font-weight:700;text-decoration:none}
+.avatar-back-link:hover{color:var(--accent)}
+.avatar-page-header{margin:0 auto 2rem;text-align:center}
+.avatar-page-header .section-title{font-size:clamp(2.2rem,5vw,3.6rem)}
+.avatar-page .avatar-layout{margin-top:0}
