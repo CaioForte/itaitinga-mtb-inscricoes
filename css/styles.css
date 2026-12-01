@@ -1400,3 +1400,27 @@ body {
   .countdown-units { gap: .85rem; }
   .countdown-unit { min-width: 2.45rem; }
 }
+
+
+/* Gerador de avatar — moldura provisória, com renderização local */
+.avatar-layout{display:grid;grid-template-columns:minmax(280px,.9fr) minmax(280px,1.1fr);gap:2rem;align-items:start;max-width:1050px;margin:0 auto}
+.avatar-form-panel,.avatar-preview-panel{padding:1.5rem;border:1px solid rgba(183,227,75,.18);border-radius:var(--radius-lg);background:linear-gradient(150deg,#1a2019,#111711)}
+.avatar-fields{display:grid;gap:1rem}
+.avatar-file-input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.avatar-create-button{width:100%;margin-top:1.4rem}
+.avatar-privacy,.avatar-help,.avatar-adjustments small{display:block;color:var(--text-muted);font-size:.78rem;line-height:1.5}
+.avatar-privacy{margin-top:.8rem}
+.avatar-adjustments{display:grid;gap:.65rem;margin-top:1.4rem;padding-top:1.2rem;border-top:1px solid var(--border-color)}
+.avatar-adjustments label{font-size:.85rem;font-weight:700}
+.avatar-adjustments input[type=range]{width:100%;accent-color:var(--accent)}
+.avatar-adjustments .btn{margin-top:.5rem}
+.avatar-message{min-height:1.3rem;margin-top:1rem;color:var(--text-secondary);font-size:.85rem}
+.avatar-preview-heading{display:flex;justify-content:space-between;gap:1rem;align-items:center;margin-bottom:1rem}
+.avatar-preview-heading strong{font-family:var(--font-display);font-size:1.15rem;letter-spacing:.06em}
+.avatar-preview-heading span{font-size:.65rem;color:var(--accent-orange);font-weight:800;letter-spacing:.1em}
+.avatar-canvas-wrap{position:relative;max-width:460px;margin:0 auto;overflow:hidden;border-radius:14px;background:#080b08;touch-action:none}
+#avatarCanvas{display:block;width:100%;height:auto;cursor:grab;touch-action:none}
+#avatarCanvas:active{cursor:grabbing}
+.avatar-empty{position:absolute;inset:0;display:grid;place-items:center;padding:1rem;text-align:center;color:#aeb8a6;font-size:.9rem;pointer-events:none}
+.avatar-empty[hidden]{display:none}
+@media(max-width:760px){.avatar-layout{grid-template-columns:1fr}.avatar-form-panel,.avatar-preview-panel{padding:1.1rem}.avatar-preview-panel{grid-row:1}.avatar-preview-heading{align-items:flex-start;flex-direction:column;gap:.25rem}}
