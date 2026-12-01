@@ -387,7 +387,7 @@
     const input=$("lookupInput");
     input.value=maskCPF(cpf);
     $("lookupResult").innerHTML='<div class="result-card">Este CPF já possui cadastro no evento. Consulte abaixo a situação da inscrição.</div>';
-    $("consulta").scrollIntoView({behavior:"smooth"});
+    $("inscricao").scrollIntoView({behavior:"smooth",block:"start"});
     setTimeout(()=>$("lookupForm").requestSubmit(),450);
   }
 
