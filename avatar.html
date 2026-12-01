@@ -25,7 +25,7 @@
         <div class="avatar-form-panel">
           <div class="avatar-fields">
             <div class="field field-full">
-              <label for="avatarName">Nome do atleta *</label>
+              <label for="avatarName">Nome do atleta</label>
               <input id="avatarName" type="text" maxlength="42" placeholder="Digite seu nome" autocomplete="name">
             </div>
             <div class="field field-full">
@@ -33,7 +33,7 @@
               <input id="avatarTeam" type="text" maxlength="38" placeholder="Nome da equipe (opcional)">
             </div>
             <div class="field field-full">
-              <label for="avatarCategory">Categoria *</label>
+              <label for="avatarCategory">Categoria</label>
               <select id="avatarCategory">
                 <option value="">Carregando categorias...</option>
               </select>
@@ -51,13 +51,13 @@
             <small>Arraste a foto dentro da moldura para ajustar o enquadramento.</small>
             <button type="button" class="btn btn-secondary" id="btnDownloadAvatar" disabled>BAIXAR AVATAR</button>
           </div>
-          <p id="avatarMessage" class="avatar-message" role="status" aria-live="polite">Preencha os dados e escolha uma foto para começar.</p>
+          <p id="avatarMessage" class="avatar-message" role="status" aria-live="polite">Escolha uma foto para começar.</p>
         </div>
 
         <div class="avatar-preview-panel">
           <div class="avatar-preview-heading">
             <strong>PRÉVIA DO AVATAR</strong>
-            <span>MOLDURA PROVISÓRIA</span>
+            <span>MOLDURA OFICIAL</span>
           </div>
           <div class="avatar-canvas-wrap">
             <canvas id="avatarCanvas" width="720" height="900" aria-label="Prévia do avatar do atleta"></canvas>
