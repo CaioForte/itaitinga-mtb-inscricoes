@@ -320,6 +320,14 @@
     });
   }
 
+  function scrollToRegistration() {
+    const section=$("inscricao");
+    const navbar=document.querySelector(".navbar");
+    const offset=navbar ? navbar.getBoundingClientRect().height : 0;
+    const top=section.getBoundingClientRect().top + window.scrollY - offset - 12;
+    window.scrollTo({top:Math.max(0,top),behavior:"smooth"});
+  }
+
   function renderReview(data) {
     const one = data.athlete1;
     const two = data.athlete2;
@@ -387,16 +395,9 @@
     const input=$("lookupInput");
     input.value=maskCPF(cpf);
     $("lookupResult").innerHTML='<div class="result-card">Este CPF já possui cadastro no evento. Consulte abaixo a situação da inscrição.</div>';
-    const voltarParaFicha = () => {
-      const ficha = $("inscricao");
-      const menu = document.querySelector(".navbar");
-      const offset = menu ? menu.getBoundingClientRect().height : 0;
-      const top = ficha.getBoundingClientRect().top + window.scrollY - offset - 12;
-      window.scrollTo({top:Math.max(0,top),behavior:"smooth"});
-    };
     setTimeout(() => {
       $("lookupForm").requestSubmit();
-      setTimeout(voltarParaFicha, 150);
+      setTimeout(scrollToRegistration, 150);
     }, 450);
   }
 
@@ -406,6 +407,7 @@
     const data=coletarFormData(), error=validarFormulario(data);
     errorBox.textContent=error || "";
     if (error) { errorBox.scrollIntoView({behavior:"smooth",block:"center"}); return; }
+    scrollToRegistration();
     button.disabled=true;
     const original=button.innerHTML;
     button.textContent="VERIFICANDO DADOS...";
@@ -418,6 +420,7 @@
       }
       renderReview(data);
       goToStep(2);
+      requestAnimationFrame(() => scrollToRegistration());
     } catch(err) {
       errorBox.textContent=err.message || "Não foi possível validar os dados. Tente novamente.";
       errorBox.scrollIntoView({behavior:"smooth",block:"center"});
