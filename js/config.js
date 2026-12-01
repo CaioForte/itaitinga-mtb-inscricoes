@@ -8,7 +8,7 @@ window.MTB_CONFIG = {
   LOCATION: "Itaitinga – CE",
   USE_MOCK_API: false,
   LOAD_CATEGORIES_FROM_API: true,
-  EVENT_ID: "TRAIL2026",
+  EVENT_ID: "MTB2026",
   API_BASE_URL: "https://itaitinga-mtb-api.caio-ti.workers.dev",
   CATEGORIES: []
 };
