@@ -5,7 +5,7 @@
   const canvas = $("avatarCanvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  let W = canvas.width, H = canvas.height;
+  const OUTPUT_SCALE = 3; // Exporta em 3x a resolução nativa da moldura.\n  let W = canvas.width, H = canvas.height;
   const photoInput = $("avatarPhoto");
   const zoomInput = $("avatarZoom");
   const downloadButton = $("btnDownloadAvatar");
@@ -36,7 +36,7 @@
     ctx.fillStyle="#101710"; ctx.fillRect(0,0,W,H);
     if (photo) {
       const r=fitRect();
-      ctx.save(); ctx.beginPath(); ctx.rect(18,18,W-36,H-36); ctx.clip();
+      ctx.save(); ctx.beginPath(); ctx.rect(18*OUTPUT_SCALE,18*OUTPUT_SCALE,W-36*OUTPUT_SCALE,H-36*OUTPUT_SCALE); ctx.clip();
       ctx.drawImage(photo,r.x,r.y,r.width,r.height); ctx.restore();
     } else {
       const grad=ctx.createLinearGradient(0,0,W,H);
@@ -137,7 +137,7 @@
       const url=URL.createObjectURL(blob),a=document.createElement("a");
       const safeName=$("avatarName").value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase() || "atleta";
       a.href=url;a.download="itaitinga-mtb-avatar-"+safeName+".png";document.body.appendChild(a);a.click();a.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),1000);status("Avatar gerado! A imagem foi salva no seu dispositivo.");
+      setTimeout(()=>URL.revokeObjectURL(url),1000);status("Avatar em alta resolução gerado! A imagem PNG foi salva no seu dispositivo.");
     },"image/png");
   });
   draw();
