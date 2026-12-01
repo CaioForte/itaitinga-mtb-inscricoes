@@ -1470,4 +1470,14 @@ body {
   .avatar-page .avatar-message{margin-top:.7rem}
   .avatar-page .avatar-preview-heading{align-items:center;flex-direction:row;gap:.6rem;margin-bottom:.55rem}
   .avatar-page .avatar-canvas-wrap{width:100%;max-width:235px}
+  .avatar-page #avatarCategoryStatus,
+  .avatar-page .avatar-privacy,
+  .avatar-page .avatar-adjustments small,
+  .avatar-page .avatar-message{display:none}
+  .avatar-page .avatar-form-panel{padding:.85rem}
+  .avatar-page .avatar-fields{gap:.55rem}
+  .avatar-page .avatar-create-button{margin-top:.65rem;min-height:2.8rem}
+  .avatar-page .avatar-adjustments{gap:.4rem;margin-top:.6rem;padding-top:.6rem}
+  .avatar-page .avatar-adjustments .btn{margin-top:.2rem;min-height:2.8rem}
+  .avatar-page .avatar-canvas-wrap.avatar-no-photo #avatarCanvas{touch-action:pan-y;cursor:default}
 }
