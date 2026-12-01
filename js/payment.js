@@ -3,22 +3,15 @@
   const EVENT_ID = "MTB2026";
   const params = new URLSearchParams(window.location.search);
   const registrationNumber = String(params.get("inscricao") || "").trim();
+  const reference = String(params.get("ref") || "").trim();
   const numberElement = document.getElementById("registrationNumber");
-  const form = document.getElementById("paymentLookupForm");
-  const cpfInput = document.getElementById("paymentCpf");
-  const button = document.getElementById("paymentLookupButton");
+  const retryButton = document.getElementById("paymentRetryButton");
   const feedback = document.getElementById("paymentFeedback");
   const details = document.getElementById("paymentDetails");
+  const MAX_ATTEMPTS = 4;
+  const WAIT_BETWEEN_ATTEMPTS = 2500;
 
   numberElement.textContent = registrationNumber || "Não informado";
-
-  function maskCPF(value) {
-    const digits = String(value || "").replace(/\D/g, "").slice(0, 11);
-    return digits
-      .replace(/^(\d{3})(\d)/, "$1.$2")
-      .replace(/^(\d{3})\.(\d{3})(\d)/, "$1.$2.$3")
-      .replace(/^(\d{3})\.(\d{3})\.(\d{3})(\d{1,2})$/, "$1.$2.$3-$4");
-  }
 
   function showFeedback(message, type) {
     feedback.textContent = message;
@@ -32,86 +25,114 @@
     }[ch]));
   }
 
-  cpfInput.addEventListener("input", () => {
-    cpfInput.value = maskCPF(cpfInput.value);
-  });
+  function wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+  }
 
-  form.addEventListener("submit", async event => {
-    event.preventDefault();
-    feedback.hidden = true;
+  async function consultarPagamento() {
+    retryButton.hidden = true;
+    retryButton.disabled = true;
     details.hidden = true;
 
-    if (!registrationNumber) {
-      showFeedback("Não identificamos o número da inscrição no retorno do checkout. Acesse a consulta pelo site do evento.", "is-error");
+    if (!reference) {
+      showFeedback(
+        "Não foi possível identificar a referência segura desta inscrição. Se você acabou de realizar o pagamento, entre em contato com a organização para confirmar.",
+        "is-error"
+      );
+      retryButton.hidden = false;
+      retryButton.disabled = false;
       return;
     }
 
-    const cpf = cpfInput.value.replace(/\D/g, "");
-    if (cpf.length !== 11) {
-      showFeedback("Informe o CPF completo utilizado no cadastro da inscrição.", "is-error");
-      return;
-    }
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+      showFeedback(
+        attempt === 1
+          ? "Consultando seu pagamento..."
+          : "Aguardando a confirmação da InfinitePay... (" + attempt + "/" + MAX_ATTEMPTS + ")",
+        "is-pending"
+      );
 
-    button.disabled = true;
-    button.textContent = "CONSULTANDO...";
-
-    try {
-      const response = await fetch(API_BASE_URL.replace(/\/$/, "") + "/public/registration-lookup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Accept": "application/json" },
-        body: JSON.stringify({ evento: EVENT_ID, cpf })
-      });
-      const result = await response.json().catch(() => ({}));
-
-      if (!response.ok || !result.sucesso || !result.dados) {
-        throw new Error(result.mensagem || "Não foi possível consultar sua inscrição.");
-      }
-
-      const data = result.dados;
-      const athletes = Array.isArray(data.atletas) ? data.atletas : [];
-      const matched = athletes.find(item => String(item.numeroInscricao || "").trim() === registrationNumber);
-
-      if (!matched) {
-        throw new Error("O CPF informado não corresponde ao número de inscrição recebido no checkout. Confira os dados e tente novamente.");
-      }
-
-      const paid = String(matched.pagamento || data.pagamento || "").trim().toUpperCase() === "PAGO";
-      const confirmed = String(matched.statusInscricao || data.statusInscricao || "").trim().toUpperCase() === "CONFIRMADO";
-
-      details.innerHTML = `
-        <h2>Dados da inscrição</h2>
-        ${athletes.map(item => `
-          <div class="payment-athlete">
-            <strong>${escapeHTML(item.nome)}</strong>
-            <span>Inscrição: ${escapeHTML(item.numeroInscricao)} • ${escapeHTML(item.pagamento || "PENDENTE")}</span>
-          </div>
-        `).join("")}
-        <div class="payment-athlete">
-          <strong>Categoria</strong>
-          <span>${escapeHTML(data.categoria || "—")}</span>
-        </div>
-      `;
-      details.hidden = false;
-
-      if (paid && confirmed) {
-        showFeedback("PAGAMENTO CONFIRMADO! Sua inscrição está confirmada no Itaitinga MTB Race. Nos vemos na linha de largada!", "is-success");
-      } else {
-        showFeedback("INSCRIÇÃO RECEBIDA — PAGAMENTO AINDA PENDENTE. Se você já realizou o pagamento, aguarde a atualização da InfinitePay e consulte novamente.", "is-pending");
-        if (data.checkoutUrl) {
-          const link = document.createElement("a");
-          link.className = "btn btn-primary payment-checkout";
-          link.href = data.checkoutUrl;
-          link.target = "_blank";
-          link.rel = "noopener noreferrer";
-          link.textContent = "CONTINUAR PARA O PAGAMENTO";
-          details.appendChild(link);
+      try {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 10000);
+        let response;
+        try {
+          response = await fetch(API_BASE_URL.replace(/\/$/, "") + "/public/registration-status", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ evento: EVENT_ID, ref: reference }),
+            signal: controller.signal
+          });
+        } finally {
+          clearTimeout(timeout);
         }
+
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || !result.sucesso || !result.dados) {
+          throw new Error(result.mensagem || "Não foi possível localizar sua inscrição.");
+        }
+
+        const data = result.dados;
+        const athletes = Array.isArray(data.atletas) ? data.atletas : [];
+        const paid = String(data.pagamento || "").trim().toUpperCase() === "PAGO";
+        const confirmed = String(data.statusInscricao || "").trim().toUpperCase() === "CONFIRMADO";
+
+        details.innerHTML = `
+          <h2>Dados da inscrição</h2>
+          ${athletes.map(item => `
+            <div class="payment-athlete">
+              <strong>${escapeHTML(item.nome)}</strong>
+              <span>Inscrição: ${escapeHTML(item.numeroInscricao)} • ${escapeHTML(item.pagamento || "PENDENTE")}</span>
+            </div>
+          `).join("")}
+          <div class="payment-athlete">
+            <strong>Categoria</strong>
+            <span>${escapeHTML(data.categoria || "—")}</span>
+          </div>
+        `;
+        details.hidden = false;
+
+        if (paid && confirmed) {
+          showFeedback(
+            "PAGAMENTO CONFIRMADO! Sua inscrição está confirmada no Itaitinga MTB Race. Nos vemos na linha de largada!",
+            "is-success"
+          );
+          retryButton.hidden = true;
+          retryButton.disabled = false;
+          return;
+        }
+
+        if (attempt < MAX_ATTEMPTS) {
+          await wait(WAIT_BETWEEN_ATTEMPTS);
+          continue;
+        }
+
+        showFeedback(
+          "Ainda não identificamos a confirmação do pagamento. Se você já pagou, aguarde alguns instantes e consulte novamente.",
+          "is-pending"
+        );
+        retryButton.hidden = false;
+        retryButton.disabled = false;
+        return;
+      } catch (error) {
+        if (attempt < MAX_ATTEMPTS) {
+          await wait(WAIT_BETWEEN_ATTEMPTS);
+          continue;
+        }
+
+        showFeedback(
+          error.name === "AbortError"
+            ? "A consulta está demorando mais que o esperado. Verifique sua conexão e tente novamente."
+            : (error.message || "Não foi possível consultar o pagamento. Tente novamente."),
+          "is-error"
+        );
+        retryButton.hidden = false;
+        retryButton.disabled = false;
+        return;
       }
-    } catch (error) {
-      showFeedback(error.message || "Ocorreu um erro ao consultar a inscrição. Tente novamente.", "is-error");
-    } finally {
-      button.disabled = false;
-      button.textContent = "CONSULTAR PAGAMENTO";
     }
-  });
+  }
+
+  retryButton.addEventListener("click", consultarPagamento);
+  consultarPagamento();
 })();
