@@ -387,8 +387,17 @@
     const input=$("lookupInput");
     input.value=maskCPF(cpf);
     $("lookupResult").innerHTML='<div class="result-card">Este CPF já possui cadastro no evento. Consulte abaixo a situação da inscrição.</div>';
-    $("inscricao").scrollIntoView({behavior:"smooth",block:"start"});
-    setTimeout(()=>$("lookupForm").requestSubmit(),450);
+    const voltarParaFicha = () => {
+      const ficha = $("inscricao");
+      const menu = document.querySelector(".navbar");
+      const offset = menu ? menu.getBoundingClientRect().height : 0;
+      const top = ficha.getBoundingClientRect().top + window.scrollY - offset - 12;
+      window.scrollTo({top:Math.max(0,top),behavior:"smooth"});
+    };
+    setTimeout(() => {
+      $("lookupForm").requestSubmit();
+      setTimeout(voltarParaFicha, 150);
+    }, 450);
   }
 
   $("btnToStep2").addEventListener("click",async () => {
