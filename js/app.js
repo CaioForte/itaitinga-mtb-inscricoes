@@ -545,7 +545,16 @@
   });
   $("navLinks")?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>$("navLinks").classList.remove("open")));
   const modal=$("regModal");
-  $("btnViewReg").addEventListener("click",()=>{modal.classList.add("open");modal.setAttribute("aria-hidden","false");});
+  $("btnViewReg").addEventListener("click",()=>{
+    // Em celulares, abrir o PDF diretamente para usar o visualizador nativo do navegador.
+    if (window.matchMedia("(max-width: 680px)").matches) {
+      const pdfUrl = new URL("./assets/docs/regulamento-oficial.pdf", window.location.href).href;
+      window.open(pdfUrl, "_blank", "noopener,noreferrer");
+      return;
+    }
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden","false");
+  });
   $("btnCloseModal").addEventListener("click",()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true");});
   modal.addEventListener("click",e=>{if(e.target===modal){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}});
 })().catch(error => {
