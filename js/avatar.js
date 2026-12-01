@@ -76,6 +76,7 @@
       ctx.restore();
     }
     emptyState.hidden=Boolean(photo);
+    canvas.parentElement.classList.toggle("avatar-no-photo",!photo);
     downloadButton.disabled=!photo;
   }
   function trimText(text,max) {
