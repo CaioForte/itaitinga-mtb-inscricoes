@@ -97,8 +97,7 @@
             "PAGAMENTO CONFIRMADO! Sua inscrição está confirmada no Itaitinga MTB Race. Nos vemos na linha de largada!",
             "is-success"
           );
-          retryButton.hidden = true;
-          retryButton.disabled = false;
+          retryButton.remove();
           return;
         }
 
