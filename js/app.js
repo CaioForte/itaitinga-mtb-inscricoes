@@ -276,8 +276,8 @@
     }
     if (!validarCPF(a.cpf)) return {message:`O CPF do atleta ${n} é inválido. Confira os números digitados.`,fieldId:prefix+"Cpf"};
     if (calcularIdade(a.dataNascimento) === null) return {message:`A data de nascimento do atleta ${n} é inválida.`,fieldId:prefix+"Nascimento"};
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(a.email)) return {message:`O e-mail do atleta ${n} está em formato inválido.`,fieldId:prefix+"Email"};
-    if (a.telefone.replace(/\\D/g,"").length < 10) return {message:`O telefone do atleta ${n} está incompleto. Informe o DDD e o número.`,fieldId:prefix+"Telefone"};
+    if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(a.email)) return {message:`O e-mail do atleta ${n} está em formato inválido.`,fieldId:prefix+"Email"};
+    if (a.telefone.replace(/\D/g,"").length < 10) return {message:`O telefone do atleta ${n} está incompleto. Informe o DDD e o número.`,fieldId:prefix+"Telefone"};
     return null;
   }
 
@@ -306,7 +306,7 @@
     if (data.isTeam) {
       error = validarAtleta(data.athlete2,2);
       if (error) return error;
-      if (data.athlete1.cpf.replace(/\\D/g,"") === data.athlete2.cpf.replace(/\\D/g,"")) {
+      if (data.athlete1.cpf.replace(/\D/g,"") === data.athlete2.cpf.replace(/\D/g,"")) {
         return {message:"Os dois atletas estão com o mesmo CPF. Informe um CPF diferente para cada participante.",fieldId:"a2Cpf"};
       }
       if ((composition === "MISTA" && data.athlete1.sexo === data.athlete2.sexo) ||
