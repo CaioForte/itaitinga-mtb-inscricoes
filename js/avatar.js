@@ -64,8 +64,8 @@
       ctx.textAlign="center";
       ctx.textBaseline="alphabetic";
       ctx.fillStyle="#ffffff";
-      const lineHeights=details.map(item=>item.size*1.08);
-      const gap=8*scale;
+      const lineHeights=details.map(item=>item.size*0.96);
+      const gap=2*scale;
       const totalHeight=lineHeights.reduce((sum,height)=>sum+height,0)+gap*(details.length-1);
       let baseline=H-42*scale-totalHeight+lineHeights[0]*0.82;
       details.forEach((item,index)=>{
