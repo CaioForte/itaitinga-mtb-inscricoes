@@ -49,20 +49,29 @@
       ctx.drawImage(frame, 0, 0, W, H);
     }
 
-    const name=$("avatarName").value.trim() || "NOME DO ATLETA";
-    const team=$("avatarTeam").value.trim() || "EQUIPE";
+    const name=$("avatarName").value.trim();
+    const team=$("avatarTeam").value.trim();
     const select=$("avatarCategory");
-    const category=select.value ? select.options[select.selectedIndex].text : "CATEGORIA";
-    ctx.fillStyle="#fff";ctx.font="900 42px Arial";
-    ctx.fillText(trimText(name,30),48,H-118);
-    ctx.fillStyle="#d6dfce";ctx.font="600 25px Arial";
-    ctx.fillText(trimText(team,36),48,H-76);
-    ctx.fillStyle="#b7e34b";ctx.font="800 23px Arial";
-    ctx.fillText(trimText(category.toUpperCase(),40),48,H-39);
-    ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=2;
-    ctx.beginPath();ctx.moveTo(48, H-145);ctx.lineTo(W-48,H-145);ctx.stroke();
+    const category=select.value ? select.options[select.selectedIndex].text.trim() : "";
+    const hasDetails=Boolean(name || team || category);
+    if(name) {
+      ctx.fillStyle="#fff";ctx.font="900 42px Arial";
+      ctx.fillText(trimText(name,30),48,H-118);
+    }
+    if(team) {
+      ctx.fillStyle="#d6dfce";ctx.font="600 25px Arial";
+      ctx.fillText(trimText(team,36),48,H-76);
+    }
+    if(category) {
+      ctx.fillStyle="#b7e34b";ctx.font="800 23px Arial";
+      ctx.fillText(trimText(category.toUpperCase(),40),48,H-39);
+    }
+    if(hasDetails) {
+      ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=2;
+      ctx.beginPath();ctx.moveTo(48, H-145);ctx.lineTo(W-48,H-145);ctx.stroke();
+    }
     emptyState.hidden=Boolean(photo);
-    downloadButton.disabled=!(photo && $("avatarName").value.trim() && select.value);
+    downloadButton.disabled=!photo;
   }
   function trimText(text,max) {
     if(text.length<=max)return text;
@@ -116,7 +125,7 @@
   const stopDrag=()=>{dragging=false;};
   canvas.addEventListener("pointerup",stopDrag);canvas.addEventListener("pointercancel",stopDrag);
   downloadButton.addEventListener("click",()=>{
-    if(!photo || !$("avatarName").value.trim() || !$("avatarCategory").value){status("Preencha o nome, selecione a categoria e escolha uma foto.");return;}
+    if(!photo){status("Escolha uma foto para gerar o avatar.");return;}
     canvas.toBlob(blob=>{
       if(!blob){status("Não foi possível gerar a imagem. Tente novamente.");return;}
       const url=URL.createObjectURL(blob),a=document.createElement("a");
