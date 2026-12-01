@@ -1483,3 +1483,50 @@ body {
   .avatar-page .avatar-canvas-wrap.avatar-no-photo{touch-action:pan-y}
   .avatar-page .avatar-canvas-wrap.avatar-no-photo #avatarCanvas{touch-action:pan-y;cursor:default}
 }
+
+
+/* Organização dos controles do avatar no celular */
+@media(max-width:760px){
+  .avatar-page .avatar-form-panel{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    column-gap:.65rem;
+    row-gap:.55rem;
+  }
+  .avatar-page .avatar-fields{grid-column:1/-1}
+  .avatar-page .avatar-create-button{
+    grid-column:1;
+    grid-row:3;
+    width:100%;
+    min-width:0;
+    margin:.2rem 0 0;
+    padding:.75rem .35rem;
+    font-size:.82rem;
+  }
+  .avatar-page .avatar-privacy{grid-column:1/-1;grid-row:4}
+  .avatar-page .avatar-adjustments{
+    display:contents;
+  }
+  .avatar-page .avatar-adjustments label{
+    grid-column:1/-1;
+    grid-row:1;
+    margin-top:.15rem;
+  }
+  .avatar-page .avatar-adjustments input[type=range]{
+    grid-column:1/-1;
+    grid-row:2;
+    width:100%;
+    margin:0;
+  }
+  .avatar-page .avatar-adjustments small{display:none}
+  .avatar-page .avatar-adjustments .btn{
+    grid-column:2;
+    grid-row:3;
+    width:100%;
+    min-width:0;
+    margin:.2rem 0 0;
+    padding:.75rem .35rem;
+    font-size:.82rem;
+  }
+  .avatar-page .avatar-message{grid-column:1/-1}
+}
