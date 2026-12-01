@@ -1449,3 +1449,25 @@ body {
   .avatar-page .avatar-fields{gap:.45rem}
   .avatar-page .avatar-adjustments{margin-top:.6rem;padding-top:.55rem}
 }
+
+
+/* Ajustes específicos para telas de celular */
+@media(max-width:760px){
+  .avatar-page .avatar-main{padding:1rem 0 2rem}
+  .avatar-page .avatar-back-link{margin-bottom:1rem;font-size:.88rem}
+  .avatar-page .avatar-page-header{margin:0 auto 1.25rem}
+  .avatar-page .avatar-page-header .eyebrow{font-size:.72rem}
+  .avatar-page .avatar-page-header .section-title{font-size:clamp(2rem,8vw,2.7rem);line-height:1.1;margin:.35rem 0}
+  .avatar-page .avatar-page-header .section-subtitle{font-size:.95rem;line-height:1.5;margin:.45rem auto 0}
+  .avatar-page .avatar-layout{grid-template-columns:minmax(0,1fr);gap:1rem;max-width:520px;align-items:start}
+  .avatar-page .avatar-form-panel,.avatar-page .avatar-preview-panel{padding:1.1rem}
+  .avatar-page .avatar-form-panel{grid-row:1}
+  .avatar-page .avatar-preview-panel{grid-row:2}
+  .avatar-page .avatar-fields{gap:.85rem}
+  .avatar-page .avatar-create-button{margin-top:1rem;min-height:3.2rem}
+  .avatar-page .avatar-privacy{font-size:.78rem;line-height:1.5;margin-top:.65rem}
+  .avatar-page .avatar-adjustments{gap:.65rem;margin-top:1rem;padding-top:.9rem}
+  .avatar-page .avatar-message{margin-top:.8rem}
+  .avatar-page .avatar-preview-heading{align-items:center;flex-direction:row;gap:.6rem;margin-bottom:.8rem}
+  .avatar-page .avatar-canvas-wrap{width:100%;max-width:400px}
+}
