@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090b">
+  <title>Confirmação de Inscrição | Itaitinga MTB Race</title>
+  <meta name="description" content="Consulte a confirmação da sua inscrição no Itaitinga MTB Race.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+  <link rel="stylesheet" href="./css/payment.css">
+</head>
+<body class="payment-page">
+  <main class="payment-main">
+    <section class="payment-card" aria-labelledby="pageTitle">
+      <a class="payment-brand" href="./index.html" aria-label="Voltar ao Itaitinga MTB Race">
+        <img src="./assets/docs/logoItaitingaMtbRace.png" alt="Itaitinga MTB Race">
+      </a>
+
+      <span class="eyebrow">ACOMPANHAMENTO DA INSCRIÇÃO</span>
+      <h1 id="pageTitle">CONFIRMAÇÃO DE INSCRIÇÃO</h1>
+      <p class="payment-intro">Confira a situação da sua inscrição e do pagamento realizado pelo checkout.</p>
+
+      <div class="protocol-box">
+        <span>NÚMERO DA INSCRIÇÃO</span>
+        <strong id="registrationNumber">Carregando...</strong>
+      </div>
+
+      <form id="paymentLookupForm" class="payment-lookup-form">
+        <label for="paymentCpf">CPF informado na inscrição</label>
+        <input id="paymentCpf" name="cpf" type="text" inputmode="numeric" autocomplete="off"
+          placeholder="000.000.000-00" maxlength="14" required>
+        <button class="btn btn-primary btn-lg" id="paymentLookupButton" type="submit">CONSULTAR PAGAMENTO</button>
+      </form>
+
+      <div id="paymentFeedback" class="payment-feedback" role="status" aria-live="polite" hidden></div>
+      <div id="paymentDetails" class="payment-details" hidden></div>
+
+      <p class="payment-note">A confirmação depende da atualização do pagamento pela InfinitePay. Se você acabou de pagar, aguarde alguns instantes e consulte novamente.</p>
+      <a class="payment-back-link" href="./index.html">Voltar ao site do evento</a>
+    </section>
+  </main>
+  <script src="./js/payment.js"></script>
+</body>
+</html>
