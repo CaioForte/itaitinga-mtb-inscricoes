@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b0a">
+  <title>Criar meu Avatar | Itaitinga MTB Race</title>
+  <meta name="description" content="Crie seu avatar de atleta confirmado do Itaitinga MTB Race.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./css/styles.css">
+</head>
+<body class="avatar-page">
+  <main class="avatar-main">
+    <div class="container">
+      <a class="avatar-back-link" href="./index.html">← Voltar ao site do evento</a>
+      <div class="section-header avatar-page-header">
+        <span class="eyebrow">MOSTRE QUE VOCÊ ESTÁ CONFIRMADO</span>
+        <h1 class="section-title">CRIE SEU AVATAR</h1>
+        <p class="section-subtitle">Personalize sua imagem para compartilhar sua participação no Itaitinga MTB Race.</p>
+      </div>
+
+      <div class="avatar-layout">
+        <div class="avatar-form-panel">
+          <div class="avatar-fields">
+            <div class="field field-full">
+              <label for="avatarName">Nome do atleta *</label>
+              <input id="avatarName" type="text" maxlength="42" placeholder="Digite seu nome" autocomplete="name">
+            </div>
+            <div class="field field-full">
+              <label for="avatarTeam">Equipe</label>
+              <input id="avatarTeam" type="text" maxlength="38" placeholder="Nome da equipe (opcional)">
+            </div>
+            <div class="field field-full">
+              <label for="avatarCategory">Categoria *</label>
+              <select id="avatarCategory">
+                <option value="">Carregando categorias...</option>
+              </select>
+              <small id="avatarCategoryStatus" class="avatar-help" aria-live="polite"></small>
+            </div>
+          </div>
+
+          <input id="avatarPhoto" class="avatar-file-input" type="file" accept="image/jpeg,image/png,image/webp">
+          <button type="button" class="btn btn-primary btn-lg avatar-create-button" id="btnCreateAvatar">CRIAR MEU AVATAR</button>
+          <p class="avatar-privacy">Sua foto é processada somente neste dispositivo. Ela não é enviada nem armazenada no servidor.</p>
+
+          <div class="avatar-adjustments">
+            <label for="avatarZoom">Ajustar zoom</label>
+            <input id="avatarZoom" type="range" min="1" max="3" step="0.01" value="1" disabled>
+            <small>Arraste a foto dentro da moldura para ajustar o enquadramento.</small>
+            <button type="button" class="btn btn-secondary" id="btnDownloadAvatar" disabled>BAIXAR AVATAR</button>
+          </div>
+          <p id="avatarMessage" class="avatar-message" role="status" aria-live="polite">Preencha os dados e escolha uma foto para começar.</p>
+        </div>
+
+        <div class="avatar-preview-panel">
+          <div class="avatar-preview-heading">
+            <strong>PRÉVIA DO AVATAR</strong>
+            <span>MOLDURA PROVISÓRIA</span>
+          </div>
+          <div class="avatar-canvas-wrap">
+            <canvas id="avatarCanvas" width="720" height="900" aria-label="Prévia do avatar do atleta"></canvas>
+            <div class="avatar-empty" id="avatarEmpty">Sua foto aparecerá aqui</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="./js/config.js"></script>
+  <script src="./js/avatar.js"></script>
+</body>
+</html>
