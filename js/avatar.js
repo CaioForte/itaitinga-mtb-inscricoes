@@ -13,6 +13,9 @@
   const message = $("avatarMessage");
   let photo = null, objectUrl = "", zoom = 1, offsetX = 0, offsetY = 0;
   let dragging = false, lastX = 0, lastY = 0;
+  const frame = new Image();
+  frame.onload = draw;
+  frame.src = "./assets/docs/ModuraItaitingaMtbRace.png";
 
   function status(text) { message.textContent = text; }
   function fitRect() {
@@ -34,15 +37,10 @@
       ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
     }
 
-    // Moldura temporária: será substituída pela arte oficial depois.
-    ctx.fillStyle="rgba(7,10,7,.82)";
-    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(W,0);ctx.lineTo(W,178);ctx.lineTo(0,235);ctx.closePath();ctx.fill();
-    ctx.fillStyle="#b7e34b";ctx.fillRect(0,0,16,H);
-    ctx.fillStyle="#ff8a24";ctx.fillRect(16,H-190,W-16,12);
-    ctx.strokeStyle="#b7e34b";ctx.lineWidth=5;ctx.strokeRect(18,18,W-36,H-36);
-    ctx.fillStyle="#b7e34b";ctx.font="800 29px Arial";ctx.fillText("ITAITINGA MTB RACE",48,68);
-    ctx.fillStyle="#fff";ctx.font="900 54px Arial";ctx.fillText("ATLETA",48,133);
-    ctx.fillStyle="#ff8a24";ctx.font="900 32px Arial";ctx.fillText("CONFIRMADO",48,174);
+    // Aplica a moldura oficial em PNG sobre a foto.
+    if (frame.complete && frame.naturalWidth > 0) {
+      ctx.drawImage(frame, 0, 0, W, H);
+    }
 
     const name=$("avatarName").value.trim() || "NOME DO ATLETA";
     const team=$("avatarTeam").value.trim() || "EQUIPE";
