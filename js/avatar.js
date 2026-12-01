@@ -53,22 +53,27 @@
     const team=$("avatarTeam").value.trim();
     const select=$("avatarCategory");
     const category=select.value ? select.options[select.selectedIndex].text.trim() : "";
-    const hasDetails=Boolean(name || team || category);
-    if(name) {
-      ctx.fillStyle="#fff";ctx.font="900 42px Arial";
-      ctx.fillText(trimText(name,30),48,H-118);
-    }
-    if(team) {
-      ctx.fillStyle="#d6dfce";ctx.font="600 25px Arial";
-      ctx.fillText(trimText(team,36),48,H-76);
-    }
-    if(category) {
-      ctx.fillStyle="#b7e34b";ctx.font="800 23px Arial";
-      ctx.fillText(trimText(category.toUpperCase(),40),48,H-39);
-    }
-    if(hasDetails) {
-      ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=2;
-      ctx.beginPath();ctx.moveTo(48, H-145);ctx.lineTo(W-48,H-145);ctx.stroke();
+    const scale=W/720;
+    const details=[];
+    if(name) details.push({text:trimText(name,30),size:66*scale,weight:800});
+    if(team) details.push({text:trimText(team,36),size:48*scale,weight:700});
+    if(category) details.push({text:trimText(category.toUpperCase(),40),size:44*scale,weight:700});
+
+    if(details.length) {
+      ctx.save();
+      ctx.textAlign="center";
+      ctx.textBaseline="alphabetic";
+      ctx.fillStyle="#ffffff";
+      const lineHeights=details.map(item=>item.size*1.08);
+      const gap=8*scale;
+      const totalHeight=lineHeights.reduce((sum,height)=>sum+height,0)+gap*(details.length-1);
+      let baseline=H-42*scale-totalHeight+lineHeights[0]*0.82;
+      details.forEach((item,index)=>{
+        ctx.font=`${item.weight} ${item.size}px "Barlow Condensed", sans-serif`;
+        ctx.fillText(item.text,W/2,baseline,W-100*scale);
+        baseline+=lineHeights[index]+gap;
+      });
+      ctx.restore();
     }
     emptyState.hidden=Boolean(photo);
     downloadButton.disabled=!photo;
