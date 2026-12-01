@@ -1,6 +1,7 @@
 (function () {
-  const API_BASE_URL = "https://itaitinga-mtb-api.caio-ti.workers.dev";
-  const EVENT_ID = "MTB2026";
+  const config = window.MTB_CONFIG || {};
+  const API_BASE_URL = config.API_BASE_URL || "https://itaitinga-mtb-api.caio-ti.workers.dev";
+  const EVENT_ID = config.EVENT_ID || "";
   const params = new URLSearchParams(window.location.search);
   const registrationNumber = String(params.get("inscricao") || "").trim();
   const reference = String(params.get("ref") || "").trim();
@@ -12,6 +13,13 @@
   const WAIT_BETWEEN_ATTEMPTS = 2500;
 
   numberElement.textContent = registrationNumber || "Não informado";
+
+  if (!EVENT_ID) {
+    showFeedback("Não foi possível identificar o evento desta inscrição. Entre em contato com a organização.", "is-error");
+    retryButton.hidden = false;
+    retryButton.disabled = true;
+    return;
+  }
 
   function showFeedback(message, type) {
     feedback.textContent = message;
