@@ -432,9 +432,9 @@
   $("btnBackToStep1").addEventListener("click",()=>goToStep(1));
   $("registrationForm").addEventListener("submit",async e => {
     e.preventDefault();
-    scrollToRegistration();
     const error=$("step2Error");
     if (!$("acceptTerms").checked) {error.textContent="Você precisa concordar com o Regulamento Oficial.";return;}
+    scrollToRegistration();
     error.textContent="";
     const button=$("btnConfirmRegistration");
     button.disabled=true;
