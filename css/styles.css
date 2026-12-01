@@ -1530,3 +1530,16 @@ body {
   }
   .avatar-page .avatar-message{grid-column:1/-1}
 }
+
+
+/* Destaque visual dos campos que precisam de correção */
+#step1 .field input.is-invalid,
+#step1 .field select.is-invalid,
+#step1 input[type="file"].is-invalid {
+  border: 2px solid var(--danger) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 18%, transparent);
+}
+#step1 .field:has(.is-invalid) > label {
+  color: var(--danger);
+  font-weight: 700;
+}
