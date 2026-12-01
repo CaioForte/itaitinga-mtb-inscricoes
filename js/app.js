@@ -391,14 +391,13 @@
     return Boolean(result.dados?.jaCadastrado);
   }
 
-  function direcionarParaConsulta(cpf) {
-    const input=$("lookupInput");
-    input.value=maskCPF(cpf);
-    $("lookupResult").innerHTML='<div class="result-card">Este CPF já possui cadastro no evento. Consulte abaixo a situação da inscrição.</div>';
-    setTimeout(() => {
-      $("lookupForm").requestSubmit();
-      setTimeout(scrollToRegistration, 150);
-    }, 450);
+  function informarCpfJaCadastrado(cpf, atletaNumero) {
+    const cpfFormatado = maskCPF(cpf);
+    const mensagem = atletaNumero
+      ? `O CPF ${cpfFormatado} do atleta ${atletaNumero} já possui cadastro neste evento. Utilize a opção "Consultar Inscrição" para verificar a situação.`
+      : `O CPF ${cpfFormatado} já possui cadastro neste evento. Utilize a opção "Consultar Inscrição" para verificar a situação.`;
+    $("step1Error").textContent = mensagem;
+    $("step1Error").scrollIntoView({behavior:"smooth",block:"center"});
   }
 
   $("btnToStep2").addEventListener("click",async () => {
@@ -412,9 +411,12 @@
     const original=button.innerHTML;
     button.textContent="VERIFICANDO DADOS...";
     try {
-      for (const atleta of (data.isTeam ? [data.athlete1,data.athlete2] : [data.athlete1])) {
-        if (await verificarCpfCadastrado(atleta.cpf)) {
-          direcionarParaConsulta(atleta.cpf);
+      const atletas = data.isTeam
+        ? [{dados:data.athlete1,numero:1},{dados:data.athlete2,numero:2}]
+        : [{dados:data.athlete1,numero:1}];
+      for (const item of atletas) {
+        if (await verificarCpfCadastrado(item.dados.cpf)) {
+          informarCpfJaCadastrado(item.dados.cpf,item.numero);
           return;
         }
       }
