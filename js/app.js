@@ -276,7 +276,7 @@
     }
     if (!validarCPF(a.cpf)) return {message:`O CPF do atleta ${n} é inválido. Confira os números digitados.`,fieldId:prefix+"Cpf"};
     if (calcularIdade(a.dataNascimento) === null) return {message:`A data de nascimento do atleta ${n} é inválida.`,fieldId:prefix+"Nascimento"};
-    if (!/^[^\s@]+@[^\s@]+\\.[^\s@]+$/.test(a.email)) return {message:`O e-mail do atleta ${n} está em formato inválido.`,fieldId:prefix+"Email"};
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a.email)) return {message:`O e-mail do atleta ${n} está em formato inválido.`,fieldId:prefix+"Email"};
     if (a.telefone.replace(/\D/g,"").length < 10) return {message:`O telefone do atleta ${n} está incompleto. Informe o DDD e o número.`,fieldId:prefix+"Telefone"};
     return null;
   }
