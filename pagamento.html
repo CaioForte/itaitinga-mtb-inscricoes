@@ -28,14 +28,11 @@
         <strong id="registrationNumber">Carregando...</strong>
       </div>
 
-      <form id="paymentLookupForm" class="payment-lookup-form">
-        <label for="paymentCpf">CPF informado na inscrição</label>
-        <input id="paymentCpf" name="cpf" type="text" inputmode="numeric" autocomplete="off"
-          placeholder="000.000.000-00" maxlength="14" required>
-        <button class="btn btn-primary btn-lg" id="paymentLookupButton" type="submit">CONSULTAR PAGAMENTO</button>
-      </form>
+      <div id="paymentFeedback" class="payment-feedback" role="status" aria-live="polite">
+        Consultando seu pagamento...
+      </div>
+      <button class="btn btn-primary btn-lg" id="paymentRetryButton" type="button" hidden>CONSULTAR NOVAMENTE</button>
 
-      <div id="paymentFeedback" class="payment-feedback" role="status" aria-live="polite" hidden></div>
       <div id="paymentDetails" class="payment-details" hidden></div>
 
       <p class="payment-note">A confirmação depende da atualização do pagamento pela InfinitePay. Se você acabou de pagar, aguarde alguns instantes e consulte novamente.</p>
