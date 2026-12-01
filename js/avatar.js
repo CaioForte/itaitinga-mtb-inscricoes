@@ -5,7 +5,8 @@
   const canvas = $("avatarCanvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  const OUTPUT_SCALE = 3; // Exporta em 3x a resolução nativa da moldura.\n  let W = canvas.width, H = canvas.height;
+  const OUTPUT_SCALE = 3; // Exporta em 3x a resolução nativa da moldura.
+  let W = canvas.width, H = canvas.height;
   const photoInput = $("avatarPhoto");
   const zoomInput = $("avatarZoom");
   const downloadButton = $("btnDownloadAvatar");
@@ -16,8 +17,8 @@
   const frame = new Image();
   frame.onload = () => {
     // Usa as dimensões nativas da moldura como resolução final do avatar.
-    W = frame.naturalWidth;
-    H = frame.naturalHeight;
+    W = frame.naturalWidth * OUTPUT_SCALE;
+    H = frame.naturalHeight * OUTPUT_SCALE;
     canvas.width = W;
     canvas.height = H;
     draw();
