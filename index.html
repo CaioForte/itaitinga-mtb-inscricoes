@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=20261202-retry-categorias" />
+  <link rel="stylesheet" href="./css/styles.css?v=20261202-percursos-dinamicos" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Itaitinga MTB Race">
   <meta property="og:title" content="Itaitinga MTB Race 2027">
@@ -125,17 +125,6 @@
           </article>
           <article class="info-card">
             <div class="info-icon">
-              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5.5" cy="17.5" r="3.5"/><circle cx="18.5" cy="17.5" r="3.5"/><path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/></svg>
-            </div>
-            <div class="info-body">
-              <span class="info-label">PERCURSO OFICIAL</span>
-              <strong class="info-value">50 km</strong>
-              <p class="info-desc">Trajeto único para todas as categorias oficiais da competição.</p>
-            </div>
-          </article>
-
-          <article class="info-card">
-            <div class="info-icon">
               <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
             </div>
             <div class="info-body">
@@ -154,6 +143,19 @@
             </div>
           </article>
 
+        </div>
+      </div>
+    </section>
+
+    <section id="percursos" class="section section-alt section-border">
+      <div class="container">
+        <div class="section-header">
+          <span class="eyebrow">TRAJETOS DO EVENTO</span>
+          <h2 class="section-title">PERCURSOS OFICIAIS</h2>
+          <p class="section-subtitle">Confira as distâncias, altimetrias e categorias de cada percurso.</p>
+        </div>
+        <div id="routesGrid" class="routes-grid">
+          <p class="routes-loading">Carregando percursos...</p>
         </div>
       </div>
     </section>
@@ -501,6 +503,6 @@ Consulte a situação da sua inscrição utilizando o CPF informado no cadastro.
 
   <script src="./js/config.js"></script>
   <script src="./js/storage.js"></script>
-  <script src="./js/app.js?v=20261202-remove-instrucoes"></script>
+  <script src="./js/app.js?v=20261202-percursos-dinamicos"></script>
 </body>
 </html>
