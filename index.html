@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css?v=20261202-remove-instrucoes" />
+  <link rel="stylesheet" href="./css/styles.css?v=20261202-retry-categorias" />
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Itaitinga MTB Race">
   <meta property="og:title" content="Itaitinga MTB Race 2027">
@@ -232,6 +232,11 @@
           <form id="registrationForm" novalidate>
             <!-- Etapa 1: Lista de Categorias + Dados dos Atletas -->
             <div class="form-step active" id="step1">
+              <div class="category-load-error" id="categoryLoadError" role="alert" aria-live="assertive" hidden>
+                <strong>Não foi possível carregar as categorias.</strong>
+                <p>Verifique sua conexão e tente novamente. Se o problema continuar, entre em contato com a organização.</p>
+                <button type="button" class="btn btn-secondary btn-sm" id="btnRetryCategories">Tentar novamente</button>
+              </div>
               <div class="category-select-wrapper">
                 <div class="field field-full">
                   <label for="categorySelect" class="category-select-label">Categoria (Valor) *</label>
