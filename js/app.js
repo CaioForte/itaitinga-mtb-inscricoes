@@ -4,14 +4,50 @@
  */
 (async function () {
   const cfg = window.MTB_CONFIG;
-  const currentYear = new Date().getFullYear();
   const heroYear = document.getElementById("heroYear");
   const footerYear = document.getElementById("footerYear");
-  if (heroYear) heroYear.textContent = currentYear;
-  if (footerYear) footerYear.textContent = currentYear;
-
-  // Abertura das inscrições: 01/06/2027 às 00h, horário de Fortaleza (UTC-3).
-  const registrationOpensAt = new Date("2027-06-01T00:00:00-03:00").getTime();
+  let registrationOpensAt = null;
+  const formatarData = value => {
+    if (!value) return "";
+    const parts = String(value).slice(0,10).split("-");
+    if (parts.length !== 3 || parts[0].length !== 4) return "";
+    return new Date(Number(parts[0]), Number(parts[1])-1, Number(parts[2])).toLocaleDateString("pt-BR", {day:"2-digit", month:"long", year:"numeric"});
+  };
+  try {
+    const eventUrl = cfg.API_BASE_URL.replace(/\\/$/,"") + "/public/event?evento=" + encodeURIComponent(cfg.EVENT_ID);
+    const eventResponse = await fetch(eventUrl, {headers:{Accept:"application/json"}});
+    const eventResult = await eventResponse.json();
+    if (!eventResponse.ok || !eventResult.sucesso || !eventResult.dados?.evento) {
+      throw new Error(eventResult.mensagem || "Não foi possível carregar os dados do evento.");
+    }
+    const eventData = eventResult.dados.evento;
+    const eventDate = formatarData(eventData.event_date);
+    const eventYear = eventData.event_date ? String(eventData.event_date).slice(0,4) : "";
+    if (heroYear) heroYear.textContent = eventYear;
+    if (footerYear) footerYear.textContent = eventYear;
+    const eventDateValue = document.getElementById("eventDateValue");
+    if (eventDateValue) eventDateValue.textContent = eventDate || "A definir";
+    const mapsLink = document.getElementById("eventMapsLink");
+    if (mapsLink && eventData.maps_url) {
+      mapsLink.href = eventData.maps_url;
+      mapsLink.hidden = false;
+    } else if (mapsLink) {
+      mapsLink.hidden = true;
+    }
+    if (eventData.start_date) {
+      const rawStart = String(eventData.start_date).replace(" ", "T");
+      registrationOpensAt = /(?:Z|[+-]\\d{2}:?\\d{2})$/.test(rawStart)
+        ? new Date(rawStart).getTime()
+        : new Date(rawStart + "-03:00").getTime();
+      const countdownDate = document.getElementById("countdownDate");
+      if (countdownDate) countdownDate.textContent = formatarData(eventData.start_date).toLocaleUpperCase("pt-BR");
+    }
+  } catch (eventError) {
+    console.error("Falha ao carregar dados do evento:", eventError);
+    if (heroYear) heroYear.textContent = "";
+    const eventDateValue = document.getElementById("eventDateValue");
+    if (eventDateValue) eventDateValue.textContent = "Indisponível";
+  }
   const countdown = {
     days: document.getElementById("countdownDays"),
     hours: document.getElementById("countdownHours"),
@@ -24,9 +60,9 @@
   function updateRegistrationCountdown() {
     const remaining = registrationOpensAt - Date.now();
     if (remaining <= 0) {
-      countdown.heading.textContent = "INSCRIÇÕES ABERTAS!";
+      countdown.heading.textContent = "DATA ATINGIDA";
       countdown.units.hidden = true;
-      countdown.date.textContent = "AS INSCRIÇÕES JÁ COMEÇARAM";
+      countdown.date.textContent = "A DATA INFORMADA JÁ FOI ALCANÇADA";
       return false;
     }
     const totalSeconds = Math.floor(remaining / 1000);
@@ -36,7 +72,7 @@
     countdown.seconds.textContent = String(totalSeconds % 60).padStart(2, "0");
     return true;
   }
-  if (countdown.days && updateRegistrationCountdown()) {
+  if (countdown.days && registrationOpensAt && updateRegistrationCountdown()) {
     const countdownTimer = setInterval(() => {
       if (!updateRegistrationCountdown()) clearInterval(countdownTimer);
     }, 1000);
