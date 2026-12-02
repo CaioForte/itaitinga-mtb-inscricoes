@@ -191,12 +191,6 @@
     const dupla = Boolean(selectedCategory?.isTeam);
     $("athlete2Fieldset").classList.toggle("hidden",!dupla);
     $("athlete1Legend").textContent = dupla ? "Dados do Atleta 1 (Responsável)" : "Dados do Atleta";
-    $("categoryHint").textContent = !selectedCategory
-      ? "Selecione a categoria na lista e preencha os dados solicitados. Para duplas, informe os dois atletas."
-      : dupla
-        ? `Categoria em dupla (${selectedCategory.name}): informe os dados dos dois atletas.`
-        : `Categoria individual (${selectedCategory.name}).`;
-    $("categoryHint").classList.toggle("is-team",dupla);
     ["a2Nome","a2Cpf","a2Nascimento","a2Sexo","a2Telefone","a2Email","a2Estado","a2Cidade","a2Pcd"].forEach(id => {
       const el = $(id);
       el.required = dupla;
