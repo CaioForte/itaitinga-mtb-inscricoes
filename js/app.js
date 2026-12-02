@@ -39,6 +39,10 @@
     if (select) select.disabled = disabled;
     if (next) next.disabled = disabled;
     document.querySelectorAll("[data-select-cat]").forEach(button => { button.disabled = disabled; });
+    const paymentArea = document.getElementById("paymentActionsArea");
+    if (disabled && paymentArea?.querySelector("#btnProceedInfinitePay")) {
+      paymentArea.innerHTML = '<p class="form-error">O período de inscrições foi encerrado. O pagamento não está mais disponível pelo portal.</p>';
+    }
     const formError = document.getElementById("step1Error");
     if (disabled && formError) {
       formError.textContent = registrationOpensAt && Date.now() < registrationOpensAt
@@ -532,7 +536,10 @@
     $("paymentActionsArea").innerHTML = record.checkoutUrl
       ? '<button type="button" class="btn btn-primary btn-lg" id="btnProceedInfinitePay">Prosseguir para pagamento (InfinitePay)</button>'
       : '<p class="form-error">Inscrição registrada, mas não foi possível gerar o checkout. Entre em contato com a organização informando seu protocolo.</p>';
-    $("btnProceedInfinitePay")?.addEventListener("click",() => window.location.assign(record.checkoutUrl));
+    $("btnProceedInfinitePay")?.addEventListener("click",() => {
+      if (!registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
+      window.location.assign(record.checkoutUrl);
+    });
   }
 
   const categorySelect = $("categorySelect");
