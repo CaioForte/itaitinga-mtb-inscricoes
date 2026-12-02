@@ -7,20 +7,89 @@
   const heroYear = document.getElementById("heroYear");
   const footerYear = document.getElementById("footerYear");
   let registrationOpensAt = null;
+  let registrationClosesAt = null;
+  let registrationPeriodOpen = true;
   const formatarData = value => {
     if (!value) return "";
     const parts = String(value).slice(0,10).split("-");
     if (parts.length !== 3 || parts[0].length !== 4) return "";
     return new Date(Number(parts[0]), Number(parts[1])-1, Number(parts[2])).toLocaleDateString("pt-BR", {day:"2-digit", month:"long", year:"numeric"});
   };
+  const parseDataHoraEvento = value => {
+    const raw = String(value || "").trim().replace(" ", "T");
+    if (!raw) return null;
+    const normalized = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(raw) ? raw : raw + "-03:00";
+    const timestamp = Date.parse(normalized);
+    return Number.isFinite(timestamp) ? timestamp : null;
+  };
+  const countdown = {
+    days: document.getElementById("countdownDays"),
+    hours: document.getElementById("countdownHours"),
+    minutes: document.getElementById("countdownMinutes"),
+    seconds: document.getElementById("countdownSeconds"),
+    heading: document.getElementById("countdownHeading"),
+    units: document.getElementById("countdownUnits"),
+    date: document.getElementById("countdownDate")
+  };
+  function aplicarDisponibilidadeInscricao() {
+    const disabled = !registrationPeriodOpen;
+    const select = document.getElementById("categorySelect");
+    const next = document.getElementById("btnToStep2");
+    if (select) select.disabled = disabled;
+    if (next) next.disabled = disabled;
+    document.querySelectorAll("[data-select-cat]").forEach(button => { button.disabled = disabled; });
+    const formError = document.getElementById("step1Error");
+    if (disabled && formError) {
+      formError.textContent = registrationOpensAt && Date.now() < registrationOpensAt
+        ? "As inscrições ainda não foram abertas."
+        : "O período de inscrições foi encerrado.";
+    }
+  }
+  function updateRegistrationCountdown() {
+    const now = Date.now();
+    const aguardandoAbertura = registrationOpensAt !== null && now < registrationOpensAt;
+    const encerrado = registrationClosesAt !== null && now > registrationClosesAt;
+    registrationPeriodOpen = !aguardandoAbertura && !encerrado;
+    aplicarDisponibilidadeInscricao();
+
+    if (encerrado) {
+      countdown.heading.textContent = "INSCRIÇÕES ENCERRADAS";
+      countdown.units.hidden = true;
+      countdown.date.textContent = "PRAZO DE INSCRIÇÃO ENCERRADO";
+      return false;
+    }
+
+    const destino = aguardandoAbertura ? registrationOpensAt : registrationClosesAt;
+    if (destino === null) {
+      countdown.heading.textContent = "INSCRIÇÕES ABERTAS";
+      countdown.units.hidden = true;
+      countdown.date.textContent = "";
+      return false;
+    }
+
+    countdown.heading.textContent = aguardandoAbertura ? "INSCRIÇÕES COMEÇAM EM" : "INSCRIÇÕES ATÉ";
+    countdown.units.hidden = false;
+    countdown.date.textContent = (aguardandoAbertura
+      ? formatarData(eventData.start_date)
+      : formatarData(eventData.registration_end_date)).toLocaleUpperCase("pt-BR");
+    const remaining = Math.max(0, destino - now);
+    const totalSeconds = Math.floor(remaining / 1000);
+    countdown.days.textContent = String(Math.floor(totalSeconds / 86400)).padStart(3, "0");
+    countdown.hours.textContent = String(Math.floor((totalSeconds % 86400) / 3600)).padStart(2, "0");
+    countdown.minutes.textContent = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
+    countdown.seconds.textContent = String(totalSeconds % 60).padStart(2, "0");
+    return true;
+  }
+
+  let eventData = {};
   try {
-    const eventUrl = cfg.API_BASE_URL.replace(/\/$/,"") + "/public/event?evento=" + encodeURIComponent(cfg.EVENT_ID);
+    const eventUrl = cfg.API_BASE_URL.replace(/\\/$/,"") + "/public/event?evento=" + encodeURIComponent(cfg.EVENT_ID);
     const eventResponse = await fetch(eventUrl, {headers:{Accept:"application/json"}});
     const eventResult = await eventResponse.json();
     if (!eventResponse.ok || !eventResult.sucesso || !eventResult.dados?.evento) {
       throw new Error(eventResult.mensagem || "Não foi possível carregar os dados do evento.");
     }
-    const eventData = eventResult.dados.evento;
+    eventData = eventResult.dados.evento;
     const eventDate = formatarData(eventData.event_date);
     const eventYear = eventData.event_date ? String(eventData.event_date).slice(0,4) : "";
     if (heroYear) heroYear.textContent = eventYear;
@@ -34,48 +103,23 @@
     } else if (mapsLink) {
       mapsLink.hidden = true;
     }
-    if (eventData.start_date) {
-      const rawStart = String(eventData.start_date).replace(" ", "T");
-      registrationOpensAt = /(?:Z|[+-]\\d{2}:?\\d{2})$/.test(rawStart)
-        ? new Date(rawStart).getTime()
-        : new Date(rawStart + "-03:00").getTime();
-      const countdownDate = document.getElementById("countdownDate");
-      if (countdownDate) countdownDate.textContent = formatarData(eventData.start_date).toLocaleUpperCase("pt-BR");
-    }
+    registrationOpensAt = parseDataHoraEvento(eventData.start_date);
+    registrationClosesAt = parseDataHoraEvento(eventData.registration_end_date);
   } catch (eventError) {
     console.error("Falha ao carregar dados do evento:", eventError);
     if (heroYear) heroYear.textContent = "";
     const eventDateValue = document.getElementById("eventDateValue");
     if (eventDateValue) eventDateValue.textContent = "Indisponível";
   }
-  const countdown = {
-    days: document.getElementById("countdownDays"),
-    hours: document.getElementById("countdownHours"),
-    minutes: document.getElementById("countdownMinutes"),
-    seconds: document.getElementById("countdownSeconds"),
-    heading: document.getElementById("countdownHeading"),
-    units: document.getElementById("countdownUnits"),
-    date: document.getElementById("countdownDate")
-  };
-  function updateRegistrationCountdown() {
-    const remaining = registrationOpensAt - Date.now();
-    if (remaining <= 0) {
-      countdown.heading.textContent = "DATA ATINGIDA";
-      countdown.units.hidden = true;
-      countdown.date.textContent = "A DATA INFORMADA JÁ FOI ALCANÇADA";
-      return false;
+
+  if (countdown.heading) {
+    updateRegistrationCountdown();
+    if ((registrationOpensAt !== null && Date.now() < registrationOpensAt) ||
+        (registrationClosesAt !== null && Date.now() <= registrationClosesAt)) {
+      const countdownTimer = setInterval(() => {
+        if (!updateRegistrationCountdown()) clearInterval(countdownTimer);
+      }, 1000);
     }
-    const totalSeconds = Math.floor(remaining / 1000);
-    countdown.days.textContent = String(Math.floor(totalSeconds / 86400)).padStart(3, "0");
-    countdown.hours.textContent = String(Math.floor((totalSeconds % 86400) / 3600)).padStart(2, "0");
-    countdown.minutes.textContent = String(Math.floor((totalSeconds % 3600) / 60)).padStart(2, "0");
-    countdown.seconds.textContent = String(totalSeconds % 60).padStart(2, "0");
-    return true;
-  }
-  if (countdown.days && registrationOpensAt && updateRegistrationCountdown()) {
-    const countdownTimer = setInterval(() => {
-      if (!updateRegistrationCountdown()) clearInterval(countdownTimer);
-    }, 1000);
   }
 
   let categories = [];
@@ -188,12 +232,13 @@
           <div class="cat-price"><span class="cat-price-label">Valor da inscrição</span>
             <strong>${escapeHTML(dinheiro(cat.price))}</strong></div>
         </div>
-        <button type="button" class="btn btn-category-register btn-sm" data-select-cat="${escapeHTML(cat.id)}">Inscrever nesta categoria</button>
+        <button type="button" class="btn btn-category-register btn-sm" data-select-cat="${escapeHTML(cat.id)}"${registrationPeriodOpen ? "" : " disabled"}>Inscrever nesta categoria</button>
       </article>`;
     }).join("");
 
     $("categorySelect").innerHTML = '<option value="">Selecione a categoria...</option>' +
       categories.map(cat => `<option value="${escapeHTML(cat.id)}">${escapeHTML(cat.name)} (${escapeHTML(dinheiro(cat.price))})</option>`).join("");
+    aplicarDisponibilidadeInscricao();
   }
 
   async function carregarEstados() {
@@ -273,6 +318,7 @@
   }
 
   function handleCategoryChange(id) {
+    if (!registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
     selectedCategory = categories.find(c => String(c.id) === String(id)) || null;
     $("categorySelect").value = selectedCategory?.id || "";
     $("step1Error").textContent = "";
@@ -500,7 +546,7 @@
     try {
       await carregarCategorias();
       renderCategories();
-      categorySelect.disabled = false;
+      categorySelect.disabled = !registrationPeriodOpen;
       categoryLoadError.hidden = true;
     } catch (error) {
       categories = [];
@@ -545,7 +591,7 @@
   $("categorySelect").addEventListener("change",e => handleCategoryChange(e.target.value));
   $("categoriesGrid").addEventListener("click",e => {
     const btn=e.target.closest("[data-select-cat]");
-    if (!btn) return;
+    if (!btn || !registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
     handleCategoryChange(btn.dataset.selectCat);
     $("inscricao").scrollIntoView({behavior:"smooth"});
     setTimeout(()=>$("a1Nome").focus(),350);
@@ -571,6 +617,7 @@
   }
 
   $("btnToStep2").addEventListener("click",async () => {
+    if (!registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
     const button=$("btnToStep2");
     const errorBox=$("step1Error");
     const data=coletarFormData(), error=validarFormulario(data);
@@ -605,6 +652,7 @@
   $("btnBackToStep1").addEventListener("click",()=>goToStep(1));
   $("registrationForm").addEventListener("submit",async e => {
     e.preventDefault();
+    if (!registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
     const error=$("step2Error");
     if (!$("acceptTerms").checked) {error.textContent="Você precisa concordar com o Regulamento Oficial.";return;}
     scrollToRegistration();
@@ -679,7 +727,7 @@
         statusInscricao==="PENDENTE" ? "Inscrição pendente" :
         statusInscricao==="CANCELADO" ? "Inscrição cancelada" : (data.statusInscricao || "Não informado");
 
-      const checkoutUrl=statusPagamento==="PENDENTE" && /^https:\/\/checkout\.infinitepay\.io\//i.test(data.checkoutUrl || "") ? data.checkoutUrl : "";
+      const checkoutUrl=statusPagamento==="PENDENTE" && data.periodoInscricaoAberto !== false && /^https:\/\/checkout\.infinitepay\.io\//i.test(data.checkoutUrl || "") ? data.checkoutUrl : "";
       box.innerHTML=`
         <article class="result-card lookup-card">
           <div class="result-header lookup-result-header">
@@ -711,7 +759,8 @@
               </div>
             `).join("")}
           </div>
-          ${statusPagamento==="PENDENTE" ? (checkoutUrl ?
+          ${statusPagamento==="PENDENTE" ? (data.inscricoesEncerradas ?
+            `<div class="lookup-payment-notice">O período de inscrições foi encerrado. O pagamento não está mais disponível pelo portal.</div>` : checkoutUrl ?
             `<div class="lookup-payment-box">
               <div><strong>Falta pouco para confirmar sua participação!</strong><span>Finalize o pagamento pelo checkout seguro da InfinitePay.</span></div>
               <a class="lookup-pay-button" href="${escapeHTML(checkoutUrl)}" target="_blank" rel="noopener noreferrer">Pagar inscrição <span aria-hidden="true">↗</span></a>
