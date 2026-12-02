@@ -400,8 +400,33 @@
     $("btnProceedInfinitePay")?.addEventListener("click",() => window.location.assign(record.checkoutUrl));
   }
 
-  await carregarCategorias();
-  renderCategories();
+  const categorySelect = $("categorySelect");
+  const categoryLoadError = $("categoryLoadError");
+  const retryCategoriesButton = $("btnRetryCategories");
+
+  async function tentarCarregarCategorias() {
+    retryCategoriesButton.disabled = true;
+    retryCategoriesButton.textContent = "Carregando...";
+    categoryLoadError.hidden = true;
+    categorySelect.disabled = true;
+    try {
+      await carregarCategorias();
+      renderCategories();
+      categorySelect.disabled = false;
+      categoryLoadError.hidden = true;
+    } catch (error) {
+      categories = [];
+      categorySelect.disabled = true;
+      categoryLoadError.hidden = false;
+      console.error("Falha ao carregar categorias:", error);
+    } finally {
+      retryCategoriesButton.disabled = false;
+      retryCategoriesButton.textContent = "Tentar novamente";
+    }
+  }
+
+  retryCategoriesButton.addEventListener("click", tentarCarregarCategorias);
+  await tentarCarregarCategorias();
   await carregarEstados();
 
   $("a1Estado").addEventListener("change",e => carregarCidades(1,e.target.value).catch(error => {
