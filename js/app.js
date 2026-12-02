@@ -189,7 +189,7 @@
           <div class="cat-price"><span class="cat-price-label">Valor da inscrição</span>
             <strong>${escapeHTML(dinheiro(cat.price))}</strong></div>
         </div>
-        <button type="button" class="btn btn-secondary btn-sm" data-select-cat="${escapeHTML(cat.id)}">Inscrever nesta categoria</button>
+        <button type="button" class="btn btn-category-register btn-sm" data-select-cat="${escapeHTML(cat.id)}">Inscrever nesta categoria</button>
       </article>`;
     }).join("");
 
