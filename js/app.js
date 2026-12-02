@@ -117,6 +117,42 @@
       : "Valor indisponível";
   }
 
+  async function carregarPercursos() {
+    const box = document.getElementById("routesGrid");
+    if (!box) return;
+    try {
+      const url = cfg.API_BASE_URL.replace(/\/$/,"") + "/public/routes?evento=" + encodeURIComponent(cfg.EVENT_ID);
+      const response = await fetch(url, {headers:{Accept:"application/json"}});
+      const result = await response.json();
+      if (!response.ok || !result.sucesso || !Array.isArray(result.dados?.percursos)) {
+        throw new Error(result.mensagem || "Não foi possível carregar os percursos.");
+      }
+      const percursos = result.dados.percursos;
+      if (!percursos.length) {
+        box.innerHTML = '<p class="routes-loading">Os percursos serão divulgados em breve.</p>';
+        return;
+      }
+      box.innerHTML = percursos.map(p => `
+        <article class="route-card">
+          ${p.imagemUrl ? '<img class="route-card-image" src="' + escapeHTML(p.imagemUrl) + '" alt="Mapa ou imagem de ' + escapeHTML(p.nome) + '" loading="lazy">' : ''}
+          <div class="route-card-content">
+            <span class="route-card-label">PERCURSO OFICIAL</span>
+            <h3>${escapeHTML(p.nome)}</h3>
+            <div class="route-card-stats">
+              ${p.distanciaKm != null ? '<div><strong>' + Number(p.distanciaKm).toLocaleString("pt-BR") + ' km</strong><span>DISTÂNCIA</span></div>' : ''}
+              ${p.altimetriaM != null ? '<div><strong>' + Number(p.altimetriaM).toLocaleString("pt-BR") + ' m+</strong><span>ALTIMETRIA</span></div>' : ''}
+            </div>
+            ${p.descricao ? '<p>' + escapeHTML(p.descricao) + '</p>' : ''}
+            ${p.categorias ? '<div class="route-card-categories"><b>CATEGORIAS:</b> ' + escapeHTML(p.categorias) + '</div>' : ''}
+            ${p.mapaUrl ? '<a class="btn btn-secondary btn-sm" href="' + escapeHTML(p.mapaUrl) + '" target="_blank" rel="noopener noreferrer">Ver mapa do percurso ↗</a>' : ''}
+          </div>
+        </article>`).join("");
+    } catch (error) {
+      console.error("Falha ao carregar percursos:", error);
+      box.innerHTML = '<p class="routes-loading">Não foi possível carregar os percursos no momento.</p>';
+    }
+  }
+
   async function carregarCategorias() {
     const url = cfg.API_BASE_URL.replace(/\/$/,"") + "/public/categories?evento=" + encodeURIComponent(cfg.EVENT_ID);
     const response = await fetch(url, {headers:{Accept:"application/json"}});
@@ -462,6 +498,7 @@
   }
 
   retryCategoriesButton.addEventListener("click", tentarCarregarCategorias);
+  await carregarPercursos();
   await tentarCarregarCategorias();
   await carregarEstados();
 
