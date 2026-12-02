@@ -788,9 +788,11 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           ${data.dupla && data.isAtleta2 ? (statusPagamento==="PAGO" ?
             `<div class="lookup-payment-notice">O pagamento integral da dupla já foi realizado pelo Atleta 1. Você não precisa efetuar outro pagamento.</div>` :
             `<div class="lookup-payment-notice">O pagamento da dupla será realizado pelo Atleta 1. Não é necessário fazer outro pagamento por este CPF.</div>`) :
+            data.dupla && statusPagamento==="PAGO" && !data.duplaCompleta ?
+              `<div class="lookup-payment-notice">Pagamento integral confirmado. A dupla ficará totalmente confirmada assim que o Atleta 2 concluir o cadastro e enviar os documentos.</div>` :
             statusPagamento==="PENDENTE" ? (data.inscricoesEncerradas ?
               `<div class="lookup-payment-notice">O período de inscrições foi encerrado. O pagamento não está mais disponível pelo portal.</div>` : checkoutUrl ?
-              `<div class="lookup-payment-box"><div><strong>Pagamento da dupla</strong><span>O Atleta 1 deve realizar o pagamento integral pelo checkout seguro da InfinitePay.</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutUrl)}" target="_blank" rel="noopener noreferrer">Pagar inscrição <span aria-hidden="true">↗</span></a></div>` :
+              `<div class="lookup-payment-box"><div><strong>${data.dupla ? "Pagamento da dupla" : "Pagamento da inscrição"}</strong><span>${data.dupla ? "O Atleta 1 deve realizar o pagamento integral pelo checkout seguro da InfinitePay." : "Finalize o pagamento pelo checkout seguro da InfinitePay."}</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutUrl)}" target="_blank" rel="noopener noreferrer">Pagar inscrição <span aria-hidden="true">↗</span></a></div>` :
               `<div class="lookup-payment-notice">Pagamento pendente. O link de pagamento ainda não está disponível. Entre em contato com a organização.</div>`) : ""}
         </article>`;
       const completionForm=box.querySelector("#completePairAthleteForm");
