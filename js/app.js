@@ -18,7 +18,7 @@
   const parseDataHoraEvento = value => {
     const raw = String(value || "").trim().replace(" ", "T");
     if (!raw) return null;
-    const normalized = /(?:Z|[+-]\\d{2}:?\\d{2})$/i.test(raw) ? raw : raw + "-03:00";
+    const normalized = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw) ? raw : raw + "-03:00";
     const timestamp = Date.parse(normalized);
     return Number.isFinite(timestamp) ? timestamp : null;
   };
@@ -83,7 +83,7 @@
 
   let eventData = {};
   try {
-    const eventUrl = cfg.API_BASE_URL.replace(/\\/$/,"") + "/public/event?evento=" + encodeURIComponent(cfg.EVENT_ID);
+    const eventUrl = cfg.API_BASE_URL.replace(/\/$/,"") + "/public/event?evento=" + encodeURIComponent(cfg.EVENT_ID);
     const eventResponse = await fetch(eventUrl, {headers:{Accept:"application/json"}});
     const eventResult = await eventResponse.json();
     if (!eventResponse.ok || !eventResult.sucesso || !eventResult.dados?.evento) {
