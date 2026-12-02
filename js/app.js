@@ -173,17 +173,25 @@
   }
 
   function renderCategories() {
-    $("categoriesGrid").innerHTML = categories.map(cat => `
+    $("categoriesGrid").innerHTML = categories.map(cat => {
+      const percurso = [
+        cat.routeName || "Percurso não informado",
+        cat.routeDistanceKm != null ? Number(cat.routeDistanceKm).toLocaleString("pt-BR") + " km" : ""
+      ].filter(Boolean).join(" • ");
+      const descricao = String(cat.description || "").replace(/\\s*•\\s*Percurso:.*$/i, "").trim();
+      const detalhes = [descricao, cat.type].filter(Boolean).join(" • ");
+      return `
       <article class="cat-card">
         <div>
-          <span class="cat-type">${escapeHTML(cat.type)}</span>
+          <span class="cat-type">${escapeHTML(percurso)}</span>
           <h3 class="cat-name">${escapeHTML(cat.name)}</h3>
-          <p class="cat-meta">${escapeHTML(cat.description || "")}</p>
+          <p class="cat-meta">${escapeHTML(detalhes)}</p>
           <div class="cat-price"><span class="cat-price-label">Valor da inscrição</span>
             <strong>${escapeHTML(dinheiro(cat.price))}</strong></div>
         </div>
         <button type="button" class="btn btn-secondary btn-sm" data-select-cat="${escapeHTML(cat.id)}">Inscrever nesta categoria</button>
-      </article>`).join("");
+      </article>`;
+    }).join("");
 
     $("categorySelect").innerHTML = '<option value="">Selecione a categoria...</option>' +
       categories.map(cat => `<option value="${escapeHTML(cat.id)}">${escapeHTML(cat.name)} (${escapeHTML(dinheiro(cat.price))})</option>`).join("");
