@@ -104,7 +104,7 @@
         <button type="button" class="btn btn-secondary btn-sm" data-select-cat="${escapeHTML(cat.id)}">Inscrever nesta categoria</button>
       </article>`).join("");
 
-    $("categorySelect").innerHTML = '<option value="">Selecione a categoria...</option>' +
+    $("categorySelect").innerHTML = '<option value="" disabled selected hidden></option>' +
       categories.map(cat => `<option value="${escapeHTML(cat.id)}">${escapeHTML(cat.name)} (${escapeHTML(dinheiro(cat.price))})</option>`).join("");
   }
 
