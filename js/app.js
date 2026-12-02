@@ -15,12 +15,13 @@
     if (parts.length !== 3 || parts[0].length !== 4) return "";
     return new Date(Number(parts[0]), Number(parts[1])-1, Number(parts[2])).toLocaleDateString("pt-BR", {day:"2-digit", month:"long", year:"numeric"});
   };
-  const parseDataHoraEvento = value => {
+  const parseDataHoraEvento = (value, incluirMinutoFinal = false) => {
     const raw = String(value || "").trim().replace(" ", "T");
     if (!raw) return null;
     const normalized = /(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw) ? raw : raw + "-03:00";
     const timestamp = Date.parse(normalized);
-    return Number.isFinite(timestamp) ? timestamp : null;
+    if (!Number.isFinite(timestamp)) return null;
+    return incluirMinutoFinal && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(raw) ? timestamp + 59999 : timestamp;
   };
   const countdown = {
     days: document.getElementById("countdownDays"),
@@ -104,7 +105,7 @@
       mapsLink.hidden = true;
     }
     registrationOpensAt = parseDataHoraEvento(eventData.start_date);
-    registrationClosesAt = parseDataHoraEvento(eventData.registration_end_date);
+    registrationClosesAt = parseDataHoraEvento(eventData.registration_end_date, true);
   } catch (eventError) {
     console.error("Falha ao carregar dados do evento:", eventError);
     if (heroYear) heroYear.textContent = "";
