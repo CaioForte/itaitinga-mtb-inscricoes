@@ -79,6 +79,7 @@
   }
 
   let categories = [];
+  let routeOrder = new Map();
   let selectedCategory = null;
   let lastCreatedRecord = null;
 
@@ -128,6 +129,7 @@
         throw new Error(result.mensagem || "Não foi possível carregar os percursos.");
       }
       const percursos = result.dados.percursos;
+      routeOrder = new Map(percursos.map((percurso, index) => [String(percurso.id), index]));
       if (!percursos.length) {
         box.innerHTML = '<p class="routes-loading">Os percursos serão divulgados em breve.</p>';
         return;
@@ -162,6 +164,12 @@
       throw new Error(result.mensagem || "Não foi possível carregar as categorias.");
     }
     categories = result.dados.categorias;
+    categories.sort((a, b) => {
+      const aOrder = routeOrder.has(String(a.routeId || "")) ? routeOrder.get(String(a.routeId)) : Number.MAX_SAFE_INTEGER;
+      const bOrder = routeOrder.has(String(b.routeId || "")) ? routeOrder.get(String(b.routeId)) : Number.MAX_SAFE_INTEGER;
+      if (aOrder !== bOrder) return aOrder - bOrder;
+      return String(a.name || "").localeCompare(String(b.name || ""), "pt-BR");
+    });
   }
 
   function renderCategories() {
