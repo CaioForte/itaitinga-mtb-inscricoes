@@ -72,7 +72,7 @@
       return false;
     }
 
-    countdown.heading.textContent = aguardandoAbertura ? "INSCRIÇÕES COMEÇAM EM" : "INSCRIÇÕES ATÉ";
+    countdown.heading.textContent = aguardandoAbertura ? "INSCRIÇÕES COMEÇAM EM" : "INSCRIÇÕES ENCERRAM EM";
     countdown.units.hidden = false;
     countdown.date.textContent = (aguardandoAbertura
       ? formatarData(eventData.start_date)
