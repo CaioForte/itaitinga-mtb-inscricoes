@@ -104,7 +104,7 @@
         <button type="button" class="btn btn-secondary btn-sm" data-select-cat="${escapeHTML(cat.id)}">Inscrever nesta categoria</button>
       </article>`).join("");
 
-    $("categorySelect").innerHTML = '<option value="" disabled selected hidden></option>' +
+    $("categorySelect").innerHTML = '<option value="">Selecione a categoria...</option>' +
       categories.map(cat => `<option value="${escapeHTML(cat.id)}">${escapeHTML(cat.name)} (${escapeHTML(dinheiro(cat.price))})</option>`).join("");
   }
 
@@ -192,7 +192,7 @@
     $("athlete2Fieldset").classList.toggle("hidden",!dupla);
     $("athlete1Legend").textContent = dupla ? "Dados do Atleta 1 (Responsável)" : "Dados do Atleta";
     $("categoryHint").textContent = !selectedCategory
-      ? "Escolha sua categoria na lista acima."
+      ? "Selecione a categoria na lista e preencha os dados solicitados. Para duplas, informe os dois atletas."
       : dupla
         ? `Categoria em dupla (${selectedCategory.name}): informe os dados dos dois atletas.`
         : `Categoria individual (${selectedCategory.name}).`;
