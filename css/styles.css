@@ -1593,3 +1593,202 @@ body {
   transform: translateY(-1px);
   box-shadow: 0 8px 24px rgba(183, 227, 75, .22);
 }
+
+/* Experiência mobile-first do formulário de inscrição */
+#inscricao .section-header {
+  margin-bottom: 1.75rem;
+}
+#inscricao .stepper {
+  gap: .55rem;
+  margin-bottom: 1.25rem;
+}
+#inscricao .step {
+  flex-shrink: 0;
+}
+#inscricao .step-num {
+  width: 36px;
+  height: 36px;
+  font-size: .95rem;
+}
+#inscricao .step-line {
+  min-width: 18px;
+  margin: 0 .15rem;
+}
+#inscricao .form-card {
+  padding: clamp(1rem, 3vw, 2.25rem);
+}
+#inscricao .category-select-wrapper {
+  padding: 1.15rem;
+  margin-bottom: 1.35rem;
+}
+#inscricao .category-select-input {
+  min-height: 54px;
+}
+#inscricao .athlete-fieldset {
+  padding: 1.25rem;
+  margin-bottom: 1.25rem;
+}
+#inscricao .fields-grid {
+  row-gap: 1.1rem;
+  column-gap: 1rem;
+}
+#inscricao .field {
+  min-width: 0;
+}
+#inscricao .field label {
+  line-height: 1.4;
+}
+#inscricao .field input,
+#inscricao .field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 50px;
+  font-size: 16px;
+}
+#inscricao .form-footer .btn {
+  min-height: 50px;
+}
+#inscricao .checkbox-agree {
+  padding: 1rem;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  background: rgba(255,255,255,.025);
+  line-height: 1.55;
+}
+#inscricao .checkbox-agree input {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+}
+#inscricao .review-box {
+  padding: 1.15rem;
+}
+#inscricao .payment-actions .btn {
+  width: 100%;
+  min-height: 54px;
+}
+
+@media (max-width: 680px) {
+  #inscricao.section {
+    padding-top: 3.25rem;
+    padding-bottom: 3.25rem;
+  }
+  #inscricao .section-header {
+    margin-bottom: 1.35rem;
+  }
+  #inscricao .section-title {
+    font-size: clamp(1.9rem, 9vw, 2.35rem);
+  }
+  #inscricao .stepper {
+    justify-content: space-between;
+    gap: .35rem;
+    margin: 0 0 1rem;
+    padding: .85rem .7rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-md);
+    background: rgba(255,255,255,.025);
+  }
+  #inscricao .step {
+    flex-direction: column;
+    gap: .25rem;
+    text-align: center;
+    min-width: 0;
+  }
+  #inscricao .step-label {
+    display: block;
+    max-width: 76px;
+    font-size: .68rem;
+    line-height: 1.2;
+    white-space: normal;
+  }
+  #inscricao .step-num {
+    width: 32px;
+    height: 32px;
+    font-size: .85rem;
+  }
+  #inscricao .step-line {
+    flex: 1 1 14px;
+    min-width: 10px;
+    margin: 0;
+    align-self: flex-start;
+    margin-top: 16px;
+  }
+  #inscricao .form-card {
+    padding: .9rem;
+    border-radius: 14px;
+  }
+  #inscricao .category-select-wrapper {
+    padding: .95rem;
+    margin-bottom: 1rem;
+  }
+  #inscricao .athlete-fieldset {
+    padding: 1rem .85rem;
+    margin-bottom: 1rem;
+  }
+  #inscricao .athlete-fieldset legend {
+    max-width: 100%;
+    font-size: 1.12rem;
+    line-height: 1.25;
+  }
+  #inscricao .fields-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .9rem;
+  }
+  #inscricao .field-full {
+    grid-column: auto;
+  }
+  #inscricao .field label {
+    font-size: .86rem;
+  }
+  #inscricao .field input,
+  #inscricao .field select,
+  #inscricao .category-select-input {
+    min-height: 52px;
+    padding: .8rem .85rem;
+    font-size: 16px !important;
+  }
+  #inscricao .form-footer {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: .7rem;
+    margin-top: 1.2rem;
+  }
+  #inscricao .form-footer .btn {
+    width: 100%;
+    min-height: 52px;
+  }
+  #inscricao .form-footer.space-between {
+    flex-direction: column-reverse;
+  }
+  #inscricao .checkbox-agree {
+    gap: .7rem;
+    padding: .85rem;
+    font-size: .84rem;
+  }
+  #inscricao .review-box {
+    padding: .95rem;
+    gap: 1rem;
+  }
+  #inscricao .review-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .7rem;
+  }
+  #inscricao .payment-box {
+    padding: .4rem 0;
+  }
+  #inscricao .payment-title {
+    font-size: 1.7rem;
+  }
+  #inscricao .payment-desc {
+    font-size: .92rem;
+  }
+}
+@media (max-width: 380px) {
+  #inscricao .form-card {
+    padding: .7rem;
+  }
+  #inscricao .step-label {
+    max-width: 68px;
+    font-size: .63rem;
+  }
+}
