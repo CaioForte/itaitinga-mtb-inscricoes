@@ -14,7 +14,7 @@
     return new Date(Number(parts[0]), Number(parts[1])-1, Number(parts[2])).toLocaleDateString("pt-BR", {day:"2-digit", month:"long", year:"numeric"});
   };
   try {
-    const eventUrl = cfg.API_BASE_URL.replace(/\\/$/,"") + "/public/event?evento=" + encodeURIComponent(cfg.EVENT_ID);
+    const eventUrl = cfg.API_BASE_URL.replace(/\/$/,"") + "/public/event?evento=" + encodeURIComponent(cfg.EVENT_ID);
     const eventResponse = await fetch(eventUrl, {headers:{Accept:"application/json"}});
     const eventResult = await eventResponse.json();
     if (!eventResponse.ok || !eventResult.sucesso || !eventResult.dados?.evento) {
