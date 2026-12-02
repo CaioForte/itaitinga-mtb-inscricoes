@@ -729,6 +729,12 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         statusInscricao==="CANCELADO" ? "Inscrição cancelada" : (data.statusInscricao || "Não informado");
 
       const checkoutUrl=statusPagamento==="PENDENTE" && data.periodoInscricaoAberto !== false && /^https:\/\/checkout\.infinitepay\.io\//i.test(data.checkoutUrl || "") ? data.checkoutUrl : "";
+      const atleta2=data.dupla?(data.atletas||[]).find(a=>String(a.numeroInscricao||"").endsWith("-2")):null;
+      const docsHtml=(data.documentosObrigatorios||[]).map(type=>`
+        <label class="field field-full">
+          <span>${escapeHTML(docLabels[type]||type)} *</span>
+          <input type="file" data-complete-document="${escapeHTML(type)}" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required>
+        </label>`).join("");
       box.innerHTML=`
         <article class="result-card lookup-card">
           <div class="result-header lookup-result-header">
@@ -760,14 +766,56 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
               </div>
             `).join("")}
           </div>
-          ${statusPagamento==="PENDENTE" ? (data.inscricoesEncerradas ?
-            `<div class="lookup-payment-notice">O período de inscrições foi encerrado. O pagamento não está mais disponível pelo portal.</div>` : checkoutUrl ?
-            `<div class="lookup-payment-box">
-              <div><strong>Falta pouco para confirmar sua participação!</strong><span>Finalize o pagamento pelo checkout seguro da InfinitePay.</span></div>
-              <a class="lookup-pay-button" href="${escapeHTML(checkoutUrl)}" target="_blank" rel="noopener noreferrer">Pagar inscrição <span aria-hidden="true">↗</span></a>
-            </div>` :
-            `<div class="lookup-payment-notice">Pagamento pendente. O link de pagamento ainda não está disponível. Entre em contato com a organização.</div>`) : ""}
+          ${data.precisaCompletarCadastro ? `
+            <form id="completePairAthleteForm" class="pair-completion-form">
+              <h4 class="lookup-section-title">Complete seu cadastro — Atleta 2</h4>
+              <p>O Atleta 1 já realizou o cadastro inicial. Informe seus dados e envie seus documentos para concluir sua participação na dupla.</p>
+              <div class="fields-grid">
+                <label class="field field-full"><span>Nome completo *</span><input name="nome" value="${escapeHTML(atleta2?.nome||"")}" required></label>
+                <label class="field"><span>Data de nascimento *</span><input name="dataNascimento" type="date" required></label>
+                <label class="field"><span>Sexo *</span><select name="sexo" required><option value="">Selecione</option><option value="Masculino">Masculino</option><option value="Feminino">Feminino</option></select></label>
+                <label class="field"><span>Telefone / WhatsApp *</span><input name="telefone" type="tel" required></label>
+                <label class="field"><span>E-mail *</span><input name="email" type="email" required></label>
+                <label class="field"><span>Estado (UF) *</span><input name="estado" maxlength="2" required></label>
+                <label class="field"><span>Cidade *</span><input name="cidade" required></label>
+                <label class="field"><span>PCD *</span><select name="pcd"><option value="NAO">Não</option><option value="SIM">Sim</option></select></label>
+                <label class="field field-full"><span>Equipe / Assessoria</span><input name="equipe"></label>
+                ${docsHtml}
+              </div>
+              <div class="form-error" id="pairCompletionError" role="alert"></div>
+              <button type="submit" class="btn btn-primary">Concluir meu cadastro</button>
+            </form>` : ""}
+          ${data.dupla && data.isAtleta2 ? (statusPagamento==="PAGO" ?
+            `<div class="lookup-payment-notice">O pagamento integral da dupla já foi realizado pelo Atleta 1. Você não precisa efetuar outro pagamento.</div>` :
+            `<div class="lookup-payment-notice">O pagamento da dupla será realizado pelo Atleta 1. Não é necessário fazer outro pagamento por este CPF.</div>`) :
+            statusPagamento==="PENDENTE" ? (data.inscricoesEncerradas ?
+              `<div class="lookup-payment-notice">O período de inscrições foi encerrado. O pagamento não está mais disponível pelo portal.</div>` : checkoutUrl ?
+              `<div class="lookup-payment-box"><div><strong>Pagamento da dupla</strong><span>O Atleta 1 deve realizar o pagamento integral pelo checkout seguro da InfinitePay.</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutUrl)}" target="_blank" rel="noopener noreferrer">Pagar inscrição <span aria-hidden="true">↗</span></a></div>` :
+              `<div class="lookup-payment-notice">Pagamento pendente. O link de pagamento ainda não está disponível. Entre em contato com a organização.</div>`) : ""}
         </article>`;
+      const completionForm=box.querySelector("#completePairAthleteForm");
+      completionForm?.addEventListener("submit",async ev=>{
+        ev.preventDefault();
+        const submit=completionForm.querySelector('button[type="submit"]'),errorBox=completionForm.querySelector("#pairCompletionError");
+        submit.disabled=true;submit.textContent="ENVIANDO CADASTRO...";errorBox.textContent="";
+        try{
+          const fd=new FormData(completionForm),docs=[];
+          for(const input of completionForm.querySelectorAll("[data-complete-document]")){
+            const file=input.files?.[0];
+            if(!file)throw new Error("Anexe todos os documentos obrigatórios.");
+            const allowed=["application/pdf","image/jpeg","image/png","image/webp"];
+            if(file.size>5*1024*1024||!allowed.includes(file.type))throw new Error("Cada documento deve ser PDF, JPG, PNG ou WEBP e ter até 5 MB.");
+            docs.push({tipo:input.dataset.completeDocument,nome:file.name,mimeType:file.type,arquivoBase64:await lerArquivo(file)});
+          }
+          const atleta={nome:fd.get("nome"),dataNascimento:fd.get("dataNascimento"),sexo:fd.get("sexo"),telefone:fd.get("telefone"),email:fd.get("email"),estado:fd.get("estado"),cidade:fd.get("cidade"),pcd:fd.get("pcd"),equipe:fd.get("equipe"),documentos:docs};
+          const resp=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-complete",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({evento:cfg.EVENT_ID,cpf,atleta})});
+          const json=await resp.json().catch(()=>({}));
+          if(!resp.ok||!json.sucesso)throw new Error(json.mensagem||"Não foi possível concluir o cadastro.");
+          box.innerHTML=`<div class="result-card">${escapeHTML(json.mensagem||"Cadastro concluído com sucesso.")} Atualizando a consulta...</div>`;
+          $("lookupForm").requestSubmit();
+        }catch(err){errorBox.textContent=err.message||"Não foi possível concluir o cadastro.";}
+        finally{submit.disabled=false;submit.textContent="Concluir meu cadastro";}
+      });
     } catch (error) {
       box.innerHTML=`<div class="result-card">${escapeHTML(error.message || "Não foi possível consultar a inscrição.")}</div>`;
     } finally {
