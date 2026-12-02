@@ -178,8 +178,8 @@
         cat.routeName || "Percurso não informado",
         cat.routeDistanceKm != null ? Number(cat.routeDistanceKm).toLocaleString("pt-BR") + " km" : ""
       ].filter(Boolean).join(" • ");
-      const descricao = String(cat.description || "").replace(/\\s*•\\s*Percurso:.*$/i, "").trim();
-      const detalhes = [descricao, cat.type].filter(Boolean).join(" • ");
+      const descricao = String(cat.description || "").split(" • Percurso:")[0].trim();
+      const detalhes = descricao;
       return `
       <article class="cat-card">
         <div>
