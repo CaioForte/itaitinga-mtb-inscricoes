@@ -1543,3 +1543,19 @@ body {
   color: var(--danger);
   font-weight: 700;
 }
+
+
+/* Estado de falha ao carregar categorias */
+.category-load-error {
+  margin: 0 0 1rem;
+  padding: 1rem;
+  border: 1px solid color-mix(in srgb, var(--danger) 40%, transparent);
+  border-left: 4px solid var(--danger);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--danger) 8%, transparent);
+  color: var(--text-primary);
+}
+.category-load-error[hidden] { display: none; }
+.category-load-error strong { display: block; margin-bottom: 0.25rem; }
+.category-load-error p { color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 0.85rem; }
+.category-load-error button:disabled { opacity: 0.65; cursor: wait; }
