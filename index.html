@@ -86,7 +86,7 @@
             <div class="countdown-unit"><strong id="countdownMinutes">00</strong><span>MIN</span></div>
             <div class="countdown-unit"><strong id="countdownSeconds">00</strong><span>SEG</span></div>
           </div>
-          <p class="countdown-date" id="countdownDate">01 DE JUNHO DE 2027 • 00H</p>
+          <p class="countdown-date" id="countdownDate"></p>
         </div>
 
         <div class="hero-actions">
@@ -119,7 +119,7 @@
             </div>
             <div class="info-body">
               <span class="info-label">DATA DA PROVA</span>
-              <strong class="info-value">21 de novembro de 2027</strong>
+              <strong class="info-value" id="eventDateValue">Carregando...</strong>
               <p class="info-desc">Reserve a data e prepare-se para o desafio!</p>
             </div>
           </article>
@@ -142,6 +142,7 @@
               <span class="info-label">LOCALIZAÇÃO</span>
               <strong class="info-value">Itaitinga – CE</strong>
               <a
+                id="eventMapsLink"
                 href="https://www.google.com/maps/search/?api=1&query=Itaitinga%2C+CE"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -435,7 +436,7 @@
         <div class="section-header">
           <span class="eyebrow">ACOMPANHAMENTO</span>
           <h2 class="section-title">CONSULTA DE INSCRIÇÃO</h2>
-          <p class="section-subtitle">Informe o CPF do atleta ou o número de protocolo para verificar a situação da inscrição e do pagamento.</p>
+          <p class="section-subtitle">Informe o CPF do atleta para verificar a situação da inscrição e do pagamento.</p>
         </div>
 
         <form class="lookup-form" id="lookupForm">
