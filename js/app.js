@@ -316,9 +316,7 @@
             <span class="registration-document-help">PDF, JPG, PNG ou WEBP — até 5 MB</span>
           </label>`).join("")}
       </div>`;
-    area.innerHTML = dupla
-      ? group(1,"DOCUMENTOS DO PRIMEIRO ATLETA") + group(2,"DOCUMENTOS DO SEGUNDO ATLETA")
-      : group(1,"DOCUMENTOS OBRIGATÓRIOS");
+    area.innerHTML = group(1,dupla ? "DOCUMENTOS DO ATLETA 1" : "DOCUMENTOS OBRIGATÓRIOS");
     area.hidden = false;
   }
 
@@ -330,11 +328,12 @@
     const dupla = Boolean(selectedCategory?.isTeam);
     $("athlete2Fieldset").classList.toggle("hidden",!dupla);
     $("athlete1Legend").textContent = dupla ? "Dados do Atleta 1 (Responsável)" : "Dados do Atleta";
-    ["a2Nome","a2Cpf","a2Nascimento","a2Sexo","a2Telefone","a2Email","a2Estado","a2Cidade","a2Pcd"].forEach(id => {
+    ["a2Nome","a2Cpf","a2Nascimento","a2Sexo","a2Telefone","a2Email","a2Estado","a2Cidade","a2Pcd","a2Equipe"].forEach(id => {
       const el = $(id);
-      el.required = dupla;
-      el.disabled = !dupla && id !== "a2Cidade";
-      if (!dupla) {
+      const reservado = id === "a2Nome" || id === "a2Cpf";
+      el.required = dupla && reservado;
+      el.disabled = !dupla || !reservado;
+      if (!dupla || !reservado) {
         if (el.tagName === "SELECT") el.selectedIndex = 0;
         else el.value = "";
       }
@@ -425,7 +424,7 @@
     let error = validarAtleta(data.athlete1,1);
     if (error) return error;
     const idadeMaxima = selectedCategory.maxAge == null ? null : Number(selectedCategory.maxAge);
-    for (const [dados,n] of (data.isTeam ? [[data.athlete1,1],[data.athlete2,2]] : [[data.athlete1,1]])) {
+    for (const [dados,n] of [[data.athlete1,1]]) {
       const idade = calcularIdade(dados.dataNascimento);
       if (idadeMaxima !== null && Number.isFinite(idadeMaxima) && idade > idadeMaxima) {
         return {message:`O atleta ${n} tem ${idade} anos e não atende ao limite desta categoria (máximo de ${idadeMaxima} anos). Confira a data de nascimento.`,fieldId:`a${n}Nascimento`};
@@ -437,20 +436,14 @@
       return {message:"O sexo selecionado não corresponde à composição desta categoria.",fieldId:"a1Sexo"};
     }
     if (data.isTeam) {
-      error = validarAtleta(data.athlete2,2);
-      if (error) return error;
+      if (!String(data.athlete2.nome || "").trim()) return {message:"Informe o nome completo do Atleta 2.",fieldId:"a2Nome"};
+      if (!validarCPF(data.athlete2.cpf)) return {message:"Informe um CPF válido para o Atleta 2.",fieldId:"a2Cpf"};
       if (data.athlete1.cpf.replace(/\D/g,"") === data.athlete2.cpf.replace(/\D/g,"")) {
-        return {message:"Os dois atletas estão com o mesmo CPF. Informe um CPF diferente para cada participante.",fieldId:"a2Cpf"};
-      }
-      if ((composition === "MISTA" && data.athlete1.sexo === data.athlete2.sexo) ||
-          (composition === "MASCULINA" && (data.athlete1.sexo !== "Masculino" || data.athlete2.sexo !== "Masculino")) ||
-          (composition === "FEMININA" && (data.athlete1.sexo !== "Feminino" || data.athlete2.sexo !== "Feminino"))) {
-        const fieldId = data.athlete1.sexo === data.athlete2.sexo ? "a2Sexo" : "a1Sexo";
-        return {message:"O sexo informado para os atletas não corresponde à composição da categoria. Confira os campos de sexo.",fieldId};
+        return {message:"Os dois atletas precisam ter CPFs diferentes.",fieldId:"a2Cpf"};
       }
     }
     const docs = documentosCategoria();
-    for (const n of (data.isTeam ? [1,2] : [1])) {
+    for (const n of [1]) {
       for (const type of docs) {
         const input = document.querySelector(`input[data-document-type="${type}"][data-athlete="${n}"]`);
         if (!input?.files?.[0]) return {message:`Anexe o documento obrigatório ${docLabels[type] || type} do atleta ${n}.`,fieldId:null,element:input};
@@ -518,7 +511,7 @@
     $("reviewContent").innerHTML = `
       <div class="review-group"><h4>Categoria escolhida</h4><div><strong>${escapeHTML(data.categoryName)}</strong> — ${escapeHTML(dinheiro(selectedCategory.price))}</div></div>
       ${card(one,data.isTeam ? "Atleta 1" : "Dados do atleta")}
-      ${two ? card(two,"Atleta 2") : ""}`;
+${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(two.nome)}</strong> — CPF ${escapeHTML(two.cpf)}</div><p>O Atleta 2 completará os demais dados e enviará seus documentos após o cadastro inicial.</p></div>` : ""}`;
   }
 
   function renderPaymentStep(record) {
@@ -673,7 +666,7 @@
       const first={...data.athlete1,documentos:await coletarDocumentos(1)};
       let payload;
       if (data.isTeam) {
-        const second={...data.athlete2,documentos:await coletarDocumentos(2)};
+        const second={...data.athlete2,documentos:[]};
         payload={evento:cfg.EVENT_ID,categoria:data.categoryName,atletas:[first,second]};
       } else {
         payload={evento:cfg.EVENT_ID,categoria:data.categoryName,...first};
