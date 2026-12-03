@@ -819,7 +819,9 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
               </div>
             `).join("")}
           </div>
-          ${data.precisaCompletarCadastro ? `
+          ${data.aguardandoPagamentoAtleta1 ? `
+            <div class="lookup-payment-notice" role="alert"><strong>Atenção!</strong> O Atleta 1 ainda não realizou o primeiro pagamento. Ele precisa efetuar o pagamento para definir se será integral ou dividido. Após a confirmação, você poderá concluir seu cadastro e, se o pagamento for dividido, pagar sua parte.</div>` : ""}
+          ${data.precisaCompletarCadastro && !data.aguardandoPagamentoAtleta1 ? `
             <form id="completePairAthleteForm" class="pair-completion-form">
               <h4 class="lookup-section-title">Complete seu cadastro — Atleta 2</h4>
               <p>O Atleta 1 já realizou o cadastro inicial. Informe seus dados e envie seus documentos para concluir sua participação na dupla.</p>
@@ -838,7 +840,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
               <div class="form-error" id="pairCompletionError" role="alert"></div>
               <button type="submit" class="btn btn-primary">Concluir meu cadastro</button>
             </form>` : ""}
-          ${data.dupla && data.isAtleta2 ? (statusPagamento==="PAGO" ?
+          ${data.dupla && data.isAtleta2 ? (data.aguardandoPagamentoAtleta1 ? "" : statusPagamento==="PAGO" ?
             `<div class="lookup-payment-notice">${data.pagamentoIndividual ? "Sua parte do pagamento está confirmada. Obrigado!" : "O pagamento integral da dupla já foi confirmado pelo Atleta 1. Você não precisa pagar novamente."}</div>` :
             data.pagamentoIndividual && checkoutUrl && !data.inscricoesEncerradas ?
               `<div class="lookup-payment-box"><div><strong>Pagamento do Atleta 2</strong><span>O Atleta 1 pagou apenas a própria parte. Realize o pagamento da sua parte para concluir a inscrição da dupla.</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutUrl)}" target="_blank" rel="noopener noreferrer">Pagar minha parte <span aria-hidden="true">↗</span></a></div>` :
