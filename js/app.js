@@ -845,11 +845,36 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
               `<div class="lookup-payment-notice">${data.inscricoesEncerradas ? "O período de inscrições foi encerrado." : "O pagamento integral da dupla será realizado pelo Atleta 1. Você não precisa efetuar outro pagamento."}</div>`) :
             data.dupla && statusPagamento==="PAGO" && !data.duplaCompleta ?
               `<div class="lookup-payment-notice">${data.pagamentoIndividual ? "Sua parte está paga. A confirmação da dupla depende do pagamento e da conclusão do cadastro do Atleta 2." : "Pagamento integral confirmado. A dupla ficará totalmente confirmada assim que o Atleta 2 concluir o cadastro e enviar os documentos."}</div>` :
+            data.dupla && statusPagamento==="PENDENTE" && !checkoutUrl && !data.inscricoesEncerradas ?
+              `<div class="lookup-payment-box lookup-payment-options"><div><strong>Escolha como pagar a dupla</strong><span>Atleta 1: selecione pagar o valor integral ou somente sua parte.</span></div><button type="button" class="lookup-pay-button" data-lookup-payment-option="INTEGRAL">Pagar dupla integralmente</button><button type="button" class="lookup-pay-button" data-lookup-payment-option="PARTE">Pagar apenas minha parte</button></div>` :
             statusPagamento==="PENDENTE" ? (data.inscricoesEncerradas ?
               `<div class="lookup-payment-notice">O período de inscrições foi encerrado. O pagamento não está mais disponível pelo portal.</div>` : checkoutUrl ?
               `<div class="lookup-payment-box"><div><strong>${data.dupla ? "Pagamento da dupla" : "Pagamento da inscrição"}</strong><span>${data.dupla ? "Finalize o pagamento conforme a opção escolhida para a dupla." : "Finalize o pagamento pelo checkout seguro da InfinitePay."}</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutUrl)}" target="_blank" rel="noopener noreferrer">${data.dupla ? (data.pagamentoIndividual ? "Pagar minha parte" : "Pagar dupla integralmente") : "Pagar inscrição"} <span aria-hidden="true">↗</span></a></div>` :
               `<div class="lookup-payment-notice">Pagamento pendente. O link de pagamento ainda não está disponível. Entre em contato com a organização.</div>`) : ""}
         </article>`;
+      box.querySelectorAll("[data-lookup-payment-option]").forEach(button=>{
+        button.addEventListener("click",async()=>{
+          const optionButtons=Array.from(box.querySelectorAll("[data-lookup-payment-option]"));
+          optionButtons.forEach(item=>item.disabled=true);
+          const area=box.querySelector(".lookup-payment-options");
+          const option=button.dataset.lookupPaymentOption;
+          try{
+            const response=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-payment-option",{
+              method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+              body:JSON.stringify({evento:cfg.EVENT_ID,id:data.atletaConsultadoId,opcao:option})
+            });
+            const result=await response.json().catch(()=>({}));
+            if(!response.ok||!result.sucesso||!result.dados?.checkoutUrl)throw new Error(result.mensagem||"Não foi possível gerar o link de pagamento.");
+            area.innerHTML=`<div><strong>Pagamento selecionado</strong><span>${option==="PARTE"?"O Atleta 2 deverá pagar a própria parte pela consulta do CPF.":"O pagamento integral cobre os dois atletas."}</span></div><a class="lookup-pay-button" href="${escapeHTML(result.dados.checkoutUrl)}" target="_blank" rel="noopener noreferrer">${option==="PARTE"?"Pagar minha parte":"Pagar dupla integralmente"} <span aria-hidden="true">↗</span></a>`;
+          }catch(error){
+            const feedback=document.createElement("p");
+            feedback.className="lookup-payment-notice";
+            feedback.textContent=error.message||"Não foi possível gerar o pagamento.";
+            area.appendChild(feedback);
+            optionButtons.forEach(item=>item.disabled=false);
+          }
+        });
+      });
       const completionForm=box.querySelector("#completePairAthleteForm");
       if(completionForm){
         const estadoSelect=completionForm.querySelector('[name="estado"]');
