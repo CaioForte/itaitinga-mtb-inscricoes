@@ -517,20 +517,70 @@
 ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(two.nome)}</strong> — CPF ${escapeHTML(two.cpf)}</div><p>O Atleta 2 completará os demais dados e enviará seus documentos após o cadastro inicial.</p></div>` : ""}`;
   }
 
+  async function selecionarPagamentoDupla(opcao) {
+    const area=$("paymentActionsArea");
+    if (!registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
+    const buttons=Array.from(area.querySelectorAll("[data-payment-option]"));
+    buttons.forEach(button=>button.disabled=true);
+    area.querySelector("[data-payment-feedback]")?.remove();
+    const feedback=document.createElement("p");
+    feedback.className="form-error";
+    feedback.dataset.paymentFeedback="true";
+    feedback.textContent="Gerando seu link de pagamento...";
+    area.appendChild(feedback);
+    try {
+      const response=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-payment-option",{
+        method:"POST",
+        headers:{"Content-Type":"application/json","Accept":"application/json"},
+        body:JSON.stringify({evento:cfg.EVENT_ID,id:lastCreatedRecord?.raw?.id,opcao})
+      });
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok||!result.sucesso||!result.dados?.checkoutUrl) throw new Error(result.mensagem||"Não foi possível gerar o link de pagamento.");
+      const checkoutUrl=result.dados.checkoutUrl;
+      const individual=opcao==="PARTE";
+      area.innerHTML=`
+        <p class="lookup-payment-notice">${individual
+          ? "Sua parte foi selecionada. O Atleta 2 deverá consultar a inscrição pelo CPF e pagar a parte dele."
+          : "Pagamento integral selecionado. O Atleta 2 não precisará realizar outro pagamento."}</p>
+        <button type="button" class="btn btn-primary btn-lg" id="btnProceedInfinitePay">${individual?"Pagar minha parte":"Pagar a dupla integralmente"} — ${escapeHTML(dinheiro(result.dados.valor))}</button>`;
+      $("btnProceedInfinitePay").addEventListener("click",()=>{
+        if (!registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
+        window.location.assign(checkoutUrl);
+      });
+    } catch(error) {
+      feedback.textContent=error.message||"Não foi possível gerar o link. Tente novamente.";
+      buttons.forEach(button=>button.disabled=false);
+    }
+  }
+
   function renderPaymentStep(record) {
     lastCreatedRecord = record;
     $("regProtocol").textContent = record.protocol || "—";
     $("regStatusBadge").className = "status-pill status-pending";
     $("regStatusBadge").textContent = "AGUARDANDO PAGAMENTO";
+    const isPair=Boolean(record.raw?.dupla);
+    const half=Number(record.amount||0)/2;
     $("paymentSummary").innerHTML = `
       <div><strong>Protocolo:</strong> ${escapeHTML(record.protocol)}</div>
       <div><strong>Categoria:</strong> ${escapeHTML(record.categoryName)}</div>
-      <div><strong>Valor:</strong> ${escapeHTML(dinheiro(record.amount))}</div>
+      <div><strong>Valor total:</strong> ${escapeHTML(dinheiro(record.amount))}</div>
       <div><strong>Atleta 1:</strong> ${escapeHTML(record.athlete1Name)}</div>
       ${record.athlete2Name ? `<div><strong>Atleta 2:</strong> ${escapeHTML(record.athlete2Name)}</div>` : ""}
-      <div><strong>Situação:</strong> ${record.raw?.dupla ? "Atleta 1: realize o pagamento integral da dupla." : "Aguardando pagamento via InfinitePay"}</div>`;
+      <div><strong>Situação:</strong> ${isPair ? "Escolha como deseja realizar o pagamento da dupla." : "Aguardando pagamento via InfinitePay"}</div>`;
+    if(isPair){
+      $("paymentActionsArea").innerHTML=`
+        <div class="pair-payment-options">
+          <p>Selecione uma opção para o pagamento da dupla:</p>
+          <button type="button" class="btn btn-primary btn-lg" data-payment-option="INTEGRAL">Pagar valor integral da dupla — ${escapeHTML(dinheiro(record.amount))}</button>
+          <button type="button" class="btn btn-secondary btn-lg" data-payment-option="PARTE">Pagar apenas minha parte — ${escapeHTML(dinheiro(half))}</button>
+        </div>`;
+      $("paymentActionsArea").querySelectorAll("[data-payment-option]").forEach(button=>{
+        button.addEventListener("click",()=>selecionarPagamentoDupla(button.dataset.paymentOption));
+      });
+      return;
+    }
     $("paymentActionsArea").innerHTML = record.checkoutUrl
-      ? `<button type="button" class="btn btn-primary btn-lg" id="btnProceedInfinitePay">${record.raw?.dupla ? "Pagar valor integral da dupla" : "Prosseguir para pagamento (InfinitePay)"}</button>`
+      ? '<button type="button" class="btn btn-primary btn-lg" id="btnProceedInfinitePay">Prosseguir para pagamento (InfinitePay)</button>'
       : '<p class="form-error">Inscrição registrada, mas não foi possível gerar o checkout. Entre em contato com a organização informando seu protocolo.</p>';
     $("btnProceedInfinitePay")?.addEventListener("click",() => {
       if (!registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
@@ -789,13 +839,15 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
               <button type="submit" class="btn btn-primary">Concluir meu cadastro</button>
             </form>` : ""}
           ${data.dupla && data.isAtleta2 ? (statusPagamento==="PAGO" ?
-            `<div class="lookup-payment-notice">O pagamento integral da dupla já foi realizado pelo Atleta 1. Você não precisa efetuar outro pagamento.</div>` :
-            `<div class="lookup-payment-notice">O pagamento da dupla será realizado pelo Atleta 1. Não é necessário fazer outro pagamento por este CPF.</div>`) :
+            `<div class="lookup-payment-notice">Sua parte do pagamento está confirmada. Obrigado!</div>` :
+            data.pagamentoIndividual && checkoutUrl && !data.inscricoesEncerradas ?
+              `<div class="lookup-payment-box"><div><strong>Pagamento do Atleta 2</strong><span>O Atleta 1 pagou apenas a própria parte. Realize o pagamento da sua parte para concluir a inscrição da dupla.</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutUrl)}" target="_blank" rel="noopener noreferrer">Pagar minha parte <span aria-hidden="true">↗</span></a></div>` :
+              `<div class="lookup-payment-notice">${data.inscricoesEncerradas ? "O período de inscrições foi encerrado." : "O pagamento integral da dupla será realizado pelo Atleta 1. Você não precisa efetuar outro pagamento."}</div>`) :
             data.dupla && statusPagamento==="PAGO" && !data.duplaCompleta ?
-              `<div class="lookup-payment-notice">Pagamento integral confirmado. A dupla ficará totalmente confirmada assim que o Atleta 2 concluir o cadastro e enviar os documentos.</div>` :
+              `<div class="lookup-payment-notice">${data.pagamentoIndividual ? "Sua parte está paga. O Atleta 2 ainda precisa pagar a parte dele e concluir o cadastro." : "Pagamento integral confirmado. A dupla ficará totalmente confirmada assim que o Atleta 2 concluir o cadastro e enviar os documentos."}</div>` :
             statusPagamento==="PENDENTE" ? (data.inscricoesEncerradas ?
               `<div class="lookup-payment-notice">O período de inscrições foi encerrado. O pagamento não está mais disponível pelo portal.</div>` : checkoutUrl ?
-              `<div class="lookup-payment-box"><div><strong>${data.dupla ? "Pagamento da dupla" : "Pagamento da inscrição"}</strong><span>${data.dupla ? "O Atleta 1 deve realizar o pagamento integral pelo checkout seguro da InfinitePay." : "Finalize o pagamento pelo checkout seguro da InfinitePay."}</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutUrl)}" target="_blank" rel="noopener noreferrer">Pagar inscrição <span aria-hidden="true">↗</span></a></div>` :
+              `<div class="lookup-payment-box"><div><strong>${data.dupla ? "Pagamento da dupla" : "Pagamento da inscrição"}</strong><span>${data.dupla ? "Finalize o pagamento conforme a opção escolhida para a dupla." : "Finalize o pagamento pelo checkout seguro da InfinitePay."}</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutUrl)}" target="_blank" rel="noopener noreferrer">${data.pagamentoIndividual ? "Pagar minha parte" : "Pagar inscrição"} <span aria-hidden="true">↗</span></a></div>` :
               `<div class="lookup-payment-notice">Pagamento pendente. O link de pagamento ainda não está disponível. Entre em contato com a organização.</div>`) : ""}
         </article>`;
       const completionForm=box.querySelector("#completePairAthleteForm");
