@@ -559,7 +559,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     $("regStatusBadge").className = "status-pill status-pending";
     $("regStatusBadge").textContent = "AGUARDANDO PAGAMENTO";
     const isPair=Boolean(record.raw?.dupla);
-    const half=Number(record.amount||0)/2;
+    const half=Math.floor(Math.round(Number(record.amount||0)*100)/2)/100;
     $("paymentSummary").innerHTML = `
       <div><strong>Protocolo:</strong> ${escapeHTML(record.protocol)}</div>
       <div><strong>Categoria:</strong> ${escapeHTML(record.categoryName)}</div>
@@ -839,7 +839,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
               <button type="submit" class="btn btn-primary">Concluir meu cadastro</button>
             </form>` : ""}
           ${data.dupla && data.isAtleta2 ? (statusPagamento==="PAGO" ?
-            `<div class="lookup-payment-notice">Sua parte do pagamento está confirmada. Obrigado!</div>` :
+            `<div class="lookup-payment-notice">${data.pagamentoIndividual ? "Sua parte do pagamento está confirmada. Obrigado!" : "O pagamento integral da dupla já foi confirmado pelo Atleta 1. Você não precisa pagar novamente."}</div>` :
             data.pagamentoIndividual && checkoutUrl && !data.inscricoesEncerradas ?
               `<div class="lookup-payment-box"><div><strong>Pagamento do Atleta 2</strong><span>O Atleta 1 pagou apenas a própria parte. Realize o pagamento da sua parte para concluir a inscrição da dupla.</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutUrl)}" target="_blank" rel="noopener noreferrer">Pagar minha parte <span aria-hidden="true">↗</span></a></div>` :
               `<div class="lookup-payment-notice">${data.inscricoesEncerradas ? "O período de inscrições foi encerrado." : "O pagamento integral da dupla será realizado pelo Atleta 1. Você não precisa efetuar outro pagamento."}</div>`) :
