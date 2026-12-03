@@ -1850,3 +1850,169 @@ body {
 .route-card-stats .route-altimetry strong {
   color: #ffad61 !important;
 }
+
+
+/* Etapa 1 — refinamento da experiência mobile: navegação e página inicial */
+@media (max-width: 680px) {
+  .navbar-inner {
+    height: 68px;
+    gap: .65rem;
+  }
+
+  .brand {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .brand-logo {
+    height: 43px;
+    max-width: min(190px, 58vw);
+  }
+
+  .menu-toggle {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    background: rgba(255,255,255,.035);
+    touch-action: manipulation;
+  }
+
+  .menu-toggle:focus-visible,
+  .nav-links a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+
+  .nav-links {
+    top: 68px;
+    max-height: calc(100dvh - 68px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: .75rem 1rem calc(1rem + env(safe-area-inset-bottom));
+    gap: .25rem;
+    background: rgba(14, 18, 13, .98);
+    box-shadow: 0 18px 28px rgba(0,0,0,.38);
+    z-index: 60;
+  }
+
+  .nav-links a:not(.btn) {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 48px;
+    padding: .65rem .75rem;
+    border-radius: 8px;
+    font-size: .96rem;
+  }
+
+  .nav-links a:not(.btn):active {
+    background: rgba(183,227,75,.08);
+  }
+
+  .nav-links .btn {
+    width: 100%;
+    min-height: 50px;
+    margin-top: .45rem;
+  }
+
+  .hero {
+    min-height: auto;
+    align-items: center;
+  }
+
+  .hero-content {
+    width: 100%;
+    padding: 2.8rem 1.25rem 3.1rem;
+  }
+
+  .hero-tag {
+    margin-bottom: 1.1rem;
+    font-size: .72rem;
+    letter-spacing: .1em;
+  }
+
+  .hero-title {
+    font-size: clamp(3.15rem, 14vw, 4.8rem);
+    line-height: .9;
+    margin-bottom: 1rem;
+  }
+
+  .hero-lead {
+    max-width: 34rem;
+    font-size: .98rem;
+    line-height: 1.55;
+    margin-bottom: 1.15rem;
+  }
+
+  .registration-countdown {
+    width: 100%;
+    margin: .7rem 0 1.2rem;
+    padding: .85rem .8rem;
+  }
+
+  .countdown-heading {
+    font-size: .78rem;
+    line-height: 1.35;
+  }
+
+  .countdown-units {
+    display: flex;
+    justify-content: space-between;
+    gap: .35rem;
+  }
+
+  .countdown-unit {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .countdown-unit strong {
+    font-size: clamp(1.45rem, 7vw, 2rem);
+  }
+
+  .countdown-unit span {
+    font-size: .62rem;
+  }
+
+  .hero-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: .65rem;
+    width: 100%;
+  }
+
+  .hero-actions .btn {
+    width: 100%;
+    min-height: 52px;
+    padding: .8rem 1rem;
+    font-size: .94rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .hero-content {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .hero-title {
+    font-size: clamp(2.9rem, 13.5vw, 3.6rem);
+  }
+
+  .countdown-units {
+    gap: .2rem;
+  }
+
+  .countdown-unit strong {
+    font-size: 1.4rem;
+  }
+
+  .countdown-unit span {
+    font-size: .58rem;
+  }
+}
