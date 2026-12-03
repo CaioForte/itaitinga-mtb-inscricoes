@@ -1840,3 +1840,13 @@ body {
 .categories-grid .cat-card .cat-type {
   color: #ffad61 !important;
 }
+
+
+/* Destaque do percurso oficial e da altimetria na mesma cor do valor da inscrição */
+.route-card-label {
+  color: #ffad61 !important;
+}
+
+.route-card-stats .route-altimetry strong {
+  color: #ffad61 !important;
+}
