@@ -525,9 +525,9 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       <div><strong>Valor:</strong> ${escapeHTML(dinheiro(record.amount))}</div>
       <div><strong>Atleta 1:</strong> ${escapeHTML(record.athlete1Name)}</div>
       ${record.athlete2Name ? `<div><strong>Atleta 2:</strong> ${escapeHTML(record.athlete2Name)}</div>` : ""}
-      <div><strong>Situação:</strong> Aguardando pagamento via InfinitePay</div>`;
+      <div><strong>Situação:</strong> ${record.raw?.dupla ? "Atleta 1: realize o pagamento integral da dupla." : "Aguardando pagamento via InfinitePay"}</div>`;
     $("paymentActionsArea").innerHTML = record.checkoutUrl
-      ? '<button type="button" class="btn btn-primary btn-lg" id="btnProceedInfinitePay">Prosseguir para pagamento (InfinitePay)</button>'
+      ? '<button type="button" class="btn btn-primary btn-lg" id="btnProceedInfinitePay">${record.raw?.dupla ? "Pagar valor integral da dupla" : "Prosseguir para pagamento (InfinitePay)"}</button>'
       : '<p class="form-error">Inscrição registrada, mas não foi possível gerar o checkout. Entre em contato com a organização informando seu protocolo.</p>';
     $("btnProceedInfinitePay")?.addEventListener("click",() => {
       if (!registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
