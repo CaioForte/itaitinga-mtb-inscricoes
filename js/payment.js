@@ -37,6 +37,32 @@
     return new Promise(resolve => setTimeout(resolve, ms));
   }
 
+  async function registrarRetornoCheckout() {
+    const orderNsu = String(params.get("order_nsu") || "").trim();
+    const transactionNsu = String(params.get("transaction_nsu") || "").trim();
+    const slug = String(params.get("slug") || "").trim();
+    if (!reference || !orderNsu || !transactionNsu || !slug) return;
+
+    try {
+      await fetch(API_BASE_URL.replace(/\/$/, "") + "/public/registration-payment-return", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept": "application/json" },
+        body: JSON.stringify({
+          evento: EVENT_ID,
+          ref: reference,
+          order_nsu: orderNsu,
+          transaction_nsu: transactionNsu,
+          invoice_slug: slug,
+          receipt_url: String(params.get("receipt_url") || ""),
+          capture_method: String(params.get("capture_method") || "")
+        })
+      });
+    } catch (error) {
+      // O webhook continua sendo a confirmação principal; a consulta de status abaixo tenta novamente.
+      console.warn("Não foi possível registrar o retorno do checkout:", error);
+    }
+  }
+
   async function consultarPagamento() {
     retryButton.hidden = true;
     retryButton.disabled = true;
@@ -51,6 +77,8 @@
       retryButton.disabled = false;
       return;
     }
+
+    await registrarRetornoCheckout();
 
     for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       showFeedback(
