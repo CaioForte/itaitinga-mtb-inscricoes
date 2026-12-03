@@ -82,8 +82,11 @@
 
         const data = result.dados;
         const athletes = Array.isArray(data.atletas) ? data.atletas : [];
-        const paid = String(data.pagamento || "").trim().toUpperCase() === "PAGO";
-        const confirmed = String(data.statusInscricao || "").trim().toUpperCase() === "CONFIRMADO";
+        const isPair = Boolean(data.dupla);
+        const paidIndividual = String(data.pagamentoAtleta ?? data.pagamento ?? "").trim().toUpperCase() === "PAGO";
+        const confirmedIndividual = String(data.statusInscricaoAtleta ?? data.statusInscricao ?? "").trim().toUpperCase() === "CONFIRMADO";
+        const paidPair = String(data.pagamentoDupla ?? data.pagamento ?? "").trim().toUpperCase() === "PAGO";
+        const confirmedPair = String(data.statusInscricaoDupla ?? data.statusInscricao ?? "").trim().toUpperCase() === "CONFIRMADO";
 
         details.innerHTML = `
           <h2>Dados da inscrição</h2>
@@ -97,10 +100,46 @@
             <strong>Categoria</strong>
             <span>${escapeHTML(data.categoria || "—")}</span>
           </div>
+          ${isPair ? `
+            <div class="payment-athlete">
+              <strong>Situação da dupla</strong>
+              <span>Pagamento: ${escapeHTML(paidPair ? "PAGO" : "PENDENTE")} • Inscrição: ${escapeHTML(confirmedPair ? "CONFIRMADA" : "PENDENTE")}</span>
+            </div>
+          ` : ""}
         `;
         details.hidden = false;
 
-        if (paid && confirmed) {
+        if (isPair && paidIndividual) {
+          if (paidPair && confirmedPair) {
+            showFeedback(
+              "PAGAMENTO CONFIRMADO! Os pagamentos e os cadastros dos dois atletas estão confirmados no Itaitinga MTB Race. Nos vemos na linha de largada!",
+              "is-success"
+            );
+            retryButton.remove();
+            return;
+          }
+
+          if (!confirmedIndividual) {
+            showFeedback(
+              "PAGAMENTO RECEBIDO! Sua parte foi paga, mas seu cadastro ainda está pendente de validação. A situação geral da dupla será atualizada após a conclusão dos cadastros.",
+              "is-pending"
+            );
+          } else if (!paidPair) {
+            showFeedback(
+              "SUA PARTE DO PAGAMENTO FOI CONFIRMADA! A inscrição da dupla ainda aguarda o pagamento do Atleta 2.",
+              "is-success"
+            );
+          } else {
+            showFeedback(
+              "PAGAMENTO CONFIRMADO! Os pagamentos da dupla foram identificados. Falta o Atleta 2 concluir o cadastro e os documentos para confirmar a inscrição.",
+              "is-success"
+            );
+          }
+          retryButton.remove();
+          return;
+        }
+
+        if (!isPair && paidIndividual && confirmedIndividual) {
           showFeedback(
             "PAGAMENTO CONFIRMADO! Sua inscrição está confirmada no Itaitinga MTB Race. Nos vemos na linha de largada!",
             "is-success"
