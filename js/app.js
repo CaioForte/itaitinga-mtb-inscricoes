@@ -101,6 +101,8 @@
     if (footerYear) footerYear.textContent = eventYear;
     const eventDateValue = document.getElementById("eventDateValue");
     if (eventDateValue) eventDateValue.textContent = eventDate || "A definir";
+    const xcmEventDate = document.getElementById("xcmEventDate");
+    if (xcmEventDate) xcmEventDate.textContent = eventDate || "DATA A DEFINIR";
     const mapsLink = document.getElementById("eventMapsLink");
     if (mapsLink && eventData.maps_url) {
       mapsLink.href = eventData.maps_url;
