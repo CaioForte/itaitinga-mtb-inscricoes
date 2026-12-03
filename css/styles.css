@@ -222,7 +222,7 @@ img {
   position: relative;
   min-height: 82vh;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   border-bottom: 1px solid var(--border-color);
   overflow: hidden;
 }
@@ -255,7 +255,7 @@ img {
 .hero-content {
   position: relative;
   z-index: 1;
-  padding: 5rem 1.25rem;
+  padding: 2rem 1.25rem 5rem;
 }
 
 .hero-tag {
@@ -1927,7 +1927,7 @@ body {
 
   .hero-content {
     width: 100%;
-    padding: 2.8rem 1.25rem 3.1rem;
+    padding: 1.25rem 1.25rem 2.4rem;
   }
 
   .hero-tag {
