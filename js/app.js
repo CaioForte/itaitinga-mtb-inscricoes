@@ -940,11 +940,34 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       button.textContent=originalText;
     }
   });
-  $("menuToggle")?.addEventListener("click",() => {
-    const open=$("navLinks").classList.toggle("open");
-    $("menuToggle").setAttribute("aria-expanded",String(open));
+  const menuToggle=$("menuToggle");
+  const navLinks=$("navLinks");
+  function fecharMenuMobile() {
+    if (!menuToggle || !navLinks) return;
+    navLinks.classList.remove("open");
+    menuToggle.setAttribute("aria-expanded","false");
+    menuToggle.setAttribute("aria-label","Abrir menu");
+  }
+  menuToggle?.addEventListener("click",() => {
+    const open=navLinks.classList.toggle("open");
+    menuToggle.setAttribute("aria-expanded",String(open));
+    menuToggle.setAttribute("aria-label",open?"Fechar menu":"Abrir menu");
   });
-  $("navLinks")?.querySelectorAll("a").forEach(a=>a.addEventListener("click",()=>$("navLinks").classList.remove("open")));
+  navLinks?.querySelectorAll("a").forEach(a=>a.addEventListener("click",fecharMenuMobile));
+  document.addEventListener("click",event => {
+    if (!navLinks?.classList.contains("open")) return;
+    if (navLinks.contains(event.target) || menuToggle?.contains(event.target)) return;
+    fecharMenuMobile();
+  });
+  document.addEventListener("keydown",event => {
+    if (event.key==="Escape" && navLinks?.classList.contains("open")) {
+      fecharMenuMobile();
+      menuToggle?.focus();
+    }
+  });
+  window.matchMedia("(min-width: 681px)").addEventListener("change",event => {
+    if (event.matches) fecharMenuMobile();
+  });
   const modal=$("regModal");
   $("btnViewReg").addEventListener("click",()=>{
     // Em celulares, abrir o PDF diretamente para usar o visualizador nativo do navegador.
