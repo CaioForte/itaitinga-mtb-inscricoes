@@ -2099,11 +2099,11 @@ body {
 }
 
 
-/* Destaque em vermelho para a ação de visualizar o regulamento */
+/* Destaque em laranja para a ação de visualizar o regulamento */
 .reg-actions #btnViewReg {
-  color: #ef4444;
+  color: #ff8a24;
 }
 .reg-actions #btnViewReg:hover {
-  color: #ff6b6b;
-  border-color: rgba(239, 68, 68, .55);
+  color: #ffad61;
+  border-color: rgba(255, 138, 36, .55);
 }
