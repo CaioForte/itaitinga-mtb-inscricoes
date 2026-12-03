@@ -842,7 +842,9 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             `<div class="lookup-payment-notice">${data.pagamentoIndividual ? "Sua parte do pagamento está confirmada. Obrigado!" : "O pagamento integral da dupla já foi confirmado pelo Atleta 1. Você não precisa pagar novamente."}</div>` :
             data.pagamentoIndividual && checkoutUrl && !data.inscricoesEncerradas ?
               `<div class="lookup-payment-box"><div><strong>Pagamento do Atleta 2</strong><span>O Atleta 1 pagou apenas a própria parte. Realize o pagamento da sua parte para concluir a inscrição da dupla.</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutUrl)}" target="_blank" rel="noopener noreferrer">Pagar minha parte <span aria-hidden="true">↗</span></a></div>` :
-              `<div class="lookup-payment-notice">${data.inscricoesEncerradas ? "O período de inscrições foi encerrado." : "O pagamento integral da dupla será realizado pelo Atleta 1. Você não precisa efetuar outro pagamento."}</div>`) :
+            data.pagamentoIndividual && !data.inscricoesEncerradas ?
+              `<div class="lookup-payment-notice">O pagamento foi dividido, mas o link da sua parte ainda não está disponível. Tente consultar novamente em instantes.</div>` :
+              `<div class="lookup-payment-notice">${data.inscricoesEncerradas ? "O período de inscrições foi encerrado." : data.opcaoPagamentoSelecionada ? "O pagamento integral da dupla será realizado pelo Atleta 1. Você não precisa efetuar outro pagamento." : "Aguardando o Atleta 1 escolher a forma de pagamento da dupla."}</div>`) :
             data.dupla && statusPagamento==="PAGO" && !data.duplaCompleta ?
               `<div class="lookup-payment-notice">${data.pagamentoIndividual ? "Sua parte está paga. A confirmação da dupla depende do pagamento e da conclusão do cadastro do Atleta 2." : "Pagamento integral confirmado. A dupla ficará totalmente confirmada assim que o Atleta 2 concluir o cadastro e enviar os documentos."}</div>` :
             data.dupla && statusPagamento==="PENDENTE" && !checkoutUrl && !data.inscricoesEncerradas ?
