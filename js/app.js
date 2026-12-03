@@ -191,7 +191,7 @@
             <h3>${escapeHTML(p.nome)}</h3>
             <div class="route-card-stats">
               ${p.distanciaKm != null ? '<div><strong>' + Number(p.distanciaKm).toLocaleString("pt-BR") + ' km</strong><span>DISTÂNCIA</span></div>' : ''}
-              ${p.altimetriaM != null ? '<div><strong>' + Number(p.altimetriaM).toLocaleString("pt-BR") + ' m+</strong><span>ALTIMETRIA</span></div>' : ''}
+              ${p.altimetriaM != null ? '<div class="route-altimetry"><strong>' + Number(p.altimetriaM).toLocaleString("pt-BR") + ' m+</strong><span>ALTIMETRIA</span></div>' : ''}
             </div>
             ${p.descricao ? '<p>' + escapeHTML(p.descricao) + '</p>' : ''}
             ${p.mapaUrl ? '<a class="btn btn-secondary btn-sm" href="' + escapeHTML(p.mapaUrl) + '" target="_blank" rel="noopener noreferrer">Ver mapa do percurso ↗</a>' : ''}
