@@ -1792,3 +1792,27 @@ body {
     font-size: .63rem;
   }
 }
+
+
+/* Cadastro posterior do segundo atleta da dupla */
+.pair-athlete-hint {
+  margin: 0 0 1rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.pair-completion-form {
+  margin-top: 1.25rem;
+  padding: 1rem;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+}
+.pair-completion-form > p {
+  margin: 0 0 1rem;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+}
+.pair-completion-form .fields-grid {
+  margin-bottom: 1rem;
+}
