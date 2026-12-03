@@ -327,12 +327,15 @@
     $("step1Error").textContent = "";
     const dupla = Boolean(selectedCategory?.isTeam);
     $("athlete2Fieldset").classList.toggle("hidden",!dupla);
+    $("athlete2Fieldset").querySelector("legend").textContent = dupla ? "Identificação do Atleta 2 (Nome e CPF)" : "Dados do Atleta 2 (Parceiro de Dupla)";
+    $("athlete2Hint")?.classList.toggle("hidden",!dupla);
     $("athlete1Legend").textContent = dupla ? "Dados do Atleta 1 (Responsável)" : "Dados do Atleta";
     ["a2Nome","a2Cpf","a2Nascimento","a2Sexo","a2Telefone","a2Email","a2Estado","a2Cidade","a2Pcd","a2Equipe"].forEach(id => {
       const el = $(id);
       const reservado = id === "a2Nome" || id === "a2Cpf";
       el.required = dupla && reservado;
       el.disabled = !dupla || !reservado;
+      el.closest(".field")?.classList.toggle("hidden",dupla && !reservado);
       if (!dupla || !reservado) {
         if (el.tagName === "SELECT") el.selectedIndex = 0;
         else el.value = "";
