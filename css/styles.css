@@ -2097,3 +2097,13 @@ body {
     white-space: normal;
   }
 }
+
+
+/* Destaque em vermelho para a ação de visualizar o regulamento */
+.reg-actions #btnViewReg {
+  color: #ef4444;
+}
+.reg-actions #btnViewReg:hover {
+  color: #ff6b6b;
+  border-color: rgba(239, 68, 68, .55);
+}
