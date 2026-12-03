@@ -2074,3 +2074,26 @@ body {
   .avatar-action-buttons { gap: .45rem; }
   .avatar-action-buttons .btn { padding-inline: .35rem; font-size: .8rem; }
 }
+
+
+/* Força os dois botões do avatar na mesma linha em telas mobile */
+@media (max-width: 760px) {
+  .avatar-page .avatar-form-panel .avatar-action-buttons {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-flow: column;
+    width: 100%;
+    gap: .55rem;
+    align-self: stretch;
+  }
+  .avatar-page .avatar-form-panel .avatar-action-buttons > .btn {
+    grid-column: auto !important;
+    grid-row: auto !important;
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    padding: .7rem .3rem;
+    font-size: .78rem;
+    white-space: normal;
+  }
+}
