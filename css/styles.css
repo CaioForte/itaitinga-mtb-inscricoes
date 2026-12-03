@@ -1834,3 +1834,9 @@ body {
 .pair-completion-form .fields-grid {
   margin-bottom: 1rem;
 }
+
+
+/* Cor da informação de percurso igual ao valor da inscrição */
+.categories-grid .cat-card .cat-type {
+  color: #ffad61 !important;
+}
