@@ -87,7 +87,9 @@
   async function loadCategories() {
     const select=$("avatarCategory"), note=$("avatarCategoryStatus");
     try {
-      const url=cfg.API_BASE_URL.replace(/\/$/,"")+"/public/categories?evento="+encodeURIComponent(cfg.EVENT_ID || "MTB2026");
+      const eventId=String(cfg.EVENT_ID || "").trim();
+      if(!eventId) throw new Error("Não foi possível identificar o evento deste avatar.");
+      const url=cfg.API_BASE_URL.replace(/\/$/,"")+"/public/categories?evento="+encodeURIComponent(eventId);
       const response=await fetch(url,{headers:{Accept:"application/json"}});
       const result=await response.json();
       if(!response.ok || !result.sucesso || !Array.isArray(result.dados?.categorias)) throw new Error(result.mensagem || "Não foi possível carregar as categorias.");
