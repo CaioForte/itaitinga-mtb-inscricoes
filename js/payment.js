@@ -1,6 +1,6 @@
 (function () {
   const config = window.MTB_CONFIG || {};
-  const API_BASE_URL = config.API_BASE_URL || "https://itaitinga-mtb-api.caio-ti.workers.dev";
+  const API_BASE_URL = config.API_BASE_URL || "https://itaitinga-mtb-api.itaitingamtbrace.workers.dev";
   const EVENT_ID = config.EVENT_ID || "";
   const params = new URLSearchParams(window.location.search);
   const registrationNumber = String(params.get("inscricao") || "").trim();
