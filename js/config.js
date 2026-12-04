@@ -9,6 +9,6 @@ window.MTB_CONFIG = {
   USE_MOCK_API: false,
   LOAD_CATEGORIES_FROM_API: true,
   EVENT_ID: "MTB2026",
-  API_BASE_URL: "https://itaitinga-mtb-api.caio-ti.workers.dev",
+  API_BASE_URL: "https://itaitinga-mtb-api.itaitingamtbrace.workers.dev",
   CATEGORIES: []
 };
