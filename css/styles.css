@@ -99,25 +99,25 @@ img {
   align-items: center;
   justify-content: center;
   gap: .65rem;
-  background: #25D366;
-  border: 1px solid #25D366;
-  color: #073b20;
+  background: var(--accent-orange);
+  border: 1px solid var(--accent-orange);
+  color: #17100a;
   font-weight: 800;
-  box-shadow: 0 7px 22px rgba(37, 211, 102, .28);
+  box-shadow: 0 7px 22px rgba(255, 138, 36, .28);
   text-shadow: none;
   letter-spacing: .01em;
 }
 
 .btn-whatsapp-group:hover {
-  background: #20bd5a;
-  border-color: #20bd5a;
-  color: #052d18;
+  background: #ffad61;
+  border-color: #ffad61;
+  color: #17100a;
   transform: translateY(-2px);
-  box-shadow: 0 10px 28px rgba(37, 211, 102, .38);
+  box-shadow: 0 10px 28px rgba(255, 138, 36, .38);
 }
 
 .btn-whatsapp-group:focus-visible {
-  outline: 3px solid rgba(37, 211, 102, .45);
+  outline: 3px solid rgba(255, 138, 36, .45);
   outline-offset: 3px;
 }
 
