@@ -110,6 +110,14 @@
     } else if (mapsLink) {
       mapsLink.hidden = true;
     }
+    const whatsappGroupLink = document.getElementById("eventWhatsappGroupLink");
+    if (whatsappGroupLink && eventData.whatsapp_group_url) {
+      whatsappGroupLink.href = eventData.whatsapp_group_url;
+      whatsappGroupLink.hidden = false;
+    } else if (whatsappGroupLink) {
+      whatsappGroupLink.hidden = true;
+      whatsappGroupLink.removeAttribute("href");
+    }
     registrationOpensAt = parseDataHoraEvento(eventData.start_date);
     registrationClosesAt = parseDataHoraEvento(eventData.registration_end_date, true);
   } catch (eventError) {
