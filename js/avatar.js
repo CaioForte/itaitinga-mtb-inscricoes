@@ -5,6 +5,8 @@
   const canvas = $("avatarCanvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = "high";
   const OUTPUT_WIDTH = 1080;
   const OUTPUT_HEIGHT = 1920;
   let W = OUTPUT_WIDTH, H = OUTPUT_HEIGHT;
@@ -142,7 +144,7 @@
       const safeName=$("avatarName").value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase() || "atleta";
       a.href=url;a.download="itaitinga-mtb-avatar-"+safeName+".jpg";document.body.appendChild(a);a.click();a.remove();
       setTimeout(()=>URL.revokeObjectURL(url),1000);status("Avatar para Instagram Stories gerado em JPEG (1080 × 1920).");
-    },"image/jpeg",0.88);
+    },"image/jpeg",0.98);
   });
   draw();
   loadCategories();
