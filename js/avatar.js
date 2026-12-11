@@ -59,7 +59,7 @@
     const category=select.value ? select.options[select.selectedIndex].text.trim() : "";
     const scale=W/720;
     const details=[];
-    if(name) details.push({text:trimText(name,30),size:66*scale,weight:800});
+    if(name) details.push({text:trimText(name.toUpperCase(),30),size:66*scale,weight:800,type:"name"});
     if(team) details.push({text:trimText(team,36),size:48*scale,weight:700});
     if(category) details.push({text:trimText(category.toUpperCase(),40),size:44*scale,weight:700});
 
@@ -73,8 +73,11 @@
       const totalHeight=lineHeights.reduce((sum,height)=>sum+height,0)+gap*(details.length-1);
       let baseline=H-42*scale-totalHeight+lineHeights[0]*0.82;
       details.forEach((item,index)=>{
-        ctx.font=`${item.weight} ${item.size}px "Barlow Condensed", sans-serif`;
-        ctx.fillText(item.text,W/2,baseline,W-100*scale);
+        if(item.type==="name") drawRacingName(item,baseline,scale);
+        else {
+          ctx.font=`${item.weight} ${item.size}px "Barlow Condensed", sans-serif`;
+          ctx.fillText(item.text,W/2,baseline,W-100*scale);
+        }
         baseline+=lineHeights[index]+gap;
       });
       ctx.restore();
@@ -83,6 +86,54 @@
     canvas.parentElement.classList.toggle("avatar-no-photo",!photo);
     downloadButton.disabled=!photo;
   }
+  function drawRacingName(item,baseline,scale) {
+    const text=item.text;
+    const maxWidth=W-190*scale;
+    ctx.save();
+    ctx.translate(W/2,baseline);
+    // Inclinação sutil para dar sensação de movimento sem prejudicar a leitura.
+    ctx.transform(1,0,-0.105,1,0,0);
+    ctx.font=`italic 800 ${item.size}px "Barlow Condensed", sans-serif`;
+    ctx.textAlign="center";
+    ctx.textBaseline="alphabetic";
+    ctx.lineJoin="bevel";
+    ctx.miterLimit=2;
+    const measured=Math.min(ctx.measureText(text).width,maxWidth);
+    const half=measured/2;
+
+    // Contorno e sombra escura para destacar o nome sobre qualquer fotografia.
+    ctx.shadowColor="rgba(0,0,0,.72)";
+    ctx.shadowBlur=9*scale;
+    ctx.shadowOffsetX=3*scale;
+    ctx.shadowOffsetY=5*scale;
+    ctx.lineWidth=8*scale;
+    ctx.strokeStyle="#111510";
+    ctx.strokeText(text,0,0,maxWidth);
+    ctx.shadowColor="transparent";
+    ctx.fillStyle="#ffffff";
+    ctx.fillText(text,0,0,maxWidth);
+
+    // Filete de velocidade em verde e cortes diagonais em laranja.
+    ctx.shadowBlur=0;
+    ctx.lineWidth=7*scale;
+    ctx.strokeStyle="#a3e635";
+    ctx.beginPath();
+    ctx.moveTo(-half*.58,8*scale);
+    ctx.lineTo(half*.48,8*scale);
+    ctx.stroke();
+
+    ctx.strokeStyle="#ff8a24";
+    ctx.lineWidth=5*scale;
+    ctx.beginPath();
+    ctx.moveTo(half*.58,-item.size*.76);
+    ctx.lineTo(half*.72,-item.size*.76);
+    ctx.moveTo(half*.66,-item.size*.62);
+    ctx.lineTo(half*.80,-item.size*.62);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
   function trimText(text,max) {
     if(text.length<=max)return text;
     return text.slice(0,max-1).trimEnd()+"…";
