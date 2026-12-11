@@ -5,8 +5,9 @@
   const canvas = $("avatarCanvas");
   if (!canvas) return;
   const ctx = canvas.getContext("2d");
-  const OUTPUT_SCALE = 3; // Exporta em 3x a resolução nativa da moldura.
-  let W = canvas.width, H = canvas.height;
+  const OUTPUT_WIDTH = 1080;
+  const OUTPUT_HEIGHT = 1920;
+  let W = OUTPUT_WIDTH, H = OUTPUT_HEIGHT;
   const photoInput = $("avatarPhoto");
   const zoomInput = $("avatarZoom");
   const downloadButton = $("btnDownloadAvatar");
@@ -16,9 +17,9 @@
   let dragging = false, lastX = 0, lastY = 0;
   const frame = new Image();
   frame.onload = () => {
-    // Usa as dimensões nativas da moldura como resolução final do avatar.
-    W = frame.naturalWidth * OUTPUT_SCALE;
-    H = frame.naturalHeight * OUTPUT_SCALE;
+    // Saída vertical 9:16, pronta para Stories do Instagram.
+    W = OUTPUT_WIDTH;
+    H = OUTPUT_HEIGHT;
     canvas.width = W;
     canvas.height = H;
     draw();
@@ -37,7 +38,7 @@
     ctx.fillStyle="#101710"; ctx.fillRect(0,0,W,H);
     if (photo) {
       const r=fitRect();
-      ctx.save(); ctx.beginPath(); ctx.rect(18*OUTPUT_SCALE,18*OUTPUT_SCALE,W-36*OUTPUT_SCALE,H-36*OUTPUT_SCALE); ctx.clip();
+      ctx.save(); ctx.beginPath(); ctx.rect(18*(W/720),18*(W/720),W-36*(W/720),H-36*(W/720)); ctx.clip();
       ctx.drawImage(photo,r.x,r.y,r.width,r.height); ctx.restore();
     } else {
       const grad=ctx.createLinearGradient(0,0,W,H);
@@ -139,9 +140,9 @@
       if(!blob){status("Não foi possível gerar a imagem. Tente novamente.");return;}
       const url=URL.createObjectURL(blob),a=document.createElement("a");
       const safeName=$("avatarName").value.trim().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/gi,"-").replace(/^-|-$/g,"").toLowerCase() || "atleta";
-      a.href=url;a.download="itaitinga-mtb-avatar-"+safeName+".png";document.body.appendChild(a);a.click();a.remove();
-      setTimeout(()=>URL.revokeObjectURL(url),1000);status("Avatar em alta resolução gerado! A imagem PNG foi salva no seu dispositivo.");
-    },"image/png");
+      a.href=url;a.download="itaitinga-mtb-avatar-"+safeName+".jpg";document.body.appendChild(a);a.click();a.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),1000);status("Avatar para Instagram Stories gerado em JPEG (1080 × 1920).");
+    },"image/jpeg",0.88);
   });
   draw();
   loadCategories();
