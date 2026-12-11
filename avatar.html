@@ -56,8 +56,8 @@
 
           <div class="avatar-adjustments">
             <label for="avatarZoom">Ajustar zoom</label>
-            <input id="avatarZoom" type="range" min="1" max="3" step="0.01" value="1" disabled>
-            <small>Arraste a foto dentro da moldura para ajustar o enquadramento.</small>
+            <input id="avatarZoom" type="range" min="0.5" max="1.5" step="0.01" value="1" disabled>
+            <small class="avatar-zoom-hint"><span>AFASTAR −</span><span>APROXIMAR +</span></small><small>Arraste a foto dentro da moldura para ajustar o enquadramento.</small>
           </div>
 
           <input id="avatarPhoto" class="avatar-file-input" type="file" accept="image/jpeg,image/png,image/webp">
@@ -83,6 +83,6 @@
     </div>
   </main>
   <script src="./js/config.js"></script>
-  <script src="./js/avatar.js?v=20261211-mtb-racing-name-1"></script>
+  <script src="./js/avatar.js?v=20261211-avatar-zoom-slider-2"></script>
 </body>
 </html>
