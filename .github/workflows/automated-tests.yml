@@ -12,7 +12,7 @@ permissions:
 
 jobs:
   tests:
-    name: Validar portal público
+    name: Testes de código e navegador
     runs-on: ubuntu-latest
     steps:
       - name: Baixar código
@@ -21,7 +21,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Instalar dependências
+        run: npm install
+      - name: Instalar Chromium para Playwright
+        run: npx playwright install --with-deps chromium
       - name: Verificar sintaxe JavaScript
         run: npm run test:syntax
-      - name: Executar testes automatizados
+      - name: Executar testes unitários e estruturais
         run: npm test
+      - name: Executar testes de navegador
+        run: npm run test:e2e
