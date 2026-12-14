@@ -29,15 +29,16 @@ test("página pública contém as etapas e campos essenciais da inscrição", as
 
 test("portal usa endpoints públicos para dados, inscrição e consulta", async () => {
   const app = await read("../js/app.js");
+  const storage = await read("../js/storage.js");
   for (const endpoint of [
     "/public/event", "/public/routes", "/public/categories",
-    "/public/registrations", "/public/registration-lookup"
+    "/public/registration-check", "/public/registration-lookup"
   ]) {
     assert.ok(app.includes(endpoint), `Endpoint não encontrado: ${endpoint}`);
   }
-  assert.match(app, /checkout\.infinitepay\.io/);
+  assert.ok(storage.includes("/public/registrations"), "Endpoint de criação de inscrição não encontrado");
+  assert.match(app, /checkout\\.infinitepay\\.io/);
 });
-
 test("storage envia inscrição somente pelo endpoint público e mapeia a resposta", async () => {
   const source = await read("../js/storage.js");
   const calls = [];
