@@ -165,8 +165,8 @@ test("inscrição em dupla valida os dois CPFs e envia os dois atletas", async (
 
   await page.locator("#btnToStep2").click();
   await expect(page.locator("#step2")).toHaveClass(/active/);
-  await expect(page.locator("#reviewContent")).toContainText("Atleta Responsável");
-  await expect(page.locator("#reviewContent")).toContainText("Atleta Parceiro");
+  await expect(page.locator("#reviewContent")).toContainText("ATLETA RESPONSÁVEL");
+  await expect(page.locator("#reviewContent")).toContainText("ATLETA PARCEIRO");
 
   await page.locator("#acceptTerms").check();
   await page.locator("#btnConfirmRegistration").click();
@@ -175,7 +175,7 @@ test("inscrição em dupla valida os dois CPFs e envia os dois atletas", async (
   expect(registrations[0].atletas).toHaveLength(2);
   expect(registrations[0].atletas[0].nome).toBe("Atleta Responsável");
   expect(registrations[0].atletas[1].nome).toBe("Atleta Parceiro");
-  expect(registrations[0].atletas[1].cpf.replace(/\\D/g, "")).toBe("11144477735");
+  expect(registrations[0].atletas[1].cpf.replace(/\D/g, "")).toBe("11144477735");
 });
 
 test("consulta por CPF exibe a inscrição e os dois atletas da dupla", async ({ page }) => {
