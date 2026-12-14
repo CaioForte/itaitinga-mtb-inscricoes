@@ -5,9 +5,13 @@
   "description": "Testes automatizados do portal público Itaitinga MTB Race",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
-    "test:syntax": "node --check js/config.js && node --check js/storage.js && node --check js/app.js"
+    "test:syntax": "node --check js/config.js && node --check js/storage.js && node --check js/app.js",
+    "test:e2e": "playwright test"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.58.2"
   }
 }
