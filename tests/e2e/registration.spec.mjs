@@ -30,12 +30,19 @@ async function mockApi(page, options = {}) {
       return route.fulfill({ json: { sucesso: true, dados: { categorias: categories } } });
     }
     if (path === "/public/registration-check") {
-      return route.fulfill({ json: { sucesso: true, dados: { jaCadastrado: false } } });
+      const cpf = route.request().postDataJSON()?.cpf;
+      return route.fulfill({ json: { sucesso: true, dados: {
+        jaCadastrado: (options.registeredCpfs || []).includes(cpf)
+      } } });
+    }
+    if (path === "/public/registration-lookup" && route.request().method() === "POST") {
+      if (options.lookupData) return route.fulfill({ json: { sucesso: true, dados: options.lookupData } });
+      return route.fulfill({ status: 404, json: { sucesso: false, mensagem: "Inscrição não encontrada." } });
     }
     if (path === "/public/registrations" && route.request().method() === "POST") {
       const payload = route.request().postDataJSON();
       registrations.push(payload);
-      return route.fulfill({ json: { sucesso: true, dados: {
+      const responseData = options.registrationResponse || {
         numeroInscricao: "TESTE-0001",
         categoria: payload.categoria,
         valor: 120,
@@ -44,7 +51,8 @@ async function mockApi(page, options = {}) {
         orderNsu: "ORDER-TESTE-0001",
         atletas: [{ nome: payload.nome || payload.atletas?.[0]?.nome || "Atleta de Teste" }],
         dupla: false
-      } } });
+      };
+      return route.fulfill({ json: { sucesso: true, dados: responseData } });
     }
     return route.fulfill({ status: 404, json: { sucesso: false, mensagem: "Endpoint não previsto no teste." } });
   });
@@ -115,4 +123,94 @@ test("inscrição individual percorre revisão e confirmação com API simulada"
   expect(registrations[0].evento).toBe("MTB2026");
   expect(registrations[0].nome).toBe("Atleta Teste Automatizado");
   expect(registrations[0].cpf.replace(/\D/g, "")).toBe("52998224725");
+});
+
+
+test("inscrição em dupla valida os dois CPFs e envia os dois atletas", async ({ page }) => {
+  const duoCategory = {
+    id: "categoria-dupla-teste",
+    name: "Dupla Teste",
+    price: 240,
+    isTeam: true,
+    composition: "LIVRE",
+    requiredDocuments: []
+  };
+  const registrations = await mockApi(page, {
+    categories: [duoCategory],
+    registrationResponse: {
+      numeroInscricao: "TESTE-DUPLA-0001",
+      categoria: "Dupla Teste",
+      valor: 240,
+      statusInscricao: "PENDENTE",
+      checkoutUrl: "https://checkout.infinitepay.io/teste-dupla-nao-real",
+      orderNsu: "ORDER-DUPLA-TESTE",
+      atletas: [{ nome: "Atleta Responsável" }, { nome: "Atleta Parceiro" }],
+      dupla: true
+    }
+  });
+  await page.goto("/");
+  await page.locator("#categorySelect").selectOption("categoria-dupla-teste");
+  await expect(page.locator("#athlete2Fieldset")).not.toHaveClass(/hidden/);
+  await page.locator("#a1Nome").fill("Atleta Responsável");
+  await page.locator("#a1Cpf").fill(cpfValido);
+  await page.locator("#a1Nascimento").fill("1990-05-15");
+  await page.locator("#a1Sexo").selectOption("Masculino");
+  await page.locator("#a1Telefone").fill("(85) 99999-1111");
+  await page.locator("#a1Email").fill("responsavel@example.com");
+  await page.locator("#a1Estado").selectOption("CE");
+  await expect(page.locator("#a1Cidade")).toBeEnabled();
+  await page.locator("#a1Cidade").selectOption("Itaitinga");
+  await page.locator("#a2Nome").fill("Atleta Parceiro");
+  await page.locator("#a2Cpf").fill("111.444.777-35");
+
+  await page.locator("#btnToStep2").click();
+  await expect(page.locator("#step2")).toHaveClass(/active/);
+  await expect(page.locator("#reviewContent")).toContainText("Atleta Responsável");
+  await expect(page.locator("#reviewContent")).toContainText("Atleta Parceiro");
+
+  await page.locator("#acceptTerms").check();
+  await page.locator("#btnConfirmRegistration").click();
+  await expect(page.locator("#step3")).toHaveClass(/active/);
+  expect(registrations).toHaveLength(1);
+  expect(registrations[0].atletas).toHaveLength(2);
+  expect(registrations[0].atletas[0].nome).toBe("Atleta Responsável");
+  expect(registrations[0].atletas[1].nome).toBe("Atleta Parceiro");
+  expect(registrations[0].atletas[1].cpf.replace(/\\D/g, "")).toBe("11144477735");
+});
+
+test("consulta por CPF exibe a inscrição e os dois atletas da dupla", async ({ page }) => {
+  await mockApi(page, {
+    lookupData: {
+      categoria: "Dupla Teste",
+      pagamento: "PENDENTE",
+      statusInscricao: "PENDENTE",
+      dupla: true,
+      atletas: [
+        { nome: "Atleta Responsável", numeroInscricao: "100-1", numeroPlaca: "501" },
+        { nome: "Atleta Parceiro", numeroInscricao: "100-2", numeroPlaca: "502" }
+      ],
+      documentosObrigatorios: []
+    }
+  });
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+  await expect(page.locator("#lookupResult")).toContainText("Inscrição localizada");
+  await expect(page.locator("#lookupResult")).toContainText("Atleta Responsável");
+  await expect(page.locator("#lookupResult")).toContainText("Atleta Parceiro");
+  await expect(page.locator("#lookupResult")).toContainText("100-2");
+});
+
+test("consulta por CPF inválido não chama a API", async ({ page }) => {
+  let lookupRequests = 0;
+  await mockApi(page);
+  await page.route(API + "/public/registration-lookup", async route => {
+    lookupRequests += 1;
+    return route.fulfill({ json: { sucesso: true, dados: {} } });
+  });
+  await page.goto("/");
+  await page.locator("#lookupInput").fill("111.111.111-11");
+  await page.locator("#lookupForm button[type='submit']").click();
+  await expect(page.locator("#lookupResult")).toContainText("CPF válido");
+  expect(lookupRequests).toBe(0);
 });
