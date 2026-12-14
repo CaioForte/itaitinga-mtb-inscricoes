@@ -74,6 +74,7 @@ async function preencherAtletaIndividual(page) {
   await page.locator("#a1Telefone").fill("(85) 99999-1111");
   await page.locator("#a1Email").fill("teste@example.com");
   await page.locator("#a1Estado").selectOption("CE");
+  await expect(page.locator("#a1Cidade")).toBeEnabled();
   await page.locator("#a1Cidade").selectOption("Itaitinga");
 }
 
