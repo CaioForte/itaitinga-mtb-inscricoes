@@ -154,9 +154,13 @@ test("layout em celular estreito mantém formulário e consulta dentro da tela",
 
   const widths = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
-    document: document.documentElement.scrollWidth
+    document: document.documentElement.scrollWidth,
+    offenders: [...document.querySelectorAll("body *")].map(element => {
+      const rect = element.getBoundingClientRect();
+      return { tag: element.tagName, id: element.id, className: typeof element.className === "string" ? element.className : "", right: Math.round(rect.right * 100) / 100, width: Math.round(rect.width * 100) / 100 };
+    }).filter(item => item.width > 0 && item.right > document.documentElement.clientWidth + 0.5).sort((a,b) => b.right-a.right).slice(0,10)
   }));
-  expect(widths.document).toBeLessThanOrEqual(widths.viewport);
+  expect(widths.document, JSON.stringify(widths)).toBeLessThanOrEqual(widths.viewport);
 });
 
 test("site abre e carrega categorias usando somente API simulada", async ({ page }) => {
