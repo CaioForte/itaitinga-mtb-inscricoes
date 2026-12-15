@@ -416,6 +416,63 @@ test("bloqueia inscrição quando o CPF já está cadastrado no evento", async (
   expect(registrations).toHaveLength(0);
 });
 
+
+test("rejeita documento com formato não permitido", async ({ page }) => {
+  const registrations = await mockApi(page, {
+    categories: [{
+      id: "categoria-documento-formato",
+      name: "Categoria com documento",
+      price: 120,
+      isTeam: false,
+      composition: "LIVRE",
+      requiredDocuments: ["RG"]
+    }]
+  });
+  await page.goto("/");
+  await preencherAtletaIndividual(page, "categoria-documento-formato");
+  await page.locator("#btnToStep2").click();
+  await page.locator('input[data-document-type="RG"][data-athlete="1"]').setInputFiles({
+    name: "documento-invalido.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("arquivo de teste")
+  });
+  await page.locator("#btnToStep2").click();
+  await page.locator("#acceptTerms").check();
+  await page.locator("#btnConfirmRegistration").click();
+
+  await expect(page.locator("#step2Error")).toContainText("deve ser PDF, JPG, PNG ou WEBP");
+  await expect(page.locator("#step3")).not.toHaveClass(/active/);
+  expect(registrations).toHaveLength(0);
+});
+
+test("rejeita documento maior que 5 MB", async ({ page }) => {
+  const registrations = await mockApi(page, {
+    categories: [{
+      id: "categoria-documento-tamanho",
+      name: "Categoria com documento",
+      price: 120,
+      isTeam: false,
+      composition: "LIVRE",
+      requiredDocuments: ["RG"]
+    }]
+  });
+  await page.goto("/");
+  await preencherAtletaIndividual(page, "categoria-documento-tamanho");
+  await page.locator("#btnToStep2").click();
+  await page.locator('input[data-document-type="RG"][data-athlete="1"]').setInputFiles({
+    name: "documento-grande.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.alloc(5 * 1024 * 1024 + 1, 65)
+  });
+  await page.locator("#btnToStep2").click();
+  await page.locator("#acceptTerms").check();
+  await page.locator("#btnConfirmRegistration").click();
+
+  await expect(page.locator("#step2Error")).toContainText("ter até 5 MB");
+  await expect(page.locator("#step3")).not.toHaveClass(/active/);
+  expect(registrations).toHaveLength(0);
+});
+
 test("exige documento obrigatório e envia o arquivo após anexá-lo", async ({ page }) => {
   const registrations = await mockApi(page, {
     categories: [{
