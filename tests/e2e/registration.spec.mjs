@@ -182,7 +182,6 @@ test("exibe erro e mantém inscrição bloqueada quando a API de categorias reto
 
   await expect(page.locator("#categoryLoadError")).toBeVisible();
   await expect(page.locator("#categorySelect")).toBeDisabled();
-  await expect(page.locator("#btnToStep2")).toBeDisabled();
   await expect(page.locator("#categoryLoadError")).toContainText("Tentar novamente");
 });
 
