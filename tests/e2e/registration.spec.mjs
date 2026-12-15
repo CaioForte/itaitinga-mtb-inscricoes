@@ -217,6 +217,23 @@ test("informa falha ao enviar inscrição e não avança para pagamento", async 
   expect(registrations).toHaveLength(1);
 });
 
+test("ignora cliques repetidos durante o envio e cria apenas uma inscrição", async ({ page }) => {
+  const registrations = await mockApi(page);
+  await page.goto("/");
+  await preencherAtletaIndividual(page);
+  await page.locator("#btnToStep2").click();
+  await expect(page.locator("#step2")).toHaveClass(/active/);
+  await page.locator("#acceptTerms").check();
+
+  await page.locator("#btnConfirmRegistration").evaluate(button => {
+    button.click();
+    button.click();
+  });
+
+  await expect(page.locator("#step3")).toHaveClass(/active/);
+  expect(registrations).toHaveLength(1);
+});
+
 test("trata indisponibilidade de rede no envio e permite tentar novamente", async ({ page }) => {
   const registrations = await mockApi(page, { registrationNetworkError: true });
   await page.goto("/");
@@ -455,6 +472,88 @@ test("consulta por CPF exibe a inscrição e os dois atletas da dupla", async ({
   await expect(page.locator("#lookupResult")).toContainText("ATLETA RESPONSÁVEL");
   await expect(page.locator("#lookupResult")).toContainText("ATLETA PARCEIRO");
   await expect(page.locator("#lookupResult")).toContainText("100-2");
+});
+
+test("consulta por CPF informa erro HTTP e permite tentar novamente", async ({ page }) => {
+  let lookupRequests = 0;
+  await mockApi(page);
+  await page.route(API + "/public/registration-lookup", async route => {
+    lookupRequests += 1;
+    if (lookupRequests === 1) {
+      return route.fulfill({ status: 503, json: { sucesso: false, mensagem: "Consulta temporariamente indisponível." } });
+    }
+    return route.fulfill({ json: { sucesso: true, dados: {
+      categoria: "Categoria Teste",
+      pagamento: "PENDENTE",
+      statusInscricao: "PENDENTE",
+      dupla: false,
+      atletas: [{ nome: "Atleta de Teste", numeroInscricao: "200-1", numeroPlaca: "601" }],
+      documentosObrigatorios: []
+    } } });
+  });
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  await expect(page.locator("#lookupResult")).toContainText("Consulta temporariamente indisponível.");
+  await expect(page.locator("#lookupForm button[type='submit']")).toBeEnabled();
+  await page.locator("#lookupForm button[type='submit']").click();
+  await expect(page.locator("#lookupResult")).toContainText("Inscrição localizada");
+  expect(lookupRequests).toBe(2);
+});
+
+test("consulta por CPF trata resposta JSON inválida e libera nova tentativa", async ({ page }) => {
+  let lookupRequests = 0;
+  await mockApi(page);
+  await page.route(API + "/public/registration-lookup", async route => {
+    lookupRequests += 1;
+    if (lookupRequests === 1) {
+      return route.fulfill({ status: 200, contentType: "application/json", body: "{ resposta inválida" });
+    }
+    return route.fulfill({ json: { sucesso: true, dados: {
+      categoria: "Categoria Teste",
+      pagamento: "PENDENTE",
+      statusInscricao: "PENDENTE",
+      dupla: false,
+      atletas: [{ nome: "Atleta de Teste", numeroInscricao: "201-1", numeroPlaca: "602" }],
+      documentosObrigatorios: []
+    } } });
+  });
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  await expect(page.locator("#lookupResult .result-card")).not.toBeEmpty();
+  await expect(page.locator("#lookupForm button[type='submit']")).toBeEnabled();
+  await page.locator("#lookupForm button[type='submit']").click();
+  await expect(page.locator("#lookupResult")).toContainText("Inscrição localizada");
+  expect(lookupRequests).toBe(2);
+});
+
+test("consulta por CPF trata falha de rede e permite nova tentativa", async ({ page }) => {
+  let lookupRequests = 0;
+  await mockApi(page);
+  await page.route(API + "/public/registration-lookup", async route => {
+    lookupRequests += 1;
+    if (lookupRequests === 1) return route.abort("failed");
+    return route.fulfill({ json: { sucesso: true, dados: {
+      categoria: "Categoria Teste",
+      pagamento: "PENDENTE",
+      statusInscricao: "PENDENTE",
+      dupla: false,
+      atletas: [{ nome: "Atleta de Teste", numeroInscricao: "202-1", numeroPlaca: "603" }],
+      documentosObrigatorios: []
+    } } });
+  });
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  await expect(page.locator("#lookupResult .result-card")).not.toBeEmpty();
+  await expect(page.locator("#lookupForm button[type='submit']")).toBeEnabled();
+  await page.locator("#lookupForm button[type='submit']").click();
+  await expect(page.locator("#lookupResult")).toContainText("Inscrição localizada");
+  expect(lookupRequests).toBe(2);
 });
 
 test("consulta por CPF inválido não chama a API", async ({ page }) => {
