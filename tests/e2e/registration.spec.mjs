@@ -434,6 +434,7 @@ test("pagamento integral da dupla gera checkout e informa o valor", async ({ pag
   const registrations = await mockApi(page, {
     categories: [categoriaDuplaPagamento],
     registrationResponse: {
+      id: 9876,
       numeroInscricao: "TESTE-DUPLA-PAGAMENTO",
       categoria: "Dupla Teste",
       valor: 240,
