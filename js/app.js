@@ -944,7 +944,13 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         finally{submit.disabled=false;submit.textContent="Concluir meu cadastro";}
       });
     } catch (error) {
-      box.innerHTML=`<div class="result-card">${escapeHTML(error.message || "Não foi possível consultar a inscrição.")}</div>`;
+      const message=error instanceof SyntaxError
+        ? "O servidor retornou uma resposta inválida. Tente novamente."
+        : error instanceof TypeError
+          ? "Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente."
+          : error.message || "Não foi possível consultar a inscrição. Tente novamente."; 
+      box.innerHTML=`<div class="result-card">${escapeHTML(message)}</div>`;
+    }
     } finally {
       button.disabled=false;
       button.textContent=originalText;
