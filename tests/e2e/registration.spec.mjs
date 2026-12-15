@@ -802,3 +802,33 @@ test("exige documento obrigatório e envia o arquivo após anexá-lo", async ({ 
   expect(registrations[0].documentos[0].nome).toBe("rg-teste.pdf");
   expect(registrations[0].documentos[0].arquivoBase64).toBeTruthy();
 });
+
+
+test("rejeita checkout externo ou com domínio parecido com o da InfinitePay", async ({ page }) => {
+  await mockApi(page, {
+    categories: [categoriaDuplaPagamento],
+    registrationResponse: {
+      id: 9876,
+      numeroInscricao: "TESTE-DUPLA-CHECKOUT-INVALIDO",
+      categoria: "Dupla Teste",
+      valor: 240,
+      statusInscricao: "PENDENTE",
+      orderNsu: "ORDER-DUPLA-CHECKOUT-INVALIDO",
+      atletas: [{ nome: "Atleta Responsável" }, { nome: "Atleta Parceiro" }],
+      dupla: true
+    }
+  });
+  await page.route(API + "/public/registration-payment-option", route => route.fulfill({
+    json: { sucesso: true, dados: {
+      checkoutUrl: "https://checkout.infinitepay.io.evil.example/pagina-falsa",
+      valor: 240
+    } }
+  }));
+
+  await concluirInscricaoDupla(page);
+  await page.locator('[data-payment-option="INTEGRAL"]').click();
+
+  await expect(page.locator("#paymentActionsArea")).toContainText("link de pagamento inválido");
+  await expect(page.locator("#btnProceedInfinitePay")).toHaveCount(0);
+  await expect(page.locator('[data-payment-option="INTEGRAL"]')).toBeEnabled();
+});
