@@ -469,6 +469,31 @@ test("rejeita documento maior que 5 MB", async ({ page }) => {
   expect(registrations).toHaveLength(0);
 });
 
+test("aceita documento exatamente no limite de 5 MB", async ({ page }) => {
+  const registrations = await mockApi(page, {
+    categories: [{
+      id: "categoria-documento-limite",
+      name: "Categoria com documento",
+      price: 120,
+      isTeam: false,
+      composition: "LIVRE",
+      requiredDocuments: ["RG"]
+    }]
+  });
+  await page.goto("/");
+  await preencherAtletaIndividual(page, "categoria-documento-limite");
+  await page.locator('input[data-document-type="RG"][data-athlete="1"]').setInputFiles({
+    name: "documento-limite.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.alloc(5 * 1024 * 1024, 65)
+  });
+  await page.locator("#btnToStep2").click();
+
+  await expect(page.locator("#step2")).toHaveClass(/active/);
+  await expect(page.locator("#step1Error")).toBeEmpty();
+  expect(registrations).toHaveLength(0);
+});
+
 test("exige documento obrigatório e envia o arquivo após anexá-lo", async ({ page }) => {
   const registrations = await mockApi(page, {
     categories: [{
