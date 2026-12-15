@@ -196,8 +196,8 @@ test("consulta por CPF exibe a inscrição e os dois atletas da dupla", async ({
   await page.locator("#lookupInput").fill(cpfValido);
   await page.locator("#lookupForm button[type='submit']").click();
   await expect(page.locator("#lookupResult")).toContainText("Inscrição localizada");
-  await expect(page.locator("#lookupResult")).toContainText("Atleta Responsável");
-  await expect(page.locator("#lookupResult")).toContainText("Atleta Parceiro");
+  await expect(page.locator("#lookupResult")).toContainText("ATLETA RESPONSÁVEL");
+  await expect(page.locator("#lookupResult")).toContainText("ATLETA PARCEIRO");
   await expect(page.locator("#lookupResult")).toContainText("100-2");
 });
 
