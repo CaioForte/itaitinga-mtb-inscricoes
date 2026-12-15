@@ -15,6 +15,14 @@
     if (parts.length !== 3 || parts[0].length !== 4) return "";
     return new Date(Number(parts[0]), Number(parts[1])-1, Number(parts[2])).toLocaleDateString("pt-BR", {day:"2-digit", month:"long", year:"numeric"});
   };
+  const checkoutInfinitePayValido = value => {
+    try {
+      const url = new URL(String(value || ""));
+      return url.protocol === "https:" && url.hostname.toLowerCase() === "checkout.infinitepay.io" && !url.username && !url.password && !url.port;
+    } catch {
+      return false;
+    }
+  };
   const parseDataHoraEvento = (value, incluirMinutoFinal = false) => {
     const raw = String(value || "").trim().replace(" ", "T");
     if (!raw) return null;
@@ -547,6 +555,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       const result=await response.json().catch(()=>({}));
       if(!response.ok||!result.sucesso||!result.dados?.checkoutUrl) throw new Error(result.mensagem||"Não foi possível gerar o link de pagamento.");
       const checkoutUrl=result.dados.checkoutUrl;
+      if (!checkoutInfinitePayValido(checkoutUrl)) throw new Error("A API retornou um link de pagamento inválido. Tente novamente ou entre em contato com a organização.");
       const individual=opcao==="PARTE";
       area.innerHTML=`
         <p class="lookup-payment-notice">${individual
@@ -589,12 +598,13 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       });
       return;
     }
-    $("paymentActionsArea").innerHTML = record.checkoutUrl
+    const checkoutUrl = checkoutInfinitePayValido(record.checkoutUrl) ? record.checkoutUrl : "";
+    $("paymentActionsArea").innerHTML = checkoutUrl
       ? '<button type="button" class="btn btn-primary btn-lg" id="btnProceedInfinitePay">Prosseguir para pagamento (InfinitePay)</button>'
-      : '<p class="form-error">Inscrição registrada, mas não foi possível gerar o checkout. Entre em contato com a organização informando seu protocolo.</p>';
+      : '<p class="form-error">Inscrição registrada, mas não foi possível gerar um checkout válido. Entre em contato com a organização informando seu protocolo.</p>';
     $("btnProceedInfinitePay")?.addEventListener("click",() => {
       if (!registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
-      window.location.assign(record.checkoutUrl);
+      window.location.assign(checkoutUrl);
     });
   }
 
@@ -791,7 +801,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         statusInscricao==="PENDENTE" ? "Inscrição pendente" :
         statusInscricao==="CANCELADO" ? "Inscrição cancelada" : (data.statusInscricao || "Não informado");
 
-      const checkoutUrl=statusPagamento==="PENDENTE" && data.periodoInscricaoAberto !== false && /^https:\/\/checkout\.infinitepay\.io\//i.test(data.checkoutUrl || "") ? data.checkoutUrl : "";
+      const checkoutUrl=statusPagamento==="PENDENTE" && data.periodoInscricaoAberto !== false && checkoutInfinitePayValido(data.checkoutUrl) ? data.checkoutUrl : "";
       const atleta2=data.dupla?(data.atletas||[]).find(a=>String(a.numeroInscricao||"").endsWith("-2")):null;
       const docsHtml=(data.documentosObrigatorios||[]).map(type=>`
         <label class="field field-full">
@@ -879,6 +889,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             });
             const result=await response.json().catch(()=>({}));
             if(!response.ok||!result.sucesso||!result.dados?.checkoutUrl)throw new Error(result.mensagem||"Não foi possível gerar o link de pagamento.");
+            if(!checkoutInfinitePayValido(result.dados.checkoutUrl))throw new Error("A API retornou um link de pagamento inválido. Tente novamente ou entre em contato com a organização.");
             area.innerHTML=`<div><strong>Pagamento selecionado</strong><span>${option==="PARTE"?"O Atleta 2 deverá pagar a própria parte pela consulta do CPF.":"O pagamento integral cobre os dois atletas."}</span></div><a class="lookup-pay-button" href="${escapeHTML(result.dados.checkoutUrl)}" target="_blank" rel="noopener noreferrer">${option==="PARTE"?"Pagar minha parte":"Pagar dupla integralmente"} <span aria-hidden="true">↗</span></a>`;
           }catch(error){
             const feedback=document.createElement("p");
