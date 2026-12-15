@@ -44,6 +44,13 @@ async function mockApi(page, options = {}) {
     if (path === "/public/registrations" && route.request().method() === "POST") {
       const payload = route.request().postDataJSON();
       registrations.push(payload);
+      if (options.registrationNetworkError) return route.abort("failed");
+      if (options.registrationFailure) {
+        return route.fulfill({
+          status: options.registrationFailure.status || 500,
+          json: { sucesso: false, mensagem: options.registrationFailure.message || "Serviço temporariamente indisponível." }
+        });
+      }
       const responseData = options.registrationResponse || {
         numeroInscricao: "TESTE-0001",
         categoria: payload.categoria,
@@ -163,6 +170,67 @@ test("layout em celular estreito mantém formulário e consulta dentro da tela",
     }).filter(item => item.width > 0 && item.right > document.documentElement.clientWidth + 0.5).sort((a,b) => b.right-a.right).slice(0,10)
   }));
   expect(widths.document, JSON.stringify(widths)).toBeLessThanOrEqual(widths.viewport);
+});
+
+test("exibe erro e mantém inscrição bloqueada quando a API de categorias retorna erro", async ({ page }) => {
+  await mockApi(page);
+  await page.route(API + "/public/categories**", route => route.fulfill({
+    status: 503,
+    json: { sucesso: false, mensagem: "Serviço temporariamente indisponível." }
+  }));
+  await page.goto("/");
+
+  await expect(page.locator("#categoryLoadError")).toBeVisible();
+  await expect(page.locator("#categorySelect")).toBeDisabled();
+  await expect(page.locator("#btnToStep2")).toBeDisabled();
+  await expect(page.locator("#categoryLoadError")).toContainText("Tentar novamente");
+});
+
+test("trata resposta inválida da API de categorias sem travar o formulário", async ({ page }) => {
+  await mockApi(page);
+  await page.route(API + "/public/categories**", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: "{ resposta inválida"
+  }));
+  await page.goto("/");
+
+  await expect(page.locator("#categoryLoadError")).toBeVisible();
+  await expect(page.locator("#categorySelect")).toBeDisabled();
+  await expect(page.locator("#btnRetryCategories")).toBeEnabled();
+});
+
+test("informa falha ao enviar inscrição e não avança para pagamento", async ({ page }) => {
+  const registrations = await mockApi(page, {
+    registrationFailure: { status: 500, message: "Não foi possível concluir a inscrição agora." }
+  });
+  await page.goto("/");
+  await preencherAtletaIndividual(page);
+  await page.locator("#btnToStep2").click();
+  await expect(page.locator("#step2")).toHaveClass(/active/);
+  await page.locator("#acceptTerms").check();
+  await page.locator("#btnConfirmRegistration").click();
+
+  await expect(page.locator("#step2Error")).toContainText("Não foi possível concluir a inscrição agora.");
+  await expect(page.locator("#step2")).toHaveClass(/active/);
+  await expect(page.locator("#step3")).not.toHaveClass(/active/);
+  await expect(page.locator("#btnConfirmRegistration")).toBeEnabled();
+  expect(registrations).toHaveLength(1);
+});
+
+test("trata indisponibilidade de rede no envio e permite tentar novamente", async ({ page }) => {
+  const registrations = await mockApi(page, { registrationNetworkError: true });
+  await page.goto("/");
+  await preencherAtletaIndividual(page);
+  await page.locator("#btnToStep2").click();
+  await expect(page.locator("#step2")).toHaveClass(/active/);
+  await page.locator("#acceptTerms").check();
+  await page.locator("#btnConfirmRegistration").click();
+
+  await expect(page.locator("#step2Error")).not.toBeEmpty();
+  await expect(page.locator("#step3")).not.toHaveClass(/active/);
+  await expect(page.locator("#btnConfirmRegistration")).toBeEnabled();
+  expect(registrations).toHaveLength(1);
 });
 
 test("site abre e carrega categorias usando somente API simulada", async ({ page }) => {
