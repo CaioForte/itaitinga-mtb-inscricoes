@@ -397,6 +397,109 @@ test("inscrição em dupla valida os dois CPFs e envia os dois atletas", async (
   expect(registrations[0].atletas[1].cpf.replace(/\D/g, "")).toBe("11144477735");
 });
 
+
+async function concluirInscricaoDupla(page) {
+  await page.goto("/");
+  await page.locator("#categorySelect").selectOption("categoria-dupla-pagamento");
+  await page.locator("#a1Nome").fill("Atleta Responsável");
+  await page.locator("#a1Cpf").fill(cpfValido);
+  await page.locator("#a1Nascimento").fill("1990-05-15");
+  await page.locator("#a1Sexo").selectOption("Masculino");
+  await page.locator("#a1Telefone").fill("(85) 99999-1111");
+  await page.locator("#a1Email").fill("responsavel@example.com");
+  await page.locator("#a1Estado").selectOption("CE");
+  await expect(page.locator("#a1Cidade")).toBeEnabled();
+  await page.locator("#a1Cidade").selectOption("Itaitinga");
+  await page.locator("#a2Nome").fill("Atleta Parceiro");
+  await page.locator("#a2Cpf").fill("111.444.777-35");
+  await page.locator("#btnToStep2").click();
+  await expect(page.locator("#step2")).toHaveClass(/active/);
+  await page.locator("#acceptTerms").check();
+  await page.locator("#btnConfirmRegistration").click();
+  await expect(page.locator("#step3")).toHaveClass(/active/);
+  await expect(page.locator('[data-payment-option="INTEGRAL"]')).toBeVisible();
+  await expect(page.locator('[data-payment-option="PARTE"]')).toBeVisible();
+}
+
+const categoriaDuplaPagamento = {
+  id: "categoria-dupla-pagamento",
+  name: "Dupla Teste",
+  price: 240,
+  isTeam: true,
+  composition: "LIVRE",
+  requiredDocuments: []
+};
+
+test("pagamento integral da dupla gera checkout e informa o valor", async ({ page }) => {
+  const registrations = await mockApi(page, {
+    categories: [categoriaDuplaPagamento],
+    registrationResponse: {
+      numeroInscricao: "TESTE-DUPLA-PAGAMENTO",
+      categoria: "Dupla Teste",
+      valor: 240,
+      statusInscricao: "PENDENTE",
+      orderNsu: "ORDER-DUPLA-PAGAMENTO",
+      atletas: [{ nome: "Atleta Responsável" }, { nome: "Atleta Parceiro" }],
+      dupla: true
+    }
+  });
+  const paymentRequests = [];
+  await page.route(API + "/public/registration-payment-option", async route => {
+    paymentRequests.push(route.request().postDataJSON());
+    return route.fulfill({ json: { sucesso: true, dados: {
+      checkoutUrl: "https://checkout.infinitepay.io/dupla-integral-teste",
+      valor: 240
+    } } });
+  });
+  await concluirInscricaoDupla(page);
+  await page.locator('[data-payment-option="INTEGRAL"]').click();
+  await expect(page.locator("#paymentActionsArea")).toContainText("Pagamento integral selecionado");
+  await expect(page.locator("#btnProceedInfinitePay")).toContainText("Pagar a dupla integralmente");
+  await expect(page.locator("#btnProceedInfinitePay")).toContainText("R$ 240,00");
+  expect(registrations).toHaveLength(1);
+  expect(paymentRequests).toHaveLength(1);
+  expect(paymentRequests[0].opcao).toBe("INTEGRAL");
+  expect(paymentRequests[0].id).toBeTruthy();
+});
+
+test("pagamento dividido da dupla permite tentar novamente após falha no checkout", async ({ page }) => {
+  await mockApi(page, {
+    categories: [categoriaDuplaPagamento],
+    registrationResponse: {
+      numeroInscricao: "TESTE-DUPLA-PARTE",
+      categoria: "Dupla Teste",
+      valor: 240,
+      statusInscricao: "PENDENTE",
+      orderNsu: "ORDER-DUPLA-PARTE",
+      atletas: [{ nome: "Atleta Responsável" }, { nome: "Atleta Parceiro" }],
+      dupla: true
+    }
+  });
+  let attempts = 0;
+  const paymentRequests = [];
+  await page.route(API + "/public/registration-payment-option", async route => {
+    attempts++;
+    paymentRequests.push(route.request().postDataJSON());
+    if (attempts === 1) {
+      return route.fulfill({ status: 503, json: { sucesso: false, mensagem: "Checkout temporariamente indisponível." } });
+    }
+    return route.fulfill({ json: { sucesso: true, dados: {
+      checkoutUrl: "https://checkout.infinitepay.io/dupla-parte-teste",
+      valor: 120
+    } } });
+  });
+  await concluirInscricaoDupla(page);
+  await page.locator('[data-payment-option="PARTE"]').click();
+  await expect(page.locator("#paymentActionsArea")).toContainText("Checkout temporariamente indisponível.");
+  await expect(page.locator('[data-payment-option="PARTE"]')).toBeEnabled();
+  await page.locator('[data-payment-option="PARTE"]').click();
+  await expect(page.locator("#paymentActionsArea")).toContainText("Sua parte foi selecionada");
+  await expect(page.locator("#btnProceedInfinitePay")).toContainText("Pagar minha parte");
+  await expect(page.locator("#btnProceedInfinitePay")).toContainText("R$ 120,00");
+  expect(paymentRequests).toHaveLength(2);
+  expect(paymentRequests.every(request => request.opcao === "PARTE")).toBe(true);
+});
+
 test("impede inscrição em dupla quando os dois atletas informam o mesmo CPF", async ({ page }) => {
   const registrations = await mockApi(page, {
     categories: [{
