@@ -2237,3 +2237,18 @@ body {
   letter-spacing: .08em;
   line-height: 1.2;
 }
+
+/* Evita que o bloco do regulamento ultrapasse a largura em celulares estreitos */
+@media (max-width: 680px) {
+  .reg-info {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .reg-info .section-title,
+  .reg-info .reg-text {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
