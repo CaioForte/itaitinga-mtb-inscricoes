@@ -73,8 +73,9 @@ async function mockApi(page, options = {}) {
   return registrations;
 }
 
-async function preencherAtletaIndividual(page) {
-  await page.locator("#categorySelect").selectOption("categoria-teste");
+async function preencherAtletaIndividual(page, categoryId = "categoria-teste") {
+  await expect(page.locator(`#categorySelect option[value="${categoryId}"]`)).toHaveCount(1);
+  await page.locator("#categorySelect").selectOption(categoryId);
   await page.locator("#a1Nome").fill("Atleta Teste Automatizado");
   await page.locator("#a1Cpf").fill(cpfValido);
   await page.locator("#a1Nascimento").fill("1990-05-15");
@@ -239,8 +240,8 @@ test("exige documento obrigatório e envia o arquivo após anexá-lo", async ({ 
     }]
   });
   await page.goto("/");
-  await page.locator("#categorySelect").selectOption("categoria-com-documento");
-  await preencherAtletaIndividual(page);
+  await expect(page.locator('#categorySelect option[value="categoria-com-documento"]')).toHaveCount(1);
+  await preencherAtletaIndividual(page, "categoria-com-documento");
 
   await expect(page.locator('input[data-document-type="RG"][data-athlete="1"]')).toBeVisible();
   await page.locator("#btnToStep2").click();
