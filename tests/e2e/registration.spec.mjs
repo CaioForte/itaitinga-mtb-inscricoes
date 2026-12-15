@@ -104,6 +104,33 @@ test("formulário impede avançar sem categoria e dados obrigatórios", async ({
   await expect(page.locator("#step2")).not.toHaveClass(/active/);
 });
 
+test("impede avançar quando o CPF do atleta é inválido", async ({ page }) => {
+  const registrations = await mockApi(page);
+  await page.goto("/");
+  await preencherAtletaIndividual(page);
+  await page.locator("#a1Cpf").fill("111.111.111-11");
+
+  await page.locator("#btnToStep2").click();
+
+  await expect(page.locator("#step1Error")).toContainText("CPF do atleta 1 é inválido");
+  await expect(page.locator("#step2")).not.toHaveClass(/active/);
+  expect(registrations).toHaveLength(0);
+});
+
+test("exige aceite do regulamento antes de confirmar a inscrição", async ({ page }) => {
+  const registrations = await mockApi(page);
+  await page.goto("/");
+  await preencherAtletaIndividual(page);
+  await page.locator("#btnToStep2").click();
+  await expect(page.locator("#step2")).toHaveClass(/active/);
+
+  await page.locator("#btnConfirmRegistration").click();
+
+  await expect(page.locator("#step2Error")).toContainText("Você precisa concordar com o Regulamento Oficial");
+  await expect(page.locator("#step3")).not.toHaveClass(/active/);
+  expect(registrations).toHaveLength(0);
+});
+
 test("inscrição individual percorre revisão e confirmação com API simulada", async ({ page }) => {
   const registrations = await mockApi(page);
   await page.goto("/");
