@@ -523,7 +523,7 @@ test("consulta por CPF trata resposta JSON inválida e libera nova tentativa", a
   await page.locator("#lookupInput").fill(cpfValido);
   await page.locator("#lookupForm button[type='submit']").click();
 
-  await expect(page.locator("#lookupResult .result-card")).not.toBeEmpty();
+  await expect(page.locator("#lookupResult")).toContainText("O servidor retornou uma resposta inválida. Tente novamente.");
   await expect(page.locator("#lookupForm button[type='submit']")).toBeEnabled();
   await page.locator("#lookupForm button[type='submit']").click();
   await expect(page.locator("#lookupResult")).toContainText("Inscrição localizada");
@@ -549,7 +549,7 @@ test("consulta por CPF trata falha de rede e permite nova tentativa", async ({ p
   await page.locator("#lookupInput").fill(cpfValido);
   await page.locator("#lookupForm button[type='submit']").click();
 
-  await expect(page.locator("#lookupResult .result-card")).not.toBeEmpty();
+  await expect(page.locator("#lookupResult")).toContainText("Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.");
   await expect(page.locator("#lookupForm button[type='submit']")).toBeEnabled();
   await page.locator("#lookupForm button[type='submit']").click();
   await expect(page.locator("#lookupResult")).toContainText("Inscrição localizada");
