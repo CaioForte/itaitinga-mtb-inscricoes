@@ -26,7 +26,8 @@ npm run test:e2e
 - Bloqueio de novas inscrições antes da abertura e após o encerramento do período.
 - Bloqueio de avanço sem categoria/dados obrigatórios.
 - Fluxos de inscrição individual e em dupla: preenchimento, validação de CPF, revisão, aceite do regulamento e confirmação.
-- Validação de documentos obrigatórios, envio de arquivo e conferência do protocolo, valor e botão de pagamento apresentado.
+- Validação de documentos obrigatórios, formatos permitidos (PDF/JPG/PNG/WEBP), limite de 5 MB e envio do arquivo.
+- Conferência do protocolo, valor e botão de pagamento apresentado.
 - Consulta de inscrição por CPF, incluindo exibição dos atletas de uma dupla.
 - Layout responsivo em telas de 320 px, 390 px e desktop.
 
