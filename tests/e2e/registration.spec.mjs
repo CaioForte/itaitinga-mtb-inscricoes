@@ -124,6 +124,41 @@ test("layout desktop exibe navegação principal sem menu mobile", async ({ page
   expect(widths.document).toBeLessThanOrEqual(widths.viewport);
 });
 
+test("layout em celular estreito mantém formulário e consulta dentro da tela", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await mockApi(page);
+  await page.goto("/");
+
+  await expect(page.locator("#menuToggle")).toBeVisible();
+  await page.locator("#menuToggle").click();
+  await expect(page.locator("#navLinks a[href='#inscricao']")).toBeVisible();
+
+  await page.locator("#inscricao").scrollIntoViewIfNeeded();
+  await expect(page.locator(".form-card")).toBeVisible();
+  await expect(page.locator("#categorySelect")).toBeVisible();
+
+  const layout = await page.evaluate(() => {
+    const selectors = [".form-card", ".stepper", "#categorySelect", "#lookupForm"];
+    return selectors.map(selector => {
+      const element = document.querySelector(selector);
+      const rect = element.getBoundingClientRect();
+      return { selector, left: rect.left, right: rect.right, visible: rect.width > 0 && rect.height > 0 };
+    });
+  });
+
+  for (const element of layout) {
+    expect(element.visible, element.selector + " deve estar visível").toBe(true);
+    expect(element.left, element.selector + " não deve ultrapassar a margem esquerda").toBeGreaterThanOrEqual(0);
+    expect(element.right, element.selector + " não deve ultrapassar a margem direita").toBeLessThanOrEqual(320);
+  }
+
+  const widths = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth
+  }));
+  expect(widths.document).toBeLessThanOrEqual(widths.viewport);
+});
+
 test("site abre e carrega categorias usando somente API simulada", async ({ page }) => {
   await mockApi(page);
   await page.goto("/");
