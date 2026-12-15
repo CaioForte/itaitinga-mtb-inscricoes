@@ -214,3 +214,54 @@ test("consulta por CPF inválido não chama a API", async ({ page }) => {
   await expect(page.locator("#lookupResult")).toContainText("CPF válido");
   expect(lookupRequests).toBe(0);
 });
+
+test("bloqueia inscrição quando o CPF já está cadastrado no evento", async ({ page }) => {
+  const registrations = await mockApi(page, { registeredCpfs: ["52998224725"] });
+  await page.goto("/");
+  await preencherAtletaIndividual(page);
+
+  await page.locator("#btnToStep2").click();
+
+  await expect(page.locator("#step1Error")).toContainText("já possui cadastro neste evento");
+  await expect(page.locator("#step2")).not.toHaveClass(/active/);
+  expect(registrations).toHaveLength(0);
+});
+
+test("exige documento obrigatório e envia o arquivo após anexá-lo", async ({ page }) => {
+  const registrations = await mockApi(page, {
+    categories: [{
+      id: "categoria-com-documento",
+      name: "Categoria com RG",
+      price: 120,
+      isTeam: false,
+      composition: "LIVRE",
+      requiredDocuments: ["RG"]
+    }]
+  });
+  await page.goto("/");
+  await page.locator("#categorySelect").selectOption("categoria-com-documento");
+  await preencherAtletaIndividual(page);
+
+  await expect(page.locator('input[data-document-type="RG"][data-athlete="1"]')).toBeVisible();
+  await page.locator("#btnToStep2").click();
+  await expect(page.locator("#step1Error")).toContainText("Anexe o documento obrigatório RG");
+  await expect(page.locator("#step2")).not.toHaveClass(/active/);
+  expect(registrations).toHaveLength(0);
+
+  await page.locator('input[data-document-type="RG"][data-athlete="1"]').setInputFiles({
+    name: "rg-teste.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4\nDocumento fictício para teste automatizado\n%%EOF")
+  });
+  await page.locator("#btnToStep2").click();
+  await expect(page.locator("#step2")).toHaveClass(/active/);
+  await page.locator("#acceptTerms").check();
+  await page.locator("#btnConfirmRegistration").click();
+
+  await expect(page.locator("#step3")).toHaveClass(/active/);
+  expect(registrations).toHaveLength(1);
+  expect(registrations[0].documentos).toHaveLength(1);
+  expect(registrations[0].documentos[0].tipo).toBe("RG");
+  expect(registrations[0].documentos[0].nome).toBe("rg-teste.pdf");
+  expect(registrations[0].documentos[0].arquivoBase64).toBeTruthy();
+});
