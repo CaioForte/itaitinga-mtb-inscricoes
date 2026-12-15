@@ -23,9 +23,12 @@ npm run test:e2e
 
 ### Testes em navegador (Playwright)
 - Abertura do portal e carregamento das categorias.
+- Bloqueio de novas inscrições antes da abertura e após o encerramento do período.
 - Bloqueio de avanço sem categoria/dados obrigatórios.
-- Fluxo de inscrição individual: preenchimento, validação de CPF, revisão, aceite do regulamento e confirmação.
-- Conferência do protocolo, valor e botão de pagamento apresentado.
+- Fluxos de inscrição individual e em dupla: preenchimento, validação de CPF, revisão, aceite do regulamento e confirmação.
+- Validação de documentos obrigatórios, envio de arquivo e conferência do protocolo, valor e botão de pagamento apresentado.
+- Consulta de inscrição por CPF, incluindo exibição dos atletas de uma dupla.
+- Layout responsivo em telas de 320 px, 390 px e desktop.
 
 ## Isolamento e segurança
 
@@ -35,4 +38,4 @@ A etapa do checkout é apenas verificada visualmente; nenhum pagamento é inicia
 
 ## Limites atuais
 
-A primeira versão do E2E cobre o fluxo individual. O fluxo de dupla, anexos documentais, consulta por CPF e regras completas de pagamento serão adicionados em etapas seguintes.
+Os testes simulam os fluxos de inscrição e consulta, mas não substituem uma validação manual de ponta a ponta em ambiente de homologação. O checkout da InfinitePay não é aberto e o pagamento não é realizado. Regras específicas de negócio e integrações externas devem continuar recebendo cenários adicionais conforme forem evoluindo.
