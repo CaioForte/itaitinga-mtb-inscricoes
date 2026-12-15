@@ -10,9 +10,11 @@ async function mockApi(page, options = {}) {
     const path = url.pathname;
     if (path === "/public/event") {
       return route.fulfill({ json: { sucesso: true, dados: { evento: {
-        event_date: "2027-11-21",
-        start_date: "2020-01-01 00:00",
-        registration_end_date: "2099-12-31 23:59"
+        ...(options.event || {
+          event_date: "2027-11-21",
+          start_date: "2020-01-01 00:00",
+          registration_end_date: "2099-12-31 23:59"
+        })
       } } } });
     }
     if (path === "/public/routes") {
@@ -169,6 +171,35 @@ test("site abre e carrega categorias usando somente API simulada", async ({ page
   await expect(page.locator("#categorySelect option[value='categoria-teste']")).toHaveCount(1);
   await expect(page.locator("#categoryLoadError")).toBeHidden();
   await expect(page.locator("#countdownHeading")).toContainText("INSCRIÇÕES");
+});
+
+
+test("bloqueia inscrições antes da abertura configurada", async ({ page }) => {
+  await mockApi(page, { event: {
+    event_date: "2099-11-21",
+    start_date: "2099-01-01 00:00",
+    registration_end_date: "2099-12-31 23:59"
+  }});
+  await page.goto("/");
+  await expect(page.locator("#categorySelect option[value='categoria-teste']")).toHaveCount(1);
+  await expect(page.locator("#countdownHeading")).toContainText("INSCRIÇÕES COMEÇAM EM");
+  await expect(page.locator("#categorySelect")).toBeDisabled();
+  await expect(page.locator("#btnToStep2")).toBeDisabled();
+  await expect(page.locator("[data-select-cat]")).toBeDisabled();
+});
+
+test("bloqueia novas inscrições após o encerramento configurado", async ({ page }) => {
+  await mockApi(page, { event: {
+    event_date: "2027-11-21",
+    start_date: "2020-01-01 00:00",
+    registration_end_date: "2020-12-31 23:59"
+  }});
+  await page.goto("/");
+  await expect(page.locator("#categorySelect option[value='categoria-teste']")).toHaveCount(1);
+  await expect(page.locator("#countdownHeading")).toContainText("INSCRIÇÕES ENCERRADAS");
+  await expect(page.locator("#categorySelect")).toBeDisabled();
+  await expect(page.locator("#btnToStep2")).toBeDisabled();
+  await expect(page.locator("[data-select-cat]")).toBeDisabled();
 });
 
 test("formulário impede avançar sem categoria e dados obrigatórios", async ({ page }) => {
