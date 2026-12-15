@@ -165,8 +165,8 @@ test("inscrição em dupla valida os dois CPFs e envia os dois atletas", async (
 
   await page.locator("#btnToStep2").click();
   await expect(page.locator("#step2")).toHaveClass(/active/);
-  await expect(page.locator("#reviewContent")).toContainText("ATLETA RESPONSÁVEL");
-  await expect(page.locator("#reviewContent")).toContainText("ATLETA PARCEIRO");
+  await expect(page.locator("#reviewContent")).toContainText("Atleta Responsável");
+  await expect(page.locator("#reviewContent")).toContainText("Atleta Parceiro");
 
   await page.locator("#acceptTerms").check();
   await page.locator("#btnConfirmRegistration").click();
