@@ -11,8 +11,8 @@ async function mockApi(page, options = {}) {
     if (path === "/public/event") {
       return route.fulfill({ json: { sucesso: true, dados: { evento: {
         event_date: "2027-11-21",
-        start_date: "2026-01-01 00:00",
-        registration_end_date: "2027-11-20 23:59"
+        start_date: "2020-01-01 00:00",
+        registration_end_date: "2099-12-31 23:59"
       } } } });
     }
     if (path === "/public/routes") {
@@ -75,6 +75,7 @@ async function mockApi(page, options = {}) {
 
 async function preencherAtletaIndividual(page, categoryId = "categoria-teste") {
   await expect(page.locator(`#categorySelect option[value="${categoryId}"]`)).toHaveCount(1);
+  await expect(page.locator("#categorySelect")).toBeEnabled();
   await page.locator("#categorySelect").selectOption(categoryId);
   await page.locator("#a1Nome").fill("Atleta Teste Automatizado");
   await page.locator("#a1Cpf").fill(cpfValido);
