@@ -20,8 +20,13 @@ npm run test:e2e
 - Referências aos endpoints públicos.
 - Envio e mapeamento da inscrição usando `fetch` simulado.
 - Tratamento de respostas de erro.
+- Falha HTTP e resposta JSON inválida ao carregar categorias.
+- Falha HTTP 500 e indisponibilidade de rede durante o envio da inscrição.
+- Verificação de que a tela permanece na etapa correta e permite nova tentativa após falhas no envio.
 
 ### Testes em navegador (Playwright)
+- Exibição do aviso e opção de tentar novamente quando a API de categorias retorna erro HTTP ou JSON inválido.
+- Tratamento de erro HTTP 500 e falha de rede no envio, sem avançar para a confirmação e reabilitando o botão de envio.
 - Abertura do portal e carregamento das categorias.
 - Bloqueio de novas inscrições antes da abertura e após o encerramento do período.
 - Bloqueio de avanço sem categoria/dados obrigatórios.
