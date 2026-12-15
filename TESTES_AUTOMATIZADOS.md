@@ -34,6 +34,8 @@ npm run test:e2e
 - Validação de documentos obrigatórios, formatos permitidos (PDF/JPG/PNG/WEBP), limite de 5 MB e envio do arquivo.
 - Conferência do protocolo, valor e botão de pagamento apresentado.
 - Consulta de inscrição por CPF, incluindo exibição dos atletas de uma dupla.
+- Mensagens amigáveis para resposta JSON inválida e falha de conexão na consulta por CPF, com possibilidade de tentar novamente.
+- Proteção contra envio duplicado da inscrição por clique repetido.
 - Layout responsivo em telas de 320 px, 390 px e desktop.
 
 ## Isolamento e segurança
