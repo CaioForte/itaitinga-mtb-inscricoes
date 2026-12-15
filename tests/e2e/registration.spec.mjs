@@ -88,6 +88,42 @@ async function preencherAtletaIndividual(page, categoryId = "categoria-teste") {
   await page.locator("#a1Cidade").selectOption("Itaitinga");
 }
 
+test("layout mobile mantém navegação funcional e sem rolagem horizontal", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockApi(page);
+  await page.goto("/");
+
+  await expect(page.locator("#menuToggle")).toBeVisible();
+  await expect(page.locator("#menuToggle")).toHaveAttribute("aria-expanded", "false");
+  await page.locator("#menuToggle").click();
+  await expect(page.locator("#menuToggle")).toHaveAttribute("aria-expanded", "true");
+  await expect(page.locator("#navLinks a[href='#consulta']")).toBeVisible();
+
+  const widths = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth
+  }));
+  expect(widths.document).toBeLessThanOrEqual(widths.viewport);
+
+  await page.locator("#navLinks a[href='#consulta']").click();
+  await expect(page.locator("#menuToggle")).toHaveAttribute("aria-expanded", "false");
+});
+
+test("layout desktop exibe navegação principal sem menu mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 1365, height: 900 });
+  await mockApi(page);
+  await page.goto("/");
+
+  await expect(page.locator("#menuToggle")).toBeHidden();
+  await expect(page.locator("#navLinks a[href='#consulta']")).toBeVisible();
+
+  const widths = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    document: document.documentElement.scrollWidth
+  }));
+  expect(widths.document).toBeLessThanOrEqual(widths.viewport);
+});
+
 test("site abre e carrega categorias usando somente API simulada", async ({ page }) => {
   await mockApi(page);
   await page.goto("/");
