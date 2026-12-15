@@ -207,6 +207,60 @@ test("inscrição em dupla valida os dois CPFs e envia os dois atletas", async (
   expect(registrations[0].atletas[1].cpf.replace(/\D/g, "")).toBe("11144477735");
 });
 
+test("impede inscrição em dupla quando os dois atletas informam o mesmo CPF", async ({ page }) => {
+  const registrations = await mockApi(page, {
+    categories: [{
+      id: "categoria-dupla-cpf",
+      name: "Dupla Teste",
+      price: 240,
+      isTeam: true,
+      composition: "LIVRE",
+      requiredDocuments: []
+    }]
+  });
+  await page.goto("/");
+  await page.locator("#categorySelect").selectOption("categoria-dupla-cpf");
+  await page.locator("#a1Nome").fill("Atleta Responsável");
+  await page.locator("#a1Cpf").fill(cpfValido);
+  await page.locator("#a1Nascimento").fill("1990-05-15");
+  await page.locator("#a1Sexo").selectOption("Masculino");
+  await page.locator("#a1Telefone").fill("(85) 99999-1111");
+  await page.locator("#a1Email").fill("responsavel@example.com");
+  await page.locator("#a1Estado").selectOption("CE");
+  await expect(page.locator("#a1Cidade")).toBeEnabled();
+  await page.locator("#a1Cidade").selectOption("Itaitinga");
+  await page.locator("#a2Nome").fill("Atleta Parceiro");
+  await page.locator("#a2Cpf").fill(cpfValido);
+
+  await page.locator("#btnToStep2").click();
+
+  await expect(page.locator("#step1Error")).toContainText("Os dois atletas precisam ter CPFs diferentes");
+  await expect(page.locator("#step2")).not.toHaveClass(/active/);
+  expect(registrations).toHaveLength(0);
+});
+
+test("impede inscrição quando o sexo não corresponde à composição da categoria", async ({ page }) => {
+  const registrations = await mockApi(page, {
+    categories: [{
+      id: "categoria-feminina",
+      name: "Categoria Feminina",
+      price: 120,
+      isTeam: false,
+      composition: "FEMININA",
+      requiredDocuments: []
+    }]
+  });
+  await page.goto("/");
+  await preencherAtletaIndividual(page, "categoria-feminina");
+  await page.locator("#a1Sexo").selectOption("Masculino");
+
+  await page.locator("#btnToStep2").click();
+
+  await expect(page.locator("#step1Error")).toContainText("O sexo selecionado não corresponde à composição desta categoria");
+  await expect(page.locator("#step2")).not.toHaveClass(/active/);
+  expect(registrations).toHaveLength(0);
+});
+
 test("consulta por CPF exibe a inscrição e os dois atletas da dupla", async ({ page }) => {
   await mockApi(page, {
     lookupData: {
