@@ -862,3 +862,30 @@ test("respeita o limite de 42 caracteres ao preencher o nome do atleta", async (
   expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-de-mountain-bike-itaitinga-2027-com.jpg");
   expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
 });
+
+test("respeita o limite de 38 caracteres ao preencher o nome da equipe", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarName").fill("Atleta da Equipe");
+  const teamInput = page.locator("#avatarTeam");
+  await expect(teamInput).toHaveAttribute("maxlength", "38");
+
+  const overLimitTeam = "Associação Esportiva de Mountain Bike Itaitinga";
+  await teamInput.fill(overLimitTeam);
+  const acceptedTeam = overLimitTeam.slice(0, 38);
+  await expect(teamInput).toHaveValue(acceptedTeam);
+  expect(await teamInput.inputValue()).toHaveLength(38);
+
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+  const zoom = page.locator("#avatarZoom");
+  await zoom.evaluate(element => {
+    element.value = "1.2";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(zoom).toHaveValue("1.2");
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-da-equipe.jpg");
+  expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
+});
