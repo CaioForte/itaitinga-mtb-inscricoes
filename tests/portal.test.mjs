@@ -37,8 +37,9 @@ test("portal usa endpoints públicos para dados, inscrição e consulta", async 
     assert.ok(app.includes(endpoint), `Endpoint não encontrado: ${endpoint}`);
   }
   assert.ok(storage.includes("/public/registrations"), "Endpoint de criação de inscrição não encontrado");
-  assert.ok(app.includes("checkoutUrl=statusPagamento"), "Validação do checkout na consulta pública não encontrada");
-  assert.ok(app.includes("checkout\\.infinitepay\\.io"), "Restrição de checkout InfinitePay não encontrada");
+  assert.ok(app.includes("checkoutInfinitePayValido"), "Validação centralizada do checkout não encontrada");
+  assert.ok(app.includes('url.hostname.toLowerCase() === "checkout.infinitepay.io"'), "Restrição de domínio exato da InfinitePay não encontrada");
+  assert.ok(app.includes('url.protocol === "https:"'), "Validação de HTTPS do checkout não encontrada");
 });
 test("storage envia inscrição somente pelo endpoint público e mapeia a resposta", async () => {
   const source = await read("../js/storage.js");
