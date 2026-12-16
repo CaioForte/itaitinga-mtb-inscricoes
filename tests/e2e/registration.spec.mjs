@@ -2012,3 +2012,34 @@ test("remove o acesso ao checkout quando o prazo de inscrição termina", async 
   await expect(page.locator("#paymentActionsArea")).toContainText("O período de inscrições foi encerrado");
   await expect(page.locator("#countdownHeading")).toContainText("INSCRIÇÕES ENCERRADAS");
 });
+
+test("não exibe pagamento da parte do Atleta 2 após o encerramento das inscrições", async ({ page }) => {
+  await mockApi(page, {
+    lookupData: {
+      categoria: "Dupla Teste",
+      pagamento: "PENDENTE",
+      statusInscricao: "PENDENTE",
+      periodoInscricaoAberto: false,
+      inscricoesEncerradas: true,
+      dupla: true,
+      isAtleta2: true,
+      pagamentoIndividual: true,
+      checkoutUrl: "https://checkout.infinitepay.io/parte-atleta2-teste",
+      atletas: [
+        { nome: "Atleta Responsável", numeroInscricao: "501-1", numeroPlaca: "901" },
+        { nome: "Atleta Parceiro", numeroInscricao: "501-2", numeroPlaca: "902" }
+      ],
+      documentosObrigatorios: []
+    }
+  });
+
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  const result = page.locator("#lookupResult");
+  await expect(result).toContainText("Inscrição localizada");
+  await expect(result).toContainText("O período de inscrições foi encerrado.");
+  await expect(result.getByRole("link", { name: /pagar minha parte/i })).toHaveCount(0);
+  await expect(result.locator('a[href*="infinitepay"]')).toHaveCount(0);
+});
