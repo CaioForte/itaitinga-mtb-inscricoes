@@ -37,7 +37,7 @@ npm run test:e2e
 - Mensagens amigáveis para resposta JSON inválida e falha de conexão na consulta por CPF, com possibilidade de tentar novamente.
 - Proteção contra envio duplicado da inscrição por clique repetido.
 - Layout responsivo em telas de 320 px, 390 px e desktop.
-- Gerador de avatar: estado inicial, carregamento de foto local, zoom e seus limites, arraste para enquadramento, atualização da arte ao alterar nome/equipe/categoria, reinicialização do zoom ao substituir a foto, rejeição de formatos não permitidos, limite de 15 MB, imagem corrompida e exportação JPEG 1080 × 1920 com nome seguro, verificação dos bytes do arquivo baixado (assinatura e marcador final JPEG, integridade básica e dimensões reais), normalização de acentos/caracteres especiais e nome padrão quando o campo está vazio.
+- Gerador de avatar: estado inicial, carregamento de foto local em proporções verticais, horizontais e quadradas sem distorção, zoom e seus limites, arraste para enquadramento, atualização da arte ao alterar nome/equipe/categoria, reinicialização do zoom ao substituir a foto, rejeição de formatos não permitidos, limite de 15 MB, imagem corrompida e exportação JPEG 1080 × 1920 com nome seguro, verificação dos bytes do arquivo baixado (assinatura e marcador final JPEG, integridade básica e dimensões reais), normalização de acentos/caracteres especiais e nome padrão quando o campo está vazio.
 
 ## Isolamento e segurança
 
