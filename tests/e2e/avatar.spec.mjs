@@ -40,6 +40,49 @@ async function createPhotoFile(page) {
   };
 }
 
+async function readDownload(download) {
+  const stream = await download.createReadStream();
+  const chunks = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  return Buffer.concat(chunks);
+}
+
+function readJpegDimensions(bytes) {
+  if (bytes[0] !== 0xff || bytes[1] !== 0xd8) {
+    throw new Error("O arquivo exportado não possui assinatura JPEG.");
+  }
+
+  const startOfFrameMarkers = new Set([
+    0xc0, 0xc1, 0xc2, 0xc3, 0xc5, 0xc6, 0xc7,
+    0xc9, 0xca, 0xcb, 0xcd, 0xce, 0xcf
+  ]);
+
+  let offset = 2;
+  while (offset < bytes.length) {
+    if (bytes[offset] !== 0xff) {
+      offset++;
+      continue;
+    }
+    while (bytes[offset] === 0xff) offset++;
+    const marker = bytes[offset++];
+
+    if (marker === 0xd9 || marker === 0xda) break;
+    if (offset + 1 >= bytes.length) break;
+
+    const segmentLength = bytes.readUInt16BE(offset);
+    if (startOfFrameMarkers.has(marker)) {
+      return {
+        height: bytes.readUInt16BE(offset + 3),
+        width: bytes.readUInt16BE(offset + 5)
+      };
+    }
+    if (segmentLength < 2) break;
+    offset += segmentLength;
+  }
+
+  throw new Error("Não foi possível localizar as dimensões no JPEG exportado.");
+}
+
 test("avatar inicia sem foto, com zoom e download desabilitados", async ({ page }) => {
   await prepareAvatar(page);
   await expect(page.locator("#avatarZoom")).toBeDisabled();
@@ -89,6 +132,23 @@ test("gera o arquivo JPEG do avatar com nome seguro", async ({ page }) => {
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-caio-teste.jpg");
   await expect(page.locator("#avatarMessage")).toContainText("1080 × 1920");
+});
+
+test("arquivo baixado é um JPEG íntegro de 1080 × 1920", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  const bytes = await readDownload(download);
+
+  expect(bytes.length).toBeGreaterThan(1000);
+  expect(bytes[0]).toBe(0xff);
+  expect(bytes[1]).toBe(0xd8);
+  expect(bytes.at(-2)).toBe(0xff);
+  expect(bytes.at(-1)).toBe(0xd9);
+  expect(readJpegDimensions(bytes)).toEqual({ width: 1080, height: 1920 });
 });
 
 test("rejeita formato de arquivo não permitido sem habilitar o zoom", async ({ page }) => {
