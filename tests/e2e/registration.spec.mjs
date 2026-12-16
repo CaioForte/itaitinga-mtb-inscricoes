@@ -971,3 +971,21 @@ test("informa falha ao carregar cidades no complemento do cadastro da dupla", as
   await expect(completionForm.locator('[name="cidade"]')).toBeDisabled();
   expect(pageErrors).toEqual([]);
 });
+test("ignora resposta antiga do IBGE quando o estado é limpo durante o carregamento", async ({ page }) => {
+  await mockApi(page);
+  let liberarResposta;
+  await page.route("https://servicodados.ibge.gov.br/api/v1/localidades/estados/CE/municipios", async route => {
+    await new Promise(resolve => { liberarResposta = resolve; });
+    await route.fulfill({ json: [{ nome: "Itaitinga" }] });
+  });
+  await page.goto("/");
+  const estado = page.locator("#a1Estado");
+  const cidade = page.locator("#a1Cidade");
+  await estado.selectOption("CE");
+  await expect.poll(() => Boolean(liberarResposta)).toBe(true);
+  await estado.selectOption("");
+  liberarResposta();
+  await expect(cidade).toContainText("Selecione primeiro o estado");
+  await expect(cidade).toBeDisabled();
+  await expect(cidade.locator("option")).toHaveCount(1);
+});
