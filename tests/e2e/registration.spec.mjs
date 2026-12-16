@@ -494,6 +494,7 @@ test("inscrição em dupla valida os dois CPFs e envia os dois atletas", async (
 async function concluirInscricaoDupla(page) {
   await page.goto("/");
   await page.locator("#categorySelect").selectOption("categoria-dupla-pagamento");
+  await expect(page.locator("#a2Nome")).toBeVisible();
   await page.locator("#a1Nome").fill("Atleta Responsável");
   await page.locator("#a1Cpf").fill(cpfValido);
   await page.locator("#a1Nascimento").fill("1990-05-15");
