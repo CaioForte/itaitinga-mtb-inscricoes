@@ -2043,3 +2043,35 @@ test("não exibe pagamento da parte do Atleta 2 após o encerramento das inscri�
   await expect(result.getByRole("link", { name: /pagar minha parte/i })).toHaveCount(0);
   await expect(result.locator('a[href*="infinitepay"]')).toHaveCount(0);
 });
+
+test("informa que a dupla aguarda concluir o cadastro do Atleta 2 após pagamento integral confirmado", async ({ page }) => {
+  await mockApi(page, {
+    lookupData: {
+      categoria: "Dupla Teste",
+      pagamento: "PAGO",
+      statusInscricao: "PENDENTE",
+      dupla: true,
+      isAtleta2: false,
+      duplaCompleta: false,
+      opcaoPagamentoSelecionada: "INTEGRAL",
+      valorTotalDupla: 240,
+      atletas: [
+        { nome: "Atleta Responsável", numeroInscricao: "601-1", numeroPlaca: "1001" },
+        { nome: "Atleta Parceiro", numeroInscricao: "601-2", numeroPlaca: "1002" }
+      ],
+      documentosObrigatorios: []
+    }
+  });
+
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  const result = page.locator("#lookupResult");
+  await expect(result).toContainText("Inscrição localizada");
+  await expect(result).toContainText("Pagamento confirmado");
+  await expect(result).toContainText("Pagamento integral confirmado. A dupla ficará totalmente confirmada assim que o Atleta 2 concluir o cadastro e enviar os documentos.");
+  await expect(result.locator('a[href*="infinitepay"]')).toHaveCount(0);
+  await expect(result.getByRole("link", { name: /pagar/i })).toHaveCount(0);
+  await expect(result.locator('[data-lookup-payment-option]')).toHaveCount(0);
+});
