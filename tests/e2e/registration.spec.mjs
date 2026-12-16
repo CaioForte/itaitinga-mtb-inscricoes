@@ -578,6 +578,31 @@ test("consulta por CPF exibe a inscrição e os dois atletas da dupla", async ({
   await expect(page.locator("#lookupResult")).toContainText("100-2");
 });
 
+test("bloqueia checkout inválido retornado na consulta da inscrição", async ({ page }) => {
+  await mockApi(page, {
+    lookupData: {
+      categoria: "Categoria Teste",
+      pagamento: "PENDENTE",
+      statusInscricao: "PENDENTE",
+      periodoInscricaoAberto: true,
+      dupla: false,
+      checkoutUrl: "https://checkout.infinitepay.io.falso.example/pagamento",
+      atletas: [{ nome: "Atleta de Teste", numeroInscricao: "300-1", numeroPlaca: "701" }],
+      documentosObrigatorios: []
+    }
+  });
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  const result = page.locator("#lookupResult");
+  await expect(result).toContainText("Inscrição localizada");
+  await expect(result).toContainText("Pagamento pendente");
+  await expect(result.locator('a[href*="infinitepay"]')).toHaveCount(0);
+  await expect(result.getByRole("link", { name: /pagar inscrição/i })).toHaveCount(0);
+  await expect(result).toContainText("link de pagamento ainda não está disponível");
+});
+
 test("consulta por CPF informa erro HTTP e permite tentar novamente", async ({ page }) => {
   let lookupRequests = 0;
   await mockApi(page);
