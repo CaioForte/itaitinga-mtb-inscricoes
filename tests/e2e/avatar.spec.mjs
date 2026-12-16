@@ -410,3 +410,22 @@ test("aceita imagem WEBP e habilita os controles do avatar", async ({ page }) =>
   await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
   await expect(page.locator("#avatarEmpty")).toBeHidden();
 });
+
+test("permite carregar uma foto válida após rejeitar formato inválido", async ({ page }) => {
+  await prepareAvatar(page);
+  const photoInput = page.locator("#avatarPhoto");
+
+  await photoInput.setInputFiles({
+    name: "arquivo-invalido.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("não é uma imagem")
+  });
+  await expect(page.locator("#avatarMessage")).toContainText("Escolha uma imagem JPG, PNG ou WEBP");
+  await expect(page.locator("#avatarZoom")).toBeDisabled();
+
+  await photoInput.setInputFiles(await createPhotoFile(page));
+  await expect(page.locator("#avatarMessage")).toContainText("Foto carregada");
+  await expect(page.locator("#avatarZoom")).toBeEnabled();
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+  await expect(page.locator("#avatarEmpty")).toBeHidden();
+});
