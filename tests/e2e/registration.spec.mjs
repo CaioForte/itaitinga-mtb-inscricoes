@@ -1834,3 +1834,34 @@ test("bloqueia solicitações duplicadas ao gerar o pagamento da dupla", async (
   await expect(result.locator('a[href="https://checkout.infinitepay.io/dupla-sem-duplicidade"]')).toBeVisible();
   expect(paymentRequests).toBe(1);
 });
+
+
+for (const [description, checkoutUrl] of [
+  ["com credenciais embutidas", "https://usuario:senha@checkout.infinitepay.io/pagamento"],
+  ["com porta alternativa", "https://checkout.infinitepay.io:8443/pagamento"]
+]) {
+  test(`bloqueia checkout InfinitePay ${description}`, async ({ page }) => {
+    await mockApi(page, {
+      registrationResponse: {
+        numeroInscricao: "TESTE-CHECKOUT-RESTRITO",
+        categoria: "Categoria Individual Teste",
+        valor: 120,
+        statusInscricao: "PENDENTE",
+        checkoutUrl,
+        orderNsu: "ORDER-CHECKOUT-RESTRITO",
+        atletas: [{ nome: "Atleta Teste Automatizado" }],
+        dupla: false
+      }
+    });
+    await page.goto("/");
+    await preencherAtletaIndividual(page);
+    await page.locator("#btnToStep2").click();
+    await expect(page.locator("#step2")).toHaveClass(/active/);
+    await page.locator("#acceptTerms").check();
+    await page.locator("#btnConfirmRegistration").click();
+
+    await expect(page.locator("#step3")).toHaveClass(/active/);
+    await expect(page.locator("#paymentActionsArea")).toContainText("checkout válido");
+    await expect(page.locator("#btnProceedInfinitePay")).toHaveCount(0);
+  });
+}
