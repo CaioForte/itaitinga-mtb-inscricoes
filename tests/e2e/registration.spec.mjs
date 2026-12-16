@@ -1962,3 +1962,28 @@ test("bloqueia checkout cujo domínio possui ponto final", async ({ page }) => {
   await expect(page.locator("#paymentActionsArea")).toContainText("checkout válido");
   await expect(page.locator("#btnProceedInfinitePay")).toHaveCount(0);
 });
+
+test("remove o acesso ao checkout quando o prazo de inscrição termina", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-16T11:00:00-03:00") });
+  const registrations = await mockApi(page, { event: {
+    event_date: "2027-11-21",
+    start_date: "2020-01-01 00:00",
+    registration_end_date: "2026-12-16 12:00"
+  }});
+  await page.goto("/");
+  await preencherAtletaIndividual(page);
+  await page.locator("#btnToStep2").click();
+  await expect(page.locator("#step2")).toHaveClass(/active/);
+  await page.locator("#acceptTerms").check();
+  await page.locator("#btnConfirmRegistration").click();
+
+  await expect(page.locator("#step3")).toHaveClass(/active/);
+  await expect(page.locator("#btnProceedInfinitePay")).toBeVisible();
+  expect(registrations).toHaveLength(1);
+
+  await page.clock.fastForward("61 minutes");
+
+  await expect(page.locator("#btnProceedInfinitePay")).toHaveCount(0);
+  await expect(page.locator("#paymentActionsArea")).toContainText("O período de inscrições foi encerrado");
+  await expect(page.locator("#countdownHeading")).toContainText("INSCRIÇÕES ENCERRADAS");
+});
