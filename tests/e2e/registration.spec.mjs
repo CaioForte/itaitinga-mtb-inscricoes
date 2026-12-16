@@ -1063,6 +1063,36 @@ test("rejeita checkout externo ou com domínio parecido com o da InfinitePay", a
 });
 
  
+test("rejeita checkout HTTP mesmo quando o domínio é da InfinitePay", async ({ page }) => {
+  await mockApi(page, {
+    categories: [categoriaDuplaPagamento],
+    registrationResponse: {
+      id: 9877,
+      numeroInscricao: "TESTE-CHECKOUT-HTTP",
+      categoria: "Dupla Teste",
+      valor: 240,
+      statusInscricao: "PENDENTE",
+      orderNsu: "ORDER-CHECKOUT-HTTP",
+      atletas: [{ nome: "Atleta Responsável" }, { nome: "Atleta Parceiro" }],
+      dupla: true
+    }
+  });
+  await page.route(API + "/public/registration-payment-option", route => route.fulfill({
+    json: { sucesso: true, dados: {
+      checkoutUrl: "http://checkout.infinitepay.io/pagamento-inseguro",
+      valor: 240
+    } }
+  }));
+
+  await concluirInscricaoDupla(page);
+  await page.locator('[data-payment-option="INTEGRAL"]').click();
+
+  await expect(page.locator("#paymentActionsArea")).toContainText("link de pagamento inválido");
+  await expect(page.locator("#btnProceedInfinitePay")).toHaveCount(0);
+  await expect(page.locator('[data-payment-option="INTEGRAL"]')).toBeEnabled();
+});
+
+
 test("escapa dados maliciosos retornados pela API de categorias", async ({ page }) => {
   const category = {
     id: 'categoria"><img src=x onerror=alert(1)>',
