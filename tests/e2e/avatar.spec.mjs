@@ -298,3 +298,30 @@ test("usa nome padrão quando o campo do atleta está vazio", async ({ page }) =
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta.jpg");
 });
+
+test("interromper o arraste cancela o movimento da foto", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+
+  const canvas = page.locator("#avatarCanvas");
+  const bounds = await canvas.boundingBox();
+  const startX = bounds.x + bounds.width / 2;
+  const startY = bounds.y + bounds.height / 2;
+
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX + 35, startY + 20, { steps: 3 });
+
+  await canvas.dispatchEvent("pointercancel", {
+    pointerId: 1,
+    pointerType: "mouse",
+    isPrimary: true
+  });
+
+  const afterCancel = await canvas.evaluate(element => element.toDataURL("image/png"));
+  await page.mouse.move(startX + 110, startY + 90, { steps: 3 });
+  const afterFurtherMovement = await canvas.evaluate(element => element.toDataURL("image/png"));
+
+  expect(afterFurtherMovement).toBe(afterCancel);
+  await page.mouse.up();
+});
