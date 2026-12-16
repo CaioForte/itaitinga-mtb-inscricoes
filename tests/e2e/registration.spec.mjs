@@ -738,6 +738,49 @@ test("rejeita documento com formato não permitido", async ({ page }) => {
   expect(registrations).toHaveLength(0);
 });
 
+test("permite corrigir o documento após rejeitar formato inválido", async ({ page }) => {
+  const registrations = await mockApi(page, {
+    categories: [{
+      id: "categoria-documento-correcao",
+      name: "Categoria com documento",
+      price: 120,
+      isTeam: false,
+      composition: "LIVRE",
+      requiredDocuments: ["RG"]
+    }]
+  });
+
+  await page.goto("/");
+  await preencherAtletaIndividual(page, "categoria-documento-correcao");
+  const documentInput = page.locator('input[data-document-type="RG"][data-athlete="1"]');
+  await documentInput.setInputFiles({
+    name: "documento-invalido.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("arquivo inválido")
+  });
+  await page.locator("#btnToStep2").click();
+
+  await expect(page.locator("#step1Error")).toContainText("deve ser PDF, JPG, PNG ou WEBP");
+  await expect(page.locator("#step2")).not.toHaveClass(/active/);
+  expect(registrations).toHaveLength(0);
+
+  await documentInput.setInputFiles({
+    name: "rg-corrigido.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4\\nDocumento válido para teste\\n%%EOF")
+  });
+  await page.locator("#btnToStep2").click();
+
+  await expect(page.locator("#step2")).toHaveClass(/active/);
+  await expect(page.locator("#step1Error")).toBeEmpty();
+  await page.locator("#acceptTerms").check();
+  await page.locator("#btnConfirmRegistration").click();
+
+  await expect(page.locator("#step3")).toHaveClass(/active/);
+  expect(registrations).toHaveLength(1);
+  expect(registrations[0].documentos[0].nome).toBe("rg-corrigido.pdf");
+});
+
 test("rejeita documento maior que 5 MB", async ({ page }) => {
   const registrations = await mockApi(page, {
     categories: [{
