@@ -755,3 +755,34 @@ test("permite apagar o nome da equipe sem perder foto, nome do atleta ou zoom", 
   expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-preservado.jpg");
   expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
 });
+
+
+test("permite apagar o nome do atleta sem perder equipe, foto ou zoom", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarName").fill("Atleta Temporário");
+  await page.locator("#avatarTeam").fill("Equipe Preservada");
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+
+  const zoom = page.locator("#avatarZoom");
+  const canvas = page.locator("#avatarCanvas");
+  await zoom.evaluate(element => {
+    element.value = "1.3";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(zoom).toHaveValue("1.3");
+
+  const withName = await canvas.evaluate(element => element.toDataURL("image/png"));
+  await page.locator("#avatarName").fill("");
+  const withoutName = await canvas.evaluate(element => element.toDataURL("image/png"));
+
+  expect(withoutName).not.toBe(withName);
+  await expect(page.locator("#avatarTeam")).toHaveValue("Equipe Preservada");
+  await expect(zoom).toHaveValue("1.3");
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta.jpg");
+  expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
+});
