@@ -561,6 +561,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     const area=$("paymentActionsArea");
     if (!registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
     const buttons=Array.from(area.querySelectorAll("[data-payment-option]"));
+    if (buttons.some(button=>button.disabled)) return;
     buttons.forEach(button=>button.disabled=true);
     area.querySelector("[data-payment-feedback]")?.remove();
     const feedback=document.createElement("p");
