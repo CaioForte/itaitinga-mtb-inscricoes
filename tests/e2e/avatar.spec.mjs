@@ -788,7 +788,7 @@ test("permite apagar o nome do atleta sem perder equipe, foto ou zoom", async ({
 });
 
 
-test("permite exportar avatar com nome de equipe longo", async ({ page }) => {
+test("permite exportar avatar com nome de equipe no limite de caracteres", async ({ page }) => {
   await prepareAvatar(page);
   await page.locator("#avatarName").fill("Atleta Equipe Longa");
   await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
@@ -802,7 +802,8 @@ test("permite exportar avatar com nome de equipe longo", async ({ page }) => {
   await expect(zoom).toHaveValue("1.2");
 
   const beforeTeam = await canvas.evaluate(element => element.toDataURL("image/png"));
-  const longTeamName = "Associação Esportiva de Mountain Bike e Ciclismo de Itaitinga";
+  const longTeamName = "Equipe de Mountain Bike Itaitinga 2026";
+  await expect(page.locator("#avatarTeam")).toHaveAttribute("maxlength", "38");
   await page.locator("#avatarTeam").fill(longTeamName);
   await expect(page.locator("#avatarTeam")).toHaveValue(longTeamName);
   const afterTeam = await canvas.evaluate(element => element.toDataURL("image/png"));
