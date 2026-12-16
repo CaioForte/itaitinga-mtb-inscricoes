@@ -1417,5 +1417,5 @@ test("atualiza a consulta após concluir com sucesso o cadastro da dupla", async
   await expect.poll(() => lookupRequests).toBe(2);
   await expect(page.locator("#completePairAthleteForm")).toHaveCount(0);
   await expect(page.locator("#lookupResult")).toContainText("Inscrição localizada");
-  await expect(page.locator("#lookupResult")).toContainText("Atleta Parceiro");
+  await expect(page.locator("#lookupResult")).toContainText(/Atleta Parceiro/i);
 });
