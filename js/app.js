@@ -154,6 +154,16 @@
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
   }[ch]));
+  const safeHttpUrl = value => {
+    try {
+      const url = new URL(String(value || ""), document.baseURI);
+      return (url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password
+        ? url.href
+        : "";
+    } catch {
+      return "";
+    }
+  };
 
   function maskCPF(value) {
     const d = String(value || "").replace(/\D/g, "").slice(0, 11);
@@ -201,9 +211,12 @@
         box.innerHTML = '<p class="routes-loading">Os percursos serão divulgados em breve.</p>';
         return;
       }
-      box.innerHTML = percursos.map(p => `
+      box.innerHTML = percursos.map(p => {
+        const imagemUrl = safeHttpUrl(p.imagemUrl);
+        const mapaUrl = safeHttpUrl(p.mapaUrl);
+        return `
         <article class="route-card">
-          ${p.imagemUrl ? '<img class="route-card-image" src="' + escapeHTML(p.imagemUrl) + '" alt="Mapa ou imagem de ' + escapeHTML(p.nome) + '" loading="lazy">' : ''}
+          ${imagemUrl ? '<img class="route-card-image" src="' + escapeHTML(imagemUrl) + '" alt="Mapa ou imagem de ' + escapeHTML(p.nome) + '" loading="lazy">' : ''}
           <div class="route-card-content">
             <span class="route-card-label">PERCURSO OFICIAL</span>
             <h3>${escapeHTML(p.nome)}</h3>
@@ -212,10 +225,11 @@
               ${p.altimetriaM != null ? '<div class="route-altimetry"><strong>' + Number(p.altimetriaM).toLocaleString("pt-BR") + ' m+</strong><span>ALTIMETRIA</span></div>' : ''}
             </div>
             ${p.descricao ? '<p>' + escapeHTML(p.descricao) + '</p>' : ''}
-            ${p.mapaUrl ? '<a class="btn btn-secondary btn-sm" href="' + escapeHTML(p.mapaUrl) + '" target="_blank" rel="noopener noreferrer">Ver mapa do percurso ↗</a>' : ''}
+            ${mapaUrl ? '<a class="btn btn-secondary btn-sm" href="' + escapeHTML(mapaUrl) + '" target="_blank" rel="noopener noreferrer">Ver mapa do percurso ↗</a>' : ''}
             ${p.possuiGpx ? '<a class="btn btn-primary btn-sm" href="' + escapeHTML(cfg.API_BASE_URL.replace(/\/$/,"") + "/public/routes/" + encodeURIComponent(p.id) + "/gpx?evento=" + encodeURIComponent(cfg.EVENT_ID)) + '">Baixar arquivo GPX ↓</a>' : ''}
           </div>
-        </article>`).join("");
+        </article>`;
+      }).join("");
     } catch (error) {
       console.error("Falha ao carregar percursos:", error);
       box.innerHTML = '<p class="routes-loading">Não foi possível carregar os percursos no momento.</p>';
