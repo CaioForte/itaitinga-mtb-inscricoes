@@ -429,3 +429,28 @@ test("permite carregar uma foto válida após rejeitar formato inválido", async
   await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
   await expect(page.locator("#avatarEmpty")).toBeHidden();
 });
+
+test("zoom mínimo e máximo alteram a prévia dentro da faixa permitida", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+
+  const zoom = page.locator("#avatarZoom");
+  const canvas = page.locator("#avatarCanvas");
+  await expect(zoom).toBeEnabled();
+
+  await zoom.evaluate(element => {
+    element.value = element.min;
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(zoom).toHaveValue("0.5");
+  const minimumPreview = await canvas.evaluate(element => element.toDataURL("image/png"));
+
+  await zoom.evaluate(element => {
+    element.value = element.max;
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(zoom).toHaveValue("1.5");
+  const maximumPreview = await canvas.evaluate(element => element.toDataURL("image/png"));
+
+  expect(maximumPreview).not.toBe(minimumPreview);
+});
