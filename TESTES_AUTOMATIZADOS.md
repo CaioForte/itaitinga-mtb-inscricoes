@@ -32,7 +32,7 @@ npm run test:e2e
 - Bloqueio de avanço sem categoria/dados obrigatórios.
 - Fluxos de inscrição individual e em dupla: preenchimento, validação de CPF, revisão, aceite do regulamento e confirmação.
 - Validação de documentos obrigatórios, formatos permitidos (PDF/JPG/PNG/WEBP), limite de 5 MB e envio do arquivo.
-- Conferência do protocolo, valor e botão de pagamento apresentado.\n- Bloqueio de checkout com domínio falso, protocolo HTTP, credenciais embutidas ou porta alternativa.
+- Conferência do protocolo, valor e botão de pagamento apresentado.\n- Bloqueio de checkout com domínio falso, protocolo HTTP, credenciais embutidas, porta alternativa ou domínio com ponto final.
 - Consulta de inscrição por CPF, incluindo exibição dos atletas de uma dupla.
 - Mensagens amigáveis para resposta JSON inválida e falha de conexão na consulta por CPF, com possibilidade de tentar novamente.
 - Proteção contra envio duplicado da inscrição por clique repetido.
