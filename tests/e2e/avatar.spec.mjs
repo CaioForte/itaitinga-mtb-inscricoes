@@ -365,3 +365,23 @@ test("imagem corrompida não substitui a foto válida já carregada", async ({ p
   const after = await canvas.evaluate(element => element.toDataURL("image/png"));
   expect(after).toBe(before);
 });
+
+test("arquivo acima de 15 MB não apaga o avatar já carregado", async ({ page }) => {
+  await prepareAvatar(page);
+  const photoInput = page.locator("#avatarPhoto");
+  await photoInput.setInputFiles(await createPhotoFile(page));
+
+  const canvas = page.locator("#avatarCanvas");
+  const before = await canvas.evaluate(element => element.toDataURL("image/png"));
+  await photoInput.setInputFiles({
+    name: "substituicao-grande.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.alloc(15 * 1024 * 1024 + 1)
+  });
+
+  await expect(page.locator("#avatarMessage")).toContainText("no máximo 15 MB");
+  await expect(page.locator("#avatarZoom")).toBeEnabled();
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+  const after = await canvas.evaluate(element => element.toDataURL("image/png"));
+  expect(after).toBe(before);
+});
