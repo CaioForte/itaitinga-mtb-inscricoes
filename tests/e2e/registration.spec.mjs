@@ -859,6 +859,33 @@ test("rejeita checkout externo ou com domínio parecido com o da InfinitePay", a
 });
 
  
+test("escapa dados maliciosos retornados pela API de categorias", async ({ page }) => {
+  const category = {
+    id: 'categoria"><img src=x onerror=alert(1)>',
+    name: '<img src=x onerror=alert(1)>',
+    description: '<svg onload=alert(1)>Descrição</svg>',
+    price: 150,
+    isTeam: false,
+    composition: "LIVRE",
+    requiredDocuments: [],
+    routeName: '<script>alert(1)</script>',
+    routeDistanceKm: 50
+  };
+  await mockApi(page, { categories: [category] });
+  await page.goto("/");
+
+  const grid = page.locator("#categoriesGrid");
+  await expect(grid).toContainText(category.name);
+  await expect(grid).toContainText("Descrição");
+  await expect(grid.locator("img, script, svg")).toHaveCount(0);
+  await expect(grid.locator("[onerror], [onload]")).toHaveCount(0);
+
+  const option = page.locator("#categorySelect option").nth(1);
+  await expect(option).toHaveAttribute("value", category.id);
+  await expect(option).toContainText(category.name);
+  await expect(grid.locator("[data-select-cat]")).toHaveAttribute("data-select-cat", category.id);
+});
+
 test("bloqueia URLs perigosas nos links e imagens dos percursos e preserva textos escapados", async ({ page }) => {
   await mockApi(page);
   await page.route(API + "/public/routes**", route => route.fulfill({
