@@ -300,11 +300,11 @@
     });
   }
 
-  let cityRequestSequence = 0;
+  const cityRequestSequence = [0,0,0];
 
   async function carregarCidades(atleta, uf) {
     const select = $("a"+atleta+"Cidade");
-    const requestId = ++cityRequestSequence;
+    const requestId = ++cityRequestSequence[atleta];
     select.disabled = true;
     select.innerHTML = '<option value="">Carregando cidades...</option>';
     if (!uf) {
@@ -315,7 +315,7 @@
       const r = await fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados/"+encodeURIComponent(uf)+"/municipios");
       if (!r.ok) throw new Error("Falha ao consultar cidades.");
       const cities = await r.json();
-      if (requestId !== cityRequestSequence) return;
+      if (requestId !== cityRequestSequence[atleta]) return;
       cities.sort((a,b) => a.nome.localeCompare(b.nome,"pt-BR"));
       select.innerHTML = '<option value="">Selecione a cidade</option>' +
         cities.map(c => `<option value="${escapeHTML(c.nome)}">${escapeHTML(c.nome)}</option>`).join("");
