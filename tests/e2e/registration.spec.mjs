@@ -345,6 +345,46 @@ test("inscrição individual percorre revisão e confirmação com API simulada"
 });
 
 
+test("permite tentar novamente a inscrição individual após falha temporária da API", async ({ page }) => {
+  await mockApi(page);
+  let attempts = 0;
+  await page.route(API + "/public/registrations", async route => {
+    attempts++;
+    if (attempts === 1) {
+      return route.fulfill({
+        status: 503,
+        json: { sucesso: false, mensagem: "Serviço temporariamente indisponível." }
+      });
+    }
+    return route.fulfill({ json: { sucesso: true, dados: {
+      numeroInscricao: "TESTE-RETRY-0001",
+      categoria: "Categoria Individual Teste",
+      valor: 120,
+      statusInscricao: "PENDENTE",
+      checkoutUrl: "https://checkout.infinitepay.io/teste-retry",
+      orderNsu: "ORDER-RETRY-0001",
+      atletas: [{ nome: "Atleta Teste Automatizado" }]
+    } } });
+  });
+
+  await page.goto("/");
+  await preencherAtletaIndividual(page);
+  await page.locator("#btnToStep2").click();
+  await expect(page.locator("#step2")).toHaveClass(/active/);
+  await page.locator("#acceptTerms").check();
+
+  await page.locator("#btnConfirmRegistration").click();
+  await expect(page.locator("#step2Error")).toContainText("Serviço temporariamente indisponível.");
+  await expect(page.locator("#btnConfirmRegistration")).toBeEnabled();
+  await expect(page.locator("#step3")).not.toHaveClass(/active/);
+
+  await page.locator("#btnConfirmRegistration").click();
+  await expect(page.locator("#step3")).toHaveClass(/active/);
+  await expect(page.locator("#regProtocol")).toHaveText("TESTE-RETRY-0001");
+  expect(attempts).toBe(2);
+});
+
+
 test("inscrição em dupla valida os dois CPFs e envia os dois atletas", async ({ page }) => {
   const duoCategory = {
     id: "categoria-dupla-teste",
