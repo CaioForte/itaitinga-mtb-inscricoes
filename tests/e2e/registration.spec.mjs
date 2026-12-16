@@ -1088,6 +1088,64 @@ test("rejeita documento inválido no complemento do cadastro da dupla", async ({
   expect(completionRequests).toBe(0);
 });
 
+test("permite corrigir documento inválido no complemento do cadastro da dupla", async ({ page }) => {
+  await mockApi(page, {
+    lookupData: {
+      categoria: "Dupla Teste",
+      pagamento: "PENDENTE",
+      statusInscricao: "PENDENTE",
+      dupla: true,
+      precisaCompletarCadastro: true,
+      aguardandoPagamentoAtleta1: false,
+      atletas: [{ nome: "Atleta Responsável", numeroInscricao: "950-1" }, { nome: "Atleta Parceiro", numeroInscricao: "950-2" }],
+      documentosObrigatorios: ["RG"]
+    }
+  });
+
+  const completionPayloads = [];
+  await page.route(API + "/public/registration-complete", async route => {
+    completionPayloads.push(route.request().postDataJSON());
+    return route.fulfill({ json: { sucesso: true, mensagem: "Cadastro concluído." } });
+  });
+
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  const form = page.locator("#completePairAthleteForm");
+  await expect(form).toBeVisible();
+  await form.locator('[name="nome"]').fill("Atleta Parceiro");
+  await form.locator('[name="dataNascimento"]').fill("1995-04-20");
+  await form.locator('[name="sexo"]').selectOption("Masculino");
+  await form.locator('[name="telefone"]').fill("(85) 99999-1111");
+  await form.locator('[name="email"]').fill("atleta2@example.com");
+  await form.locator('[name="estado"]').selectOption("CE");
+  await form.locator('[name="cidade"]').selectOption("Itaitinga");
+
+  const documentInput = form.locator('[data-complete-document="RG"]');
+  await documentInput.setInputFiles({
+    name: "documento-invalido.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("arquivo inválido")
+  });
+  const submit = form.locator('button[type="submit"]');
+  await submit.click();
+  await expect(form.locator("#pairCompletionError")).toContainText("Cada documento deve ser PDF, JPG, PNG ou WEBP");
+  expect(completionPayloads).toHaveLength(0);
+  await expect(submit).toBeEnabled();
+
+  await documentInput.setInputFiles({
+    name: "rg-corrigido.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4\\nDocumento válido para teste\\n%%EOF")
+  });
+  await submit.click();
+
+  await expect.poll(() => completionPayloads.length).toBe(1);
+  expect(completionPayloads[0].atleta.documentos[0].nome).toBe("rg-corrigido.pdf");
+  expect(completionPayloads[0].atleta.documentos[0].arquivoBase64).toBeTruthy();
+});
+
 test("ignora resposta antiga do IBGE ao limpar estado no complemento do cadastro da dupla", async ({ page }) => {
   await mockApi(page, {
     lookupData: {
