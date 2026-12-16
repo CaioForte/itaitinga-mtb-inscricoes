@@ -945,7 +945,8 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             cidadeSelect.disabled=false;
           }catch(error){
             cidadeSelect.innerHTML='<option value="">Não foi possível carregar. Selecione o estado novamente.</option>';
-            errorBox.textContent="Não foi possível carregar as cidades. Tente selecionar o estado novamente.";
+            cidadeSelect.innerHTML='<option value="">Não foi possível carregar as cidades. Tente selecionar o estado novamente.</option>';
+          cidadeSelect.disabled=true;
           }
         });
       }
