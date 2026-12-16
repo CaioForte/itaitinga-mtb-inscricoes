@@ -916,7 +916,9 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           }catch(error){
             const feedback=document.createElement("p");
             feedback.className="lookup-payment-notice";
-            feedback.textContent=error.message||"Não foi possível gerar o pagamento.";
+            feedback.textContent=error instanceof TypeError
+              ? "Não foi possível conectar ao serviço de pagamento. Verifique sua conexão e tente novamente."
+              : error.message||"Não foi possível gerar o pagamento.";
             area.appendChild(feedback);
             optionButtons.forEach(item=>item.disabled=false);
           }
