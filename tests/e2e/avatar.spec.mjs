@@ -664,3 +664,31 @@ test("preserva foto e zoom ao editar o nome do atleta repetidamente", async ({ p
   expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-final.jpg");
   expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
 });
+
+test("preserva foto e zoom ao editar o nome da equipe repetidamente", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+
+  const zoom = page.locator("#avatarZoom");
+  const canvas = page.locator("#avatarCanvas");
+  await zoom.evaluate(element => {
+    element.value = "1.25";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(zoom).toHaveValue("1.25");
+
+  const previews = [];
+  for (const teamName of ["Equipe Azul", "Equipe Verde", "Equipe Final"]) {
+    await page.locator("#avatarTeam").fill(teamName);
+    await expect(zoom).toHaveValue("1.25");
+    await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+    previews.push(await canvas.evaluate(element => element.toDataURL("image/png")));
+  }
+
+  expect(new Set(previews).size).toBe(3);
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta.jpg");
+  expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
+});
