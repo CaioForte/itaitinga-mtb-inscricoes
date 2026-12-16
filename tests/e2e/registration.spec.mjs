@@ -1001,6 +1001,50 @@ test("exibe erro quando o IBGE falha ao carregar cidades no cadastro inicial", a
   await expect(page.locator("#step1Error")).toContainText("Não foi possível carregar as cidades");
 });
 
+
+test("rejeita documento inválido no complemento do cadastro da dupla", async ({ page }) => {
+  await mockApi(page, {
+    lookupData: {
+      categoria: "Dupla Teste",
+      pagamento: "PENDENTE",
+      statusInscricao: "PENDENTE",
+      dupla: true,
+      precisaCompletarCadastro: true,
+      aguardandoPagamentoAtleta1: false,
+      atletas: [{ nome: "Atleta Responsável", numeroInscricao: "700-1" }, { nome: "Atleta Parceiro", numeroInscricao: "700-2" }],
+      documentosObrigatorios: ["RG"]
+    }
+  });
+
+  let completionRequests = 0;
+  await page.route(API + "/public/registration-complete", async route => {
+    completionRequests += 1;
+    return route.fulfill({ json: { sucesso: true, mensagem: "Cadastro concluído." } });
+  });
+
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  const form = page.locator("#completePairAthleteForm");
+  await expect(form).toBeVisible();
+  await form.locator('[name="dataNascimento"]').fill("1995-04-20");
+  await form.locator('[name="sexo"]').selectOption("Masculino");
+  await form.locator('[name="telefone"]').fill("(85) 99999-1111");
+  await form.locator('[name="email"]').fill("atleta2@example.com");
+  await form.locator('[name="estado"]').selectOption("CE");
+  await form.locator('[name="cidade"]').selectOption("Itaitinga");
+  await form.locator('[data-complete-document="RG"]').setInputFiles({
+    name: "documento-invalido.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("arquivo inválido")
+  });
+  await form.locator('button[type="submit"]').click();
+
+  await expect(form.locator("#pairCompletionError")).toContainText("Cada documento deve ser PDF, JPG, PNG ou WEBP");
+  expect(completionRequests).toBe(0);
+});
+
 test("ignora resposta antiga do IBGE ao limpar estado no complemento do cadastro da dupla", async ({ page }) => {
   await mockApi(page, {
     lookupData: {
