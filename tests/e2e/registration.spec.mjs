@@ -777,6 +777,36 @@ test("bloqueia inscrição quando o CPF já está cadastrado no evento", async (
 });
 
 
+test("bloqueia avanço quando a consulta de CPF falha e permite tentar novamente", async ({ page }) => {
+  const registrations = await mockApi(page);
+  let checks = 0;
+  await page.route(API + "/public/registration-check", async route => {
+    checks++;
+    if (checks === 1) {
+      return route.fulfill({
+        status: 503,
+        json: { sucesso: false, mensagem: "Consulta de CPF temporariamente indisponível." }
+      });
+    }
+    return route.fulfill({ json: { sucesso: true, dados: { jaCadastrado: false } } });
+  });
+
+  await page.goto("/");
+  await preencherAtletaIndividual(page);
+  await page.locator("#btnToStep2").click();
+
+  await expect(page.locator("#step1Error")).toContainText("Consulta de CPF temporariamente indisponível.");
+  await expect(page.locator("#step1")).toHaveClass(/active/);
+  await expect(page.locator("#step2")).not.toHaveClass(/active/);
+  await expect(page.locator("#btnToStep2")).toBeEnabled();
+  expect(registrations).toHaveLength(0);
+
+  await page.locator("#btnToStep2").click();
+  await expect(page.locator("#step2")).toHaveClass(/active/);
+  expect(checks).toBe(2);
+  expect(registrations).toHaveLength(0);
+});
+
 test("rejeita documento com formato não permitido", async ({ page }) => {
   const registrations = await mockApi(page, {
     categories: [{
