@@ -454,3 +454,29 @@ test("zoom mínimo e máximo alteram a prévia dentro da faixa permitida", async
 
   expect(maximumPreview).not.toBe(minimumPreview);
 });
+
+test("permite baixar o avatar após recuperar de um arquivo inválido", async ({ page }) => {
+  await prepareAvatar(page);
+  const photoInput = page.locator("#avatarPhoto");
+
+  await photoInput.setInputFiles({
+    name: "arquivo-invalido.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("não é uma imagem")
+  });
+  await expect(page.locator("#avatarMessage")).toContainText("Escolha uma imagem JPG, PNG ou WEBP");
+
+  await photoInput.setInputFiles(await createPhotoFile(page));
+  await expect(page.locator("#avatarMessage")).toContainText("Foto carregada");
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  const bytes = await readDownload(download);
+
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta.jpg");
+  expect(bytes[0]).toBe(0xff);
+  expect(bytes[1]).toBe(0xd8);
+  expect(readJpegDimensions(bytes)).toEqual({ width: 1080, height: 1920 });
+});
