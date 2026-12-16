@@ -832,3 +832,28 @@ test("rejeita checkout externo ou com domínio parecido com o da InfinitePay", a
   await expect(page.locator("#btnProceedInfinitePay")).toHaveCount(0);
   await expect(page.locator('[data-payment-option="INTEGRAL"]')).toBeEnabled();
 });
+
+ 
+test("bloqueia URLs perigosas nos links e imagens dos percursos e preserva textos escapados", async ({ page }) => {
+  await mockApi(page);
+  await page.route(API + "/public/routes**", route => route.fulfill({
+    json: { sucesso: true, dados: { percursos: [{
+      id: "rota-segura",
+      nome: "<img src=x onerror=alert(1)>",
+      descricao: "Descrição <script>alert(1)</script>",
+      distanciaKm: 50,
+      imagemUrl: "javascript:alert(1)",
+      mapaUrl: "javascript:alert(1)"
+    }] } }
+  }));
+  await page.goto("/");
+
+  const card = page.locator(".route-card");
+  await expect(card).toBeVisible();
+  await expect(card.locator("h3")).toContainText("<img src=x onerror=alert(1)>");
+  await expect(card.locator("h3 img")).toHaveCount(0);
+  await expect(card.locator("script")).toHaveCount(0);
+  await expect(card.locator("img.route-card-image")).toHaveCount(0);
+  await expect(card.locator('a[href^="javascript:"]')).toHaveCount(0);
+  await expect(card.getByText("Ver mapa do percurso")).toHaveCount(0);
+});
