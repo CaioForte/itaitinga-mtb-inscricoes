@@ -820,3 +820,26 @@ test("permite exportar avatar com nome de equipe no limite de caracteres", async
   expect(readJpegDimensions(bytes)).toEqual({ width: 1080, height: 1920 });
   expect(bytes.length).toBeGreaterThan(1000);
 });
+
+test("permite exportar avatar com nome do atleta no limite de caracteres", async ({ page }) => {
+  await prepareAvatar(page);
+  const maxName = "Atleta de Mountain Bike Itaitinga 2027";
+  await expect(page.locator("#avatarName")).toHaveAttribute("maxlength", "42");
+  await page.locator("#avatarName").fill(maxName);
+  await expect(page.locator("#avatarName")).toHaveValue(maxName);
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+
+  const zoom = page.locator("#avatarZoom");
+  await zoom.evaluate(element => {
+    element.value = "1.1";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(zoom).toHaveValue("1.1");
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-de-mountain-bike-itaitinga-2027.jpg");
+  expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
+});
