@@ -57,6 +57,11 @@ img {
   display: none !important;
 }
 
+/* Respeita o atributo HTML hidden mesmo quando há regras de display específicas. */
+[hidden] {
+  display: none !important;
+}
+
 .container {
   width: 100%;
   max-width: 1140px;
