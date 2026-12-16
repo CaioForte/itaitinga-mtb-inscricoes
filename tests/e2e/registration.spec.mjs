@@ -345,6 +345,33 @@ test("inscrição individual percorre revisão e confirmação com API simulada"
 });
 
 
+test("bloqueia checkout individual que não utiliza HTTPS", async ({ page }) => {
+  await mockApi(page, {
+    registrationResponse: {
+      numeroInscricao: "TESTE-CHECKOUT-HTTP",
+      categoria: "Categoria Individual Teste",
+      valor: 120,
+      statusInscricao: "PENDENTE",
+      checkoutUrl: "http://checkout.infinitepay.io/pagamento-inseguro",
+      orderNsu: "ORDER-CHECKOUT-HTTP",
+      atletas: [{ nome: "Atleta Teste Automatizado" }],
+      dupla: false
+    }
+  });
+  await page.goto("/");
+  await preencherAtletaIndividual(page);
+
+  await page.locator("#btnToStep2").click();
+  await expect(page.locator("#step2")).toHaveClass(/active/);
+  await page.locator("#acceptTerms").check();
+  await page.locator("#btnConfirmRegistration").click();
+
+  await expect(page.locator("#step3")).toHaveClass(/active/);
+  await expect(page.locator("#paymentActionsArea")).toContainText("checkout válido");
+  await expect(page.locator("#btnProceedInfinitePay")).toHaveCount(0);
+});
+
+
 test("permite tentar novamente a inscrição individual após falha temporária da API", async ({ page }) => {
   await mockApi(page);
   let attempts = 0;
