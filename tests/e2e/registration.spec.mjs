@@ -696,6 +696,44 @@ test("bloqueia checkout inválido retornado na consulta da inscrição", async (
   await expect(result).toContainText("link de pagamento ainda não está disponível");
 });
 
+test("bloqueia checkout externo ao escolher pagamento da dupla pela consulta", async ({ page }) => {
+  await mockApi(page, {
+    lookupData: {
+      categoria: "Dupla Teste",
+      pagamento: "PENDENTE",
+      statusInscricao: "PENDENTE",
+      periodoInscricaoAberto: true,
+      dupla: true,
+      atletaConsultadoId: 9876,
+      valorTotalDupla: 240,
+      atletas: [
+        { nome: "Atleta Responsável", numeroInscricao: "400-1", numeroPlaca: "801" },
+        { nome: "Atleta Parceiro", numeroInscricao: "400-2", numeroPlaca: "802" }
+      ],
+      documentosObrigatorios: []
+    }
+  });
+  await page.route(API + "/public/registration-payment-option", async route => {
+    return route.fulfill({ json: { sucesso: true, dados: {
+      checkoutUrl: "https://checkout.infinitepay.io.evil.example/pagina-falsa",
+      valor: 240
+    } } });
+  });
+
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  const result = page.locator("#lookupResult");
+  await expect(result.locator('[data-lookup-payment-option="INTEGRAL"]')).toBeVisible();
+  await result.locator('[data-lookup-payment-option="INTEGRAL"]').click();
+
+  await expect(result).toContainText("link de pagamento inválido");
+  await expect(result.locator('[data-lookup-payment-option="INTEGRAL"]')).toBeEnabled();
+  await expect(result.locator('[data-lookup-payment-option="PARTE"]')).toBeEnabled();
+  await expect(result.locator('a[href*="infinitepay"]')).toHaveCount(0);
+});
+
 test("consulta por CPF informa erro HTTP e permite tentar novamente", async ({ page }) => {
   let lookupRequests = 0;
   await mockApi(page);
