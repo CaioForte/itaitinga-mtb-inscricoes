@@ -1000,3 +1000,41 @@ test("exibe erro quando o IBGE falha ao carregar cidades no cadastro inicial", a
   await expect(page.locator("#a1Cidade")).toBeDisabled();
   await expect(page.locator("#step1Error")).toContainText("Não foi possível carregar as cidades");
 });
+
+test("ignora resposta antiga do IBGE ao limpar estado no complemento do cadastro da dupla", async ({ page }) => {
+  await mockApi(page, {
+    lookupData: {
+      categoria: "Dupla Teste",
+      pagamento: "PENDENTE",
+      statusInscricao: "PENDENTE",
+      dupla: true,
+      precisaCompletarCadastro: true,
+      aguardandoPagamentoAtleta1: false,
+      atletas: [{ nome: "Atleta Responsável", numeroInscricao: "500-1" }, { nome: "Atleta Parceiro", numeroInscricao: "500-2" }],
+      documentosObrigatorios: []
+    }
+  });
+
+  let liberarResposta;
+  await page.route("https://servicodados.ibge.gov.br/api/v1/localidades/estados/CE/municipios", async route => {
+    await new Promise(resolve => { liberarResposta = resolve; });
+    await route.fulfill({ json: [{ nome: "Itaitinga" }] });
+  });
+
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  const completionForm = page.locator("#completePairAthleteForm");
+  await expect(completionForm).toBeVisible();
+  const estado = completionForm.locator('[name="estado"]');
+  const cidade = completionForm.locator('[name="cidade"]');
+  await estado.selectOption("CE");
+  await expect.poll(() => Boolean(liberarResposta)).toBe(true);
+  await estado.selectOption("");
+  liberarResposta();
+
+  await expect(cidade).toContainText("Selecione primeiro o estado");
+  await expect(cidade).toBeDisabled();
+  await expect(cidade.locator("option")).toHaveCount(1);
+});
