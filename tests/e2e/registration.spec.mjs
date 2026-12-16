@@ -493,6 +493,8 @@ test("inscrição em dupla valida os dois CPFs e envia os dois atletas", async (
 
 async function concluirInscricaoDupla(page) {
   await page.goto("/");
+  await expect(page.locator('#categorySelect option[value="categoria-dupla-pagamento"]')).toHaveCount(1);
+  await expect(page.locator("#categorySelect")).toBeEnabled();
   await page.locator("#categorySelect").selectOption("categoria-dupla-pagamento");
   await expect(page.locator("#a2Nome")).toBeVisible();
   await page.locator("#a1Nome").fill("Atleta Responsável");
