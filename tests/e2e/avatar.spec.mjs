@@ -1,0 +1,104 @@
+import { test, expect } from "@playwright/test";
+
+async function prepareAvatar(page) {
+  await page.route("**/public/categories**", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      sucesso: true,
+      dados: { categorias: [{ name: "Sport Masculino" }, { name: "Sport Feminino" }] }
+    })
+  }));
+  await page.goto("/avatar.html");
+  await expect(page.locator("#avatarCategory")).toContainText("Sport Masculino");
+  await expect(page.locator("#avatarCanvas")).toHaveJSProperty("width", 1080);
+  await expect(page.locator("#avatarCanvas")).toHaveJSProperty("height", 1920);
+}
+
+async function createPhotoFile(page) {
+  const dataUrl = await page.evaluate(() => {
+    const source = document.createElement("canvas");
+    source.width = 600;
+    source.height = 400;
+    const context = source.getContext("2d");
+    const gradient = context.createLinearGradient(0, 0, 600, 400);
+    gradient.addColorStop(0, "#f00");
+    gradient.addColorStop(0.5, "#0f0");
+    gradient.addColorStop(1, "#00f");
+    context.fillStyle = gradient;
+    context.fillRect(0, 0, 600, 400);
+    context.fillStyle = "#fff";
+    context.fillRect(40, 40, 120, 120);
+    context.fillStyle = "#000";
+    context.fillRect(420, 220, 140, 140);
+    return source.toDataURL("image/png");
+  });
+  return {
+    name: "foto-teste.png",
+    mimeType: "image/png",
+    buffer: Buffer.from(dataUrl.split(",")[1], "base64")
+  };
+}
+
+test("avatar inicia sem foto, com zoom e download desabilitados", async ({ page }) => {
+  await prepareAvatar(page);
+  await expect(page.locator("#avatarZoom")).toBeDisabled();
+  await expect(page.locator("#btnDownloadAvatar")).toBeDisabled();
+  await expect(page.locator("#avatarEmpty")).toBeVisible();
+  await expect(page.locator("#avatarCategory")).toContainText("Sport Feminino");
+});
+
+test("carrega foto local e a barra de zoom atualiza a prévia", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarName").fill("Caio Teste");
+  await page.locator("#avatarCategory").selectOption({ label: "Sport Masculino" });
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+
+  const zoom = page.locator("#avatarZoom");
+  await expect(zoom).toBeEnabled();
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+  await expect(page.locator("#avatarEmpty")).toBeHidden();
+  await expect(page.locator("#avatarMessage")).toContainText("Foto carregada");
+
+  const before = await page.locator("#avatarCanvas").evaluate(canvas => canvas.toDataURL("image/png"));
+  await zoom.evaluate(element => {
+    element.value = "1.4";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(zoom).toHaveValue("1.4");
+  const after = await page.locator("#avatarCanvas").evaluate(canvas => canvas.toDataURL("image/png"));
+  expect(after).not.toBe(before);
+});
+
+test("barra de zoom respeita os limites configurados", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+  const zoom = page.locator("#avatarZoom");
+  await expect(zoom).toBeEnabled();
+  await expect(zoom).toHaveAttribute("min", "0.5");
+  await expect(zoom).toHaveAttribute("max", "1.5");
+  await expect(zoom).toHaveAttribute("step", "0.01");
+});
+
+test("gera o arquivo JPEG do avatar com nome seguro", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarName").fill("Caio Teste");
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-caio-teste.jpg");
+  await expect(page.locator("#avatarMessage")).toContainText("1080 × 1920");
+});
+
+test("rejeita formato de arquivo não permitido sem habilitar o zoom", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarPhoto").setInputFiles({
+    name: "arquivo.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("não é uma imagem")
+  });
+  await expect(page.locator("#avatarMessage")).toContainText("Escolha uma imagem JPG, PNG ou WEBP");
+  await expect(page.locator("#avatarZoom")).toBeDisabled();
+  await expect(page.locator("#btnDownloadAvatar")).toBeDisabled();
+});
