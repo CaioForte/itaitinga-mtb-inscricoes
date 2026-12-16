@@ -537,3 +537,31 @@ test("mantém o avatar disponível para download após alterar o zoom mínimo e 
   expect(bytes[1]).toBe(0xd8);
   expect(readJpegDimensions(bytes)).toEqual({ width: 1080, height: 1920 });
 });
+
+test("novo upload redefine zoom após exportação nos extremos", async ({ page }) => {
+  await prepareAvatar(page);
+  const photoInput = page.locator("#avatarPhoto");
+  const zoom = page.locator("#avatarZoom");
+
+  await photoInput.setInputFiles(await createPhotoFile(page));
+  await expect(zoom).toBeEnabled();
+  await zoom.evaluate(element => {
+    element.value = "1.5";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(zoom).toHaveValue("1.5");
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  await downloadPromise;
+
+  await photoInput.setInputFiles({
+    name: "segunda-foto.png",
+    mimeType: "image/png",
+    buffer: await createPhotoFile(page, 800, 500).then(file => file.buffer)
+  });
+
+  await expect(page.locator("#avatarMessage")).toContainText("Foto carregada");
+  await expect(zoom).toHaveValue("1");
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+});
