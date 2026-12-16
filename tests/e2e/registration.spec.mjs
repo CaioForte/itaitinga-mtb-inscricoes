@@ -1125,3 +1125,54 @@ test("rejeita documento maior que 5 MB no complemento do cadastro da dupla", asy
   await expect(form.locator("#pairCompletionError")).toContainText("Cada documento deve ser PDF, JPG, PNG ou WEBP e ter até 5 MB");
   expect(completionRequests).toBe(0);
 });
+
+test("permite tentar novamente ao falhar a conclusão do cadastro da dupla", async ({ page }) => {
+  await mockApi(page, {
+    lookupData: {
+      categoria: "Dupla Teste",
+      pagamento: "PENDENTE",
+      statusInscricao: "PENDENTE",
+      dupla: true,
+      precisaCompletarCadastro: true,
+      aguardandoPagamentoAtleta1: false,
+      atletas: [{ nome: "Atleta Responsável", numeroInscricao: "900-1" }, { nome: "Atleta Parceiro", numeroInscricao: "900-2" }],
+      documentosObrigatorios: []
+    }
+  });
+
+  let completionRequests = 0;
+  await page.route(API + "/public/registration-complete", async route => {
+    completionRequests += 1;
+    if (completionRequests === 1) {
+      return route.fulfill({
+        status: 503,
+        json: { sucesso: false, mensagem: "Serviço temporariamente indisponível. Tente novamente." }
+      });
+    }
+    return route.fulfill({ json: { sucesso: true, mensagem: "Cadastro concluído." } });
+  });
+
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  const form = page.locator("#completePairAthleteForm");
+  await expect(form).toBeVisible();
+  await form.locator('[name="nome"]').fill("Atleta Parceiro");
+  await form.locator('[name="dataNascimento"]').fill("1995-04-20");
+  await form.locator('[name="sexo"]').selectOption("Masculino");
+  await form.locator('[name="telefone"]').fill("(85) 99999-1111");
+  await form.locator('[name="email"]').fill("atleta2@example.com");
+  await form.locator('[name="estado"]').selectOption("CE");
+  await form.locator('[name="cidade"]').selectOption("Itaitinga");
+
+  const submit = form.locator('button[type="submit"]');
+  await submit.click();
+  await expect(form.locator("#pairCompletionError")).toContainText("Serviço temporariamente indisponível");
+  await expect(submit).toBeEnabled();
+
+  await submit.click();
+  await expect.poll(() => completionRequests).toBe(2);
+  await expect(page.locator("#lookupResult #completePairAthleteForm")).toBeVisible();
+});
+
