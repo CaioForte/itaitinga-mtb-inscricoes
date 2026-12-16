@@ -843,3 +843,22 @@ test("permite exportar avatar com nome do atleta no limite de caracteres", async
   expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-de-mountain-bike-itaitinga-2027.jpg");
   expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
 });
+
+test("respeita o limite de 42 caracteres ao preencher o nome do atleta", async ({ page }) => {
+  await prepareAvatar(page);
+  const nameInput = page.locator("#avatarName");
+  await expect(nameInput).toHaveAttribute("maxlength", "42");
+
+  const overLimitName = "Atleta de Mountain Bike Itaitinga 2027 com complemento";
+  await nameInput.fill(overLimitName);
+  const acceptedName = overLimitName.slice(0, 42);
+  await expect(nameInput).toHaveValue(acceptedName);
+  expect(await nameInput.inputValue()).toHaveLength(42);
+
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-de-mountain-bike-itaitinga.jpg");
+  expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
+});
