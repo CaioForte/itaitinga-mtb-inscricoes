@@ -1082,3 +1082,46 @@ test("ignora resposta antiga do IBGE ao limpar estado no complemento do cadastro
   await expect(cidade).toBeDisabled();
   await expect(cidade.locator("option")).toHaveCount(1);
 });
+
+test("rejeita documento maior que 5 MB no complemento do cadastro da dupla", async ({ page }) => {
+  await mockApi(page, {
+    lookupData: {
+      categoria: "Dupla Teste",
+      pagamento: "PENDENTE",
+      statusInscricao: "PENDENTE",
+      dupla: true,
+      precisaCompletarCadastro: true,
+      aguardandoPagamentoAtleta1: false,
+      atletas: [{ nome: "Atleta Responsável", numeroInscricao: "800-1" }, { nome: "Atleta Parceiro", numeroInscricao: "800-2" }],
+      documentosObrigatorios: ["RG"]
+    }
+  });
+
+  let completionRequests = 0;
+  await page.route(API + "/public/registration-complete", async route => {
+    completionRequests += 1;
+    return route.fulfill({ json: { sucesso: true, mensagem: "Cadastro concluído." } });
+  });
+
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  const form = page.locator("#completePairAthleteForm");
+  await expect(form).toBeVisible();
+  await form.locator('[name="dataNascimento"]').fill("1995-04-20");
+  await form.locator('[name="sexo"]').selectOption("Masculino");
+  await form.locator('[name="telefone"]').fill("(85) 99999-1111");
+  await form.locator('[name="email"]').fill("atleta2@example.com");
+  await form.locator('[name="estado"]').selectOption("CE");
+  await form.locator('[name="cidade"]').selectOption("Itaitinga");
+  await form.locator('[data-complete-document="RG"]').setInputFiles({
+    name: "documento-grande.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.alloc(5 * 1024 * 1024 + 1, 65)
+  });
+  await form.locator('button[type="submit"]').click();
+
+  await expect(form.locator("#pairCompletionError")).toContainText("Cada documento deve ser PDF, JPG, PNG ou WEBP e ter até 5 MB");
+  expect(completionRequests).toBe(0);
+});
