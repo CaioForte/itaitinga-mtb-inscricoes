@@ -555,6 +555,46 @@ test("pagamento integral da dupla gera checkout e informa o valor", async ({ pag
   expect(paymentRequests[0].id).toBeTruthy();
 });
 
+test("impede solicitações duplicadas no pagamento da dupla após o cadastro", async ({ page }) => {
+  await mockApi(page, {
+    categories: [categoriaDuplaPagamento],
+    registrationResponse: {
+      id: 9876,
+      numeroInscricao: "TESTE-DUPLA-SEM-DUPLICIDADE",
+      categoria: "Dupla Teste",
+      valor: 240,
+      statusInscricao: "PENDENTE",
+      orderNsu: "ORDER-DUPLA-SEM-DUPLICIDADE",
+      atletas: [{ nome: "Atleta Responsável" }, { nome: "Atleta Parceiro" }],
+      dupla: true
+    }
+  });
+  const paymentRequests = [];
+  let releasePayment;
+  const pendingPayment = new Promise(resolve => { releasePayment = resolve; });
+  await page.route(API + "/public/registration-payment-option", async route => {
+    paymentRequests.push(route.request().postDataJSON());
+    await pendingPayment;
+    return route.fulfill({ json: { sucesso: true, dados: {
+      checkoutUrl: "https://checkout.infinitepay.io/dupla-sem-requisicao-duplicada",
+      valor: 240
+    } } });
+  });
+
+  await concluirInscricaoDupla(page);
+  const integralButton = page.locator('[data-payment-option="INTEGRAL"]');
+  await integralButton.click();
+  await expect(page.locator("#paymentActionsArea")).toContainText("Gerando seu link de pagamento");
+  await integralButton.dispatchEvent("click");
+  await integralButton.dispatchEvent("click");
+  expect(paymentRequests).toHaveLength(1);
+  expect(paymentRequests[0].opcao).toBe("INTEGRAL");
+
+  releasePayment();
+  await expect(page.locator("#btnProceedInfinitePay")).toBeVisible();
+  await expect(page.locator("#btnProceedInfinitePay")).toContainText("Pagar a dupla integralmente");
+});
+
 test("pagamento dividido da dupla permite tentar novamente após falha no checkout", async ({ page }) => {
   await mockApi(page, {
     categories: [categoriaDuplaPagamento],
