@@ -321,7 +321,7 @@
         cities.map(c => `<option value="${escapeHTML(c.nome)}">${escapeHTML(c.nome)}</option>`).join("");
       select.disabled = false;
     } catch (e) {
-      if (requestId !== cityRequestSequence) return;
+      if (requestId !== cityRequestSequence[atleta]) return;
       select.innerHTML = '<option value="">Não foi possível carregar as cidades</option>';
       select.disabled = true;
       throw e;
