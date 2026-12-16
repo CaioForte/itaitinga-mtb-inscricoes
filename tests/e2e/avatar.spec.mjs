@@ -565,3 +565,17 @@ test("novo upload redefine zoom após exportação nos extremos", async ({ page 
   await expect(zoom).toHaveValue("1");
   await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
 });
+
+
+test("usa nome padrão no download quando o nome preenchido é apagado", async ({ page }) => {
+  await prepareAvatar(page);
+  const name = page.locator("#avatarName");
+  await name.fill("Atleta Temporário");
+  await name.fill("");
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta.jpg");
+});
