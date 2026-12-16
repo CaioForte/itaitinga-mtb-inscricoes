@@ -385,3 +385,28 @@ test("arquivo acima de 15 MB não apaga o avatar já carregado", async ({ page }
   const after = await canvas.evaluate(element => element.toDataURL("image/png"));
   expect(after).toBe(before);
 });
+
+test("aceita imagem WEBP e habilita os controles do avatar", async ({ page }) => {
+  await prepareAvatar(page);
+  const dataUrl = await page.evaluate(() => {
+    const source = document.createElement("canvas");
+    source.width = 600;
+    source.height = 400;
+    const context = source.getContext("2d");
+    context.fillStyle = "#3478c8";
+    context.fillRect(0, 0, source.width, source.height);
+    return source.toDataURL("image/webp");
+  });
+  expect(dataUrl.startsWith("data:image/webp")).toBeTruthy();
+
+  await page.locator("#avatarPhoto").setInputFiles({
+    name: "foto-teste.webp",
+    mimeType: "image/webp",
+    buffer: Buffer.from(dataUrl.split(",")[1], "base64")
+  });
+
+  await expect(page.locator("#avatarMessage")).toContainText("Foto carregada");
+  await expect(page.locator("#avatarZoom")).toBeEnabled();
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+  await expect(page.locator("#avatarEmpty")).toBeHidden();
+});
