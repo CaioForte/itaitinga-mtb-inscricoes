@@ -325,3 +325,23 @@ test("interromper o arraste cancela o movimento da foto", async ({ page }) => {
   expect(afterFurtherMovement).toBe(afterCancel);
   await page.mouse.up();
 });
+
+test("arquivo inválido não apaga o avatar já carregado", async ({ page }) => {
+  await prepareAvatar(page);
+  const photoInput = page.locator("#avatarPhoto");
+  await photoInput.setInputFiles(await createPhotoFile(page));
+
+  const canvas = page.locator("#avatarCanvas");
+  const before = await canvas.evaluate(element => element.toDataURL("image/png"));
+  await photoInput.setInputFiles({
+    name: "substituicao.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("arquivo inválido")
+  });
+
+  await expect(page.locator("#avatarMessage")).toContainText("Escolha uma imagem JPG, PNG ou WEBP");
+  await expect(page.locator("#avatarZoom")).toBeEnabled();
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+  const after = await canvas.evaluate(element => element.toDataURL("image/png"));
+  expect(after).toBe(before);
+});
