@@ -1683,3 +1683,51 @@ test("permite tentar novamente o pagamento da dupla pela consulta após erro HTT
   await expect.poll(() => paymentRequests).toBe(2);
   await expect(result.locator('a[href="https://checkout.infinitepay.io/dupla-consulta-teste"]')).toBeVisible();
 });
+
+
+test("permite tentar novamente o pagamento da dupla pela consulta após falha de rede", async ({ page }) => {
+  await mockApi(page, {
+    lookupData: {
+      categoria: "Dupla Teste",
+      pagamento: "PENDENTE",
+      statusInscricao: "PENDENTE",
+      periodoInscricaoAberto: true,
+      dupla: true,
+      atletaConsultadoId: 9879,
+      valorTotalDupla: 240,
+      atletas: [
+        { nome: "Atleta Responsável", numeroInscricao: "403-1", numeroPlaca: "807" },
+        { nome: "Atleta Parceiro", numeroInscricao: "403-2", numeroPlaca: "808" }
+      ],
+      documentosObrigatorios: []
+    }
+  });
+
+  let paymentRequests = 0;
+  await page.route(API + "/public/registration-payment-option", async route => {
+    paymentRequests += 1;
+    if (paymentRequests === 1) return route.abort("failed");
+    return route.fulfill({ json: { sucesso: true, dados: {
+      checkoutUrl: "https://checkout.infinitepay.io/dupla-rede-teste",
+      valor: 240
+    } } });
+  });
+
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  const result = page.locator("#lookupResult");
+  const integral = result.locator('[data-lookup-payment-option="INTEGRAL"]');
+  await expect(integral).toBeVisible();
+  await integral.click();
+
+  await expect(result).toContainText("Não foi possível gerar o link de pagamento");
+  await expect(integral).toBeEnabled();
+  await expect(result.locator('[data-lookup-payment-option="PARTE"]')).toBeEnabled();
+  await expect(result.locator('a[href*="infinitepay"]')).toHaveCount(0);
+
+  await integral.click();
+  await expect.poll(() => paymentRequests).toBe(2);
+  await expect(result.locator('a[href="https://checkout.infinitepay.io/dupla-rede-teste"]')).toBeVisible();
+});
