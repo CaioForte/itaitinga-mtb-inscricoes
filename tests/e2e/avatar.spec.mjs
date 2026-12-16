@@ -345,3 +345,23 @@ test("arquivo inválido não apaga o avatar já carregado", async ({ page }) => 
   const after = await canvas.evaluate(element => element.toDataURL("image/png"));
   expect(after).toBe(before);
 });
+
+test("imagem corrompida não substitui a foto válida já carregada", async ({ page }) => {
+  await prepareAvatar(page);
+  const photoInput = page.locator("#avatarPhoto");
+  await photoInput.setInputFiles(await createPhotoFile(page));
+
+  const canvas = page.locator("#avatarCanvas");
+  const before = await canvas.evaluate(element => element.toDataURL("image/png"));
+  await photoInput.setInputFiles({
+    name: "substituicao-corrompida.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("conteúdo que não é uma imagem PNG")
+  });
+
+  await expect(page.locator("#avatarMessage")).toContainText("Não foi possível abrir essa imagem.");
+  await expect(page.locator("#avatarZoom")).toBeEnabled();
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+  const after = await canvas.evaluate(element => element.toDataURL("image/png"));
+  expect(after).toBe(before);
+});
