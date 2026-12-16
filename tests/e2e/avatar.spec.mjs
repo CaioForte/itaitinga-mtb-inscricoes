@@ -510,3 +510,30 @@ test("alterar o zoom após recuperar de upload inválido atualiza a prévia", as
   expect(after).not.toBe(before);
   await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
 });
+
+test("mantém o avatar disponível para download após alterar o zoom mínimo e máximo", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+
+  const zoom = page.locator("#avatarZoom");
+  await expect(zoom).toBeEnabled();
+
+  for (const value of ["0.5", "1.5"]) {
+    await zoom.evaluate((element, nextValue) => {
+      element.value = nextValue;
+      element.dispatchEvent(new Event("input", { bubbles: true }));
+    }, value);
+    await expect(zoom).toHaveValue(value);
+    await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+  }
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  const bytes = await readDownload(download);
+
+  expect(bytes.length).toBeGreaterThan(1000);
+  expect(bytes[0]).toBe(0xff);
+  expect(bytes[1]).toBe(0xd8);
+  expect(readJpegDimensions(bytes)).toEqual({ width: 1080, height: 1920 });
+});
