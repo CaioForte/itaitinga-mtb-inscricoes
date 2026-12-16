@@ -194,3 +194,24 @@ test("substituir a foto reinicia zoom e enquadramento", async ({ page }) => {
   const afterReplacement = await canvas.evaluate(element => element.toDataURL("image/png"));
   expect(afterReplacement).not.toBe(beforeReplacement);
 });
+
+test("exporta com nome acentuado e caracteres especiais convertido para nome seguro", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarName").fill("João da Silva #27");
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-joao-da-silva-27.jpg");
+});
+
+test("usa nome padrão quando o campo do atleta está vazio", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta.jpg");
+});
