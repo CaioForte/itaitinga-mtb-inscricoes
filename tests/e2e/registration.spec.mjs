@@ -763,6 +763,31 @@ test("bloqueia checkout inválido retornado na consulta da inscrição", async (
   await expect(result).toContainText("link de pagamento ainda não está disponível");
 });
 
+test("não exibe checkout individual na consulta após o encerramento das inscrições", async ({ page }) => {
+  await mockApi(page, {
+    lookupData: {
+      categoria: "Categoria Teste",
+      pagamento: "PENDENTE",
+      statusInscricao: "PENDENTE",
+      periodoInscricaoAberto: false,
+      inscricoesEncerradas: true,
+      dupla: false,
+      checkoutUrl: "https://checkout.infinitepay.io/pagamento-teste",
+      atletas: [{ nome: "Atleta de Teste", numeroInscricao: "250-1", numeroPlaca: "650" }],
+      documentosObrigatorios: []
+    }
+  });
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  const result = page.locator("#lookupResult");
+  await expect(result).toContainText("Inscrição localizada");
+  await expect(result).toContainText("O período de inscrições foi encerrado. O pagamento não está mais disponível pelo portal.");
+  await expect(result.locator('a[href*="checkout.infinitepay.io"]')).toHaveCount(0);
+  await expect(result.getByRole("link", { name: /pagar inscrição/i })).toHaveCount(0);
+});
+
 test("bloqueia checkout externo ao escolher pagamento da dupla pela consulta", async ({ page }) => {
   await mockApi(page, {
     lookupData: {
