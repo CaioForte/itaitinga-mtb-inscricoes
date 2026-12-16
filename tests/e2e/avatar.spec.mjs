@@ -102,3 +102,48 @@ test("rejeita formato de arquivo não permitido sem habilitar o zoom", async ({ 
   await expect(page.locator("#avatarZoom")).toBeDisabled();
   await expect(page.locator("#btnDownloadAvatar")).toBeDisabled();
 });
+
+
+test("arrastar a foto altera o enquadramento da prévia", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+  await expect(page.locator("#avatarZoom")).toBeEnabled();
+
+  const canvas = page.locator("#avatarCanvas");
+  const before = await canvas.evaluate(element => element.toDataURL("image/png"));
+  const bounds = await canvas.boundingBox();
+  const startX = bounds.x + bounds.width / 2;
+  const startY = bounds.y + bounds.height / 2;
+
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX + 45, startY + 25, { steps: 4 });
+  await page.mouse.up();
+
+  const after = await canvas.evaluate(element => element.toDataURL("image/png"));
+  expect(after).not.toBe(before);
+});
+
+test("rejeita foto acima do limite de 15 MB", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarPhoto").setInputFiles({
+    name: "foto-grande.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.alloc(15 * 1024 * 1024 + 1)
+  });
+  await expect(page.locator("#avatarMessage")).toContainText("no máximo 15 MB");
+  await expect(page.locator("#avatarZoom")).toBeDisabled();
+  await expect(page.locator("#btnDownloadAvatar")).toBeDisabled();
+});
+
+test("informa quando não consegue abrir uma imagem corrompida", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarPhoto").setInputFiles({
+    name: "foto-corrompida.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("arquivo PNG inválido")
+  });
+  await expect(page.locator("#avatarMessage")).toContainText("Não foi possível abrir essa imagem.");
+  await expect(page.locator("#avatarZoom")).toBeDisabled();
+  await expect(page.locator("#btnDownloadAvatar")).toBeDisabled();
+});
