@@ -15,18 +15,18 @@ async function prepareAvatar(page) {
   await expect(page.locator("#avatarCanvas")).toHaveJSProperty("height", 1920);
 }
 
-async function createPhotoFile(page) {
+async function createPhotoFile(page, width = 600, height = 400) {
   const dataUrl = await page.evaluate(() => {
     const source = document.createElement("canvas");
-    source.width = 600;
-    source.height = 400;
+    source.width = width;
+    source.height = height;
     const context = source.getContext("2d");
-    const gradient = context.createLinearGradient(0, 0, 600, 400);
+    const gradient = context.createLinearGradient(0, 0, width, height);
     gradient.addColorStop(0, "#f00");
     gradient.addColorStop(0.5, "#0f0");
     gradient.addColorStop(1, "#00f");
     context.fillStyle = gradient;
-    context.fillRect(0, 0, 600, 400);
+    context.fillRect(0, 0, width, height);
     context.fillStyle = "#fff";
     context.fillRect(40, 40, 120, 120);
     context.fillStyle = "#000";
@@ -111,6 +111,29 @@ test("carrega foto local e a barra de zoom atualiza a prévia", async ({ page })
   await expect(zoom).toHaveValue("1.4");
   const after = await page.locator("#avatarCanvas").evaluate(canvas => canvas.toDataURL("image/png"));
   expect(after).not.toBe(before);
+});
+
+test("mantém o enquadramento sem distorção em fotos verticais, horizontais e quadradas", async ({ page }) => {
+  await prepareAvatar(page);
+  const photoInput = page.locator("#avatarPhoto");
+  const canvas = page.locator("#avatarCanvas");
+  const previews = [];
+
+  for (const [width, height] of [[400, 800], [1200, 600], [600, 600]]) {
+    await photoInput.setInputFiles(await createPhotoFile(page, width, height));
+    await expect(page.locator("#avatarMessage")).toContainText("Foto carregada");
+    await expect(page.locator("#avatarZoom")).toHaveValue("1");
+    await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+
+    const dimensions = await canvas.evaluate(element => ({
+      width: element.width,
+      height: element.height
+    }));
+    expect(dimensions).toEqual({ width: 1080, height: 1920 });
+    previews.push(await canvas.evaluate(element => element.toDataURL("image/png")));
+  }
+
+  expect(new Set(previews).size).toBe(3);
 });
 
 test("barra de zoom respeita os limites configurados", async ({ page }) => {
