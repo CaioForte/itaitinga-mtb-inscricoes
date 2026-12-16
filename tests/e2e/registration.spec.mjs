@@ -989,3 +989,14 @@ test("ignora resposta antiga do IBGE quando o estado é limpo durante o carregam
   await expect(cidade).toBeDisabled();
   await expect(cidade.locator("option")).toHaveCount(1);
 });
+
+test("exibe erro quando o IBGE falha ao carregar cidades no cadastro inicial", async ({ page }) => {
+  await mockApi(page);
+  await page.route("https://servicodados.ibge.gov.br/api/v1/localidades/estados/CE/municipios", route => route.abort());
+  await page.goto("/");
+
+  await page.locator("#a1Estado").selectOption("CE");
+  await expect(page.locator("#a1Cidade")).toContainText("Não foi possível carregar as cidades");
+  await expect(page.locator("#a1Cidade")).toBeDisabled();
+  await expect(page.locator("#step1Error")).toContainText("Não foi possível carregar as cidades");
+});
