@@ -566,6 +566,34 @@ test("pagamento dividido da dupla permite tentar novamente após falha no checko
   expect(paymentRequests.every(request => request.opcao === "PARTE")).toBe(true);
 });
 
+test("bloqueia checkout externo retornado ao escolher pagamento da dupla", async ({ page }) => {
+  await mockApi(page, {
+    categories: [categoriaDuplaPagamento],
+    registrationResponse: {
+      numeroInscricao: "TESTE-DUPLA-CHECKOUT-INVALIDO",
+      categoria: "Dupla Teste",
+      valor: 240,
+      statusInscricao: "PENDENTE",
+      atletas: [{ nome: "Atleta Responsável" }, { nome: "Atleta Parceiro" }],
+      dupla: true
+    }
+  });
+  await page.route(API + "/public/registration-payment-option", async route => {
+    return route.fulfill({ json: { sucesso: true, dados: {
+      checkoutUrl: "https://checkout.infinitepay.io.evil.example/pagina-falsa",
+      valor: 240
+    } } });
+  });
+
+  await concluirInscricaoDupla(page);
+  await page.locator('[data-payment-option="INTEGRAL"]').click();
+
+  await expect(page.locator("#paymentActionsArea")).toContainText("link de pagamento inválido");
+  await expect(page.locator('[data-payment-option="INTEGRAL"]')).toBeEnabled();
+  await expect(page.locator('[data-payment-option="PARTE"]')).toBeEnabled();
+  await expect(page.locator("#btnProceedInfinitePay")).toHaveCount(0);
+});
+
 test("impede inscrição em dupla quando os dois atletas informam o mesmo CPF", async ({ page }) => {
   const registrations = await mockApi(page, {
     categories: [{
