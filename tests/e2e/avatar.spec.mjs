@@ -786,3 +786,36 @@ test("permite apagar o nome do atleta sem perder equipe, foto ou zoom", async ({
   expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta.jpg");
   expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
 });
+
+
+test("permite exportar avatar com nome de equipe longo", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarName").fill("Atleta Equipe Longa");
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+
+  const zoom = page.locator("#avatarZoom");
+  const canvas = page.locator("#avatarCanvas");
+  await zoom.evaluate(element => {
+    element.value = "1.2";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(zoom).toHaveValue("1.2");
+
+  const beforeTeam = await canvas.evaluate(element => element.toDataURL("image/png"));
+  const longTeamName = "Associação Esportiva de Mountain Bike e Ciclismo de Itaitinga";
+  await page.locator("#avatarTeam").fill(longTeamName);
+  await expect(page.locator("#avatarTeam")).toHaveValue(longTeamName);
+  const afterTeam = await canvas.evaluate(element => element.toDataURL("image/png"));
+
+  expect(afterTeam).not.toBe(beforeTeam);
+  await expect(zoom).toHaveValue("1.2");
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  const bytes = await readDownload(download);
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-equipe-longa.jpg");
+  expect(readJpegDimensions(bytes)).toEqual({ width: 1080, height: 1920 });
+  expect(bytes.length).toBeGreaterThan(1000);
+});
