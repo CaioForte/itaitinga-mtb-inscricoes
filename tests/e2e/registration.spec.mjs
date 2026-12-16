@@ -2206,7 +2206,7 @@ test("Atleta 1 continua podendo pagar sua parte quando o pagamento da dupla é d
 
   const result = page.locator("#lookupResult");
   await expect(result).toContainText("Inscrição localizada");
-  await expect(result).toContainText("Pagamento pendente");
+  await expect(result).toContainText("Aguardando pagamento");
   await expect(result).toContainText("Finalize o pagamento conforme a opção escolhida para a dupla.");
   await expect(result.getByRole("link", { name: /pagar minha parte/i })).toHaveAttribute("href", "https://checkout.infinitepay.io/parte-atleta1-pendente");
   await expect(result).not.toContainText("Pagamento confirmado");
