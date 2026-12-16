@@ -1621,7 +1621,7 @@ test("trata resposta JSON inválida ao escolher pagamento da dupla pela consulta
   await expect(integral).toBeVisible();
   await integral.click();
 
-  await expect(result).toContainText("Não foi possível conectar ao serviço de pagamento");
+  await expect(result).toContainText("Não foi possível gerar o link de pagamento.");
   await expect(integral).toBeEnabled();
   await expect(result.locator('[data-lookup-payment-option="PARTE"]')).toBeEnabled();
   await expect(result.locator('a[href*="infinitepay"]')).toHaveCount(0);
@@ -1722,7 +1722,7 @@ test("permite tentar novamente o pagamento da dupla pela consulta após falha de
   await expect(integral).toBeVisible();
   await integral.click();
 
-  await expect(result).toContainText("Não foi possível gerar o link de pagamento");
+  await expect(result).toContainText("Não foi possível conectar ao serviço de pagamento");
   await expect(integral).toBeEnabled();
   await expect(result.locator('[data-lookup-payment-option="PARTE"]')).toBeEnabled();
   await expect(result.locator('a[href*="infinitepay"]')).toHaveCount(0);
