@@ -23,6 +23,16 @@
       return false;
     }
   };
+  const safeHttpUrl = value => {
+    try {
+      const url = new URL(String(value || ""), document.baseURI);
+      return (url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password
+        ? url.href
+        : "";
+    } catch {
+      return "";
+    }
+  };
   const parseDataHoraEvento = (value, incluirMinutoFinal = false) => {
     const raw = String(value || "").trim().replace(" ", "T");
     if (!raw) return null;
@@ -112,15 +122,18 @@
     const xcmEventDate = document.getElementById("xcmEventDate");
     if (xcmEventDate) xcmEventDate.textContent = eventDate || "DATA A DEFINIR";
     const mapsLink = document.getElementById("eventMapsLink");
-    if (mapsLink && eventData.maps_url) {
-      mapsLink.href = eventData.maps_url;
+    const mapsUrl = safeHttpUrl(eventData.maps_url);
+    if (mapsLink && mapsUrl) {
+      mapsLink.href = mapsUrl;
       mapsLink.hidden = false;
     } else if (mapsLink) {
       mapsLink.hidden = true;
+      mapsLink.removeAttribute("href");
     }
     const whatsappGroupLink = document.getElementById("eventWhatsappGroupLink");
-    if (whatsappGroupLink && eventData.whatsapp_group_url) {
-      whatsappGroupLink.href = eventData.whatsapp_group_url;
+    const whatsappUrl = safeHttpUrl(eventData.whatsapp_group_url);
+    if (whatsappGroupLink && whatsappUrl.startsWith("https://")) {
+      whatsappGroupLink.href = whatsappUrl;
       whatsappGroupLink.hidden = false;
     } else if (whatsappGroupLink) {
       whatsappGroupLink.hidden = true;
@@ -154,16 +167,6 @@
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
   }[ch]));
-  const safeHttpUrl = value => {
-    try {
-      const url = new URL(String(value || ""), document.baseURI);
-      return (url.protocol === "https:" || url.protocol === "http:") && !url.username && !url.password
-        ? url.href
-        : "";
-    } catch {
-      return "";
-    }
-  };
 
   function maskCPF(value) {
     const d = String(value || "").replace(/\D/g, "").slice(0, 11);
