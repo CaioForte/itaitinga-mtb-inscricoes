@@ -2180,6 +2180,40 @@ test("Atleta 1 não recebe nova cobrança quando sua parte da dupla já foi paga
 });
 
 
+
+test("Atleta 2 continua podendo pagar sua parte após o Atleta 1 pagar individualmente", async ({ page }) => {
+  await mockApi(page, {
+    lookupData: {
+      categoria: "Dupla Teste",
+      pagamento: "PENDENTE",
+      statusInscricao: "PENDENTE",
+      dupla: true,
+      isAtleta2: true,
+      duplaCompleta: false,
+      pagamentoIndividual: true,
+      opcaoPagamentoSelecionada: "PARTE",
+      checkoutUrl: "https://checkout.infinitepay.io/parte-atleta2-pendente",
+      atletas: [
+        { nome: "Atleta Responsável", numeroInscricao: "1101-1", numeroPlaca: "1501" },
+        { nome: "Atleta Parceiro", numeroInscricao: "1101-2", numeroPlaca: "1502" }
+      ],
+      documentosObrigatorios: []
+    }
+  });
+
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  const result = page.locator("#lookupResult");
+  await expect(result).toContainText("Inscrição localizada");
+  await expect(result).toContainText("Aguardando pagamento");
+  await expect(result).toContainText("O Atleta 1 pagou apenas a própria parte. Realize o pagamento da sua parte para concluir a inscrição da dupla.");
+  await expect(result.getByRole("link", { name: /pagar minha parte/i })).toHaveAttribute("href", "https://checkout.infinitepay.io/parte-atleta2-pendente");
+  await expect(result).not.toContainText("Pagamento confirmado");
+});
+
+
 test("Atleta 1 continua podendo pagar sua parte quando o pagamento da dupla é dividido", async ({ page }) => {
   await mockApi(page, {
     lookupData: {
