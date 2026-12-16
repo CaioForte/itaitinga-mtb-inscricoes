@@ -579,3 +579,31 @@ test("usa nome padrão no download quando o nome preenchido é apagado", async (
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta.jpg");
 });
+
+
+test("mantém o zoom e a foto atuais ao alterar nome e equipe antes do download", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+
+  const zoom = page.locator("#avatarZoom");
+  const canvas = page.locator("#avatarCanvas");
+  await zoom.evaluate(element => {
+    element.value = "1.3";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(zoom).toHaveValue("1.3");
+
+  const beforeTextChanges = await canvas.evaluate(element => element.toDataURL("image/png"));
+  await page.locator("#avatarName").fill("Atleta Atualizado");
+  await page.locator("#avatarTeam").fill("Equipe de Teste");
+  await expect(zoom).toHaveValue("1.3");
+  const afterTextChanges = await canvas.evaluate(element => element.toDataURL("image/png"));
+  expect(afterTextChanges).not.toBe(beforeTextChanges);
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-atualizado.jpg");
+  const bytes = await readDownload(download);
+  expect(readJpegDimensions(bytes)).toEqual({ width: 1080, height: 1920 });
+});
