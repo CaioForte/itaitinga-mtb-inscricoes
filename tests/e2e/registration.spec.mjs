@@ -943,3 +943,31 @@ test("mantém links HTTPS válidos do mapa e grupo de WhatsApp do evento", async
   await expect(page.locator("#eventWhatsappGroupLink")).toBeVisible();
   await expect(page.locator("#eventWhatsappGroupLink")).toHaveAttribute("href", "https://chat.whatsapp.com/grupo-teste");
 });
+
+test("informa falha ao carregar cidades no complemento do cadastro da dupla", async ({ page }) => {
+  const pageErrors = [];
+  page.on("pageerror", error => pageErrors.push(error.message));
+  await mockApi(page, {
+    lookupData: {
+      categoria: "Dupla Teste",
+      pagamento: "PENDENTE",
+      statusInscricao: "PENDENTE",
+      dupla: true,
+      precisaCompletarCadastro: true,
+      aguardandoPagamentoAtleta1: false,
+      atletas: [{ nome: "Atleta Responsável", numeroInscricao: "500-1" }, { nome: "Atleta Parceiro", numeroInscricao: "500-2" }],
+      documentosObrigatorios: []
+    }
+  });
+  await page.route("https://servicodados.ibge.gov.br/api/v1/localidades/estados/CE/municipios", route => route.abort());
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  const completionForm = page.locator("#completePairAthleteForm");
+  await expect(completionForm).toBeVisible();
+  await completionForm.locator('[name="estado"]').selectOption("CE");
+  await expect(completionForm.locator('[name="cidade"]')).toContainText("Não foi possível carregar as cidades");
+  await expect(completionForm.locator('[name="cidade"]')).toBeDisabled();
+  expect(pageErrors).toEqual([]);
+});
