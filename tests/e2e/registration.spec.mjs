@@ -1364,3 +1364,58 @@ test("impede concluir o cadastro da dupla sem anexar documento obrigatório", as
   await expect(documentInput).toBeFocused();
   expect(completionRequests).toBe(0);
 });
+
+test("atualiza a consulta após concluir com sucesso o cadastro da dupla", async ({ page }) => {
+  const initialLookup = {
+    categoria: "Dupla Teste",
+    pagamento: "PENDENTE",
+    statusInscricao: "PENDENTE",
+    dupla: true,
+    precisaCompletarCadastro: true,
+    aguardandoPagamentoAtleta1: false,
+    atletas: [{ nome: "Atleta Responsável", numeroInscricao: "991-1" }, { nome: "Atleta Parceiro", numeroInscricao: "991-2" }],
+    documentosObrigatorios: []
+  };
+  const completedLookup = {
+    ...initialLookup,
+    precisaCompletarCadastro: false,
+    duplaCompleta: true,
+    atletas: [
+      { nome: "Atleta Responsável", numeroInscricao: "991-1" },
+      { nome: "Atleta Parceiro", numeroInscricao: "991-2" }
+    ]
+  };
+  await mockApi(page, { lookupData: initialLookup });
+
+  let lookupRequests = 0;
+  await page.route(API + "/public/registration-lookup", async route => {
+    lookupRequests += 1;
+    return route.fulfill({ json: { sucesso: true, dados: lookupRequests === 1 ? initialLookup : completedLookup } });
+  });
+  let completionRequests = 0;
+  await page.route(API + "/public/registration-complete", async route => {
+    completionRequests += 1;
+    return route.fulfill({ json: { sucesso: true, mensagem: "Cadastro concluído com sucesso." } });
+  });
+
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  const form = page.locator("#completePairAthleteForm");
+  await expect(form).toBeVisible();
+  await form.locator('[name="nome"]').fill("Atleta Parceiro");
+  await form.locator('[name="dataNascimento"]').fill("1995-04-20");
+  await form.locator('[name="sexo"]').selectOption("Masculino");
+  await form.locator('[name="telefone"]').fill("(85) 99999-1111");
+  await form.locator('[name="email"]').fill("atleta2@example.com");
+  await form.locator('[name="estado"]').selectOption("CE");
+  await form.locator('[name="cidade"]').selectOption("Itaitinga");
+  await form.locator('button[type="submit"]').click();
+
+  await expect.poll(() => completionRequests).toBe(1);
+  await expect.poll(() => lookupRequests).toBe(2);
+  await expect(page.locator("#lookupResult")).toContainText("Cadastro concluído com sucesso");
+  await expect(page.locator("#completePairAthleteForm")).toHaveCount(0);
+  await expect(page.locator("#lookupResult")).toContainText("Inscrição localizada");
+});
