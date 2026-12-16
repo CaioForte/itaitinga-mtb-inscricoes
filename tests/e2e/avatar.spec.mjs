@@ -147,3 +147,50 @@ test("informa quando não consegue abrir uma imagem corrompida", async ({ page }
   await expect(page.locator("#avatarZoom")).toBeDisabled();
   await expect(page.locator("#btnDownloadAvatar")).toBeDisabled();
 });
+
+test("atualiza a arte quando nome, equipe e categoria são alterados", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+
+  const canvas = page.locator("#avatarCanvas");
+  const initial = await canvas.evaluate(element => element.toDataURL("image/png"));
+
+  await page.locator("#avatarName").fill("Atleta de Teste");
+  const withName = await canvas.evaluate(element => element.toDataURL("image/png"));
+  expect(withName).not.toBe(initial);
+
+  await page.locator("#avatarTeam").fill("Equipe MTB");
+  const withTeam = await canvas.evaluate(element => element.toDataURL("image/png"));
+  expect(withTeam).not.toBe(withName);
+
+  await page.locator("#avatarCategory").selectOption({ label: "Sport Feminino" });
+  const withCategory = await canvas.evaluate(element => element.toDataURL("image/png"));
+  expect(withCategory).not.toBe(withTeam);
+});
+
+test("substituir a foto reinicia zoom e enquadramento", async ({ page }) => {
+  await prepareAvatar(page);
+  const photoInput = page.locator("#avatarPhoto");
+  await photoInput.setInputFiles(await createPhotoFile(page));
+
+  const zoom = page.locator("#avatarZoom");
+  await expect(zoom).toBeEnabled();
+  await zoom.evaluate(element => {
+    element.value = "1.4";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(zoom).toHaveValue("1.4");
+
+  const canvas = page.locator("#avatarCanvas");
+  const beforeReplacement = await canvas.evaluate(element => element.toDataURL("image/png"));
+  await photoInput.setInputFiles({
+    name: "segunda-foto.png",
+    mimeType: "image/png",
+    buffer: await createPhotoFile(page).then(file => file.buffer)
+  });
+
+  await expect(zoom).toHaveValue("1");
+  await expect(page.locator("#avatarMessage")).toContainText("Foto carregada");
+  const afterReplacement = await canvas.evaluate(element => element.toDataURL("image/png"));
+  expect(afterReplacement).not.toBe(beforeReplacement);
+});
