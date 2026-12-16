@@ -1323,3 +1323,44 @@ test("permite tentar novamente ao falhar a conclusão do cadastro da dupla", asy
   await expect(page.locator("#lookupResult #completePairAthleteForm")).toBeVisible();
 });
 
+test("impede concluir o cadastro da dupla sem anexar documento obrigatório", async ({ page }) => {
+  await mockApi(page, {
+    lookupData: {
+      categoria: "Dupla Teste",
+      pagamento: "PENDENTE",
+      statusInscricao: "PENDENTE",
+      dupla: true,
+      precisaCompletarCadastro: true,
+      aguardandoPagamentoAtleta1: false,
+      atletas: [{ nome: "Atleta Responsável", numeroInscricao: "990-1" }, { nome: "Atleta Parceiro", numeroInscricao: "990-2" }],
+      documentosObrigatorios: ["RG"]
+    }
+  });
+
+  let completionRequests = 0;
+  await page.route(API + "/public/registration-complete", async route => {
+    completionRequests += 1;
+    return route.fulfill({ json: { sucesso: true, mensagem: "Cadastro concluído." } });
+  });
+
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  const form = page.locator("#completePairAthleteForm");
+  await expect(form).toBeVisible();
+  await form.locator('[name="nome"]').fill("Atleta Parceiro");
+  await form.locator('[name="dataNascimento"]').fill("1995-04-20");
+  await form.locator('[name="sexo"]').selectOption("Masculino");
+  await form.locator('[name="telefone"]').fill("(85) 99999-1111");
+  await form.locator('[name="email"]').fill("atleta2@example.com");
+  await form.locator('[name="estado"]').selectOption("CE");
+  await form.locator('[name="cidade"]').selectOption("Itaitinga");
+
+  const documentInput = form.locator('[data-complete-document="RG"]');
+  await expect(documentInput).toHaveAttribute("required", "");
+  await form.locator('button[type="submit"]').click();
+
+  await expect(documentInput).toBeFocused();
+  expect(completionRequests).toBe(0);
+});
