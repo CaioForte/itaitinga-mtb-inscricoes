@@ -2110,3 +2110,37 @@ test("Atleta 2 não recebe novo pedido de pagamento quando a dupla já foi paga 
   await expect(result.locator('[data-lookup-payment-option]')).toHaveCount(0);
 });
 
+
+
+test("Atleta 2 não recebe nova cobrança quando sua parte da dupla já foi paga", async ({ page }) => {
+  await mockApi(page, {
+    lookupData: {
+      categoria: "Dupla Teste",
+      pagamento: "PAGO",
+      statusInscricao: "PENDENTE",
+      dupla: true,
+      isAtleta2: true,
+      duplaCompleta: false,
+      pagamentoIndividual: true,
+      opcaoPagamentoSelecionada: "PARTE",
+      checkoutUrl: "https://checkout.infinitepay.io/parte-ja-paga",
+      atletas: [
+        { nome: "Atleta Responsável", numeroInscricao: "801-1", numeroPlaca: "1201" },
+        { nome: "Atleta Parceiro", numeroInscricao: "801-2", numeroPlaca: "1202" }
+      ],
+      documentosObrigatorios: []
+    }
+  });
+
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  const result = page.locator("#lookupResult");
+  await expect(result).toContainText("Inscrição localizada");
+  await expect(result).toContainText("Pagamento confirmado");
+  await expect(result).toContainText("Sua parte do pagamento está confirmada. Obrigado!");
+  await expect(result.locator('a[href*="infinitepay"]')).toHaveCount(0);
+  await expect(result.getByRole("link", { name: /pagar/i })).toHaveCount(0);
+  await expect(result.locator('[data-lookup-payment-option]')).toHaveCount(0);
+});
