@@ -1896,3 +1896,29 @@ for (const [description, checkoutUrl] of [
     await expect(result).toContainText("link de pagamento ainda não está disponível");
   });
 }
+
+
+test("bloqueia checkout cujo domínio possui ponto final", async ({ page }) => {
+  await mockApi(page, {
+    registrationResponse: {
+      numeroInscricao: "TESTE-CHECKOUT-PONTO-FINAL",
+      categoria: "Categoria Individual Teste",
+      valor: 120,
+      statusInscricao: "PENDENTE",
+      checkoutUrl: "https://checkout.infinitepay.io./pagamento",
+      orderNsu: "ORDER-CHECKOUT-PONTO-FINAL",
+      atletas: [{ nome: "Atleta Teste Automatizado" }],
+      dupla: false
+    }
+  });
+  await page.goto("/");
+  await preencherAtletaIndividual(page);
+  await page.locator("#btnToStep2").click();
+  await expect(page.locator("#step2")).toHaveClass(/active/);
+  await page.locator("#acceptTerms").check();
+  await page.locator("#btnConfirmRegistration").click();
+
+  await expect(page.locator("#step3")).toHaveClass(/active/);
+  await expect(page.locator("#paymentActionsArea")).toContainText("checkout válido");
+  await expect(page.locator("#btnProceedInfinitePay")).toHaveCount(0);
+});
