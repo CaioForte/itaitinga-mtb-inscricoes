@@ -1731,3 +1731,49 @@ test("permite tentar novamente o pagamento da dupla pela consulta após falha de
   await expect.poll(() => paymentRequests).toBe(2);
   await expect(result.locator('a[href="https://checkout.infinitepay.io/dupla-rede-teste"]')).toBeVisible();
 });
+
+
+test("bloqueia solicitações duplicadas ao gerar o pagamento da dupla", async ({ page }) => {
+  await mockApi(page, {
+    lookupData: {
+      categoria: "Dupla Teste",
+      pagamento: "PENDENTE",
+      statusInscricao: "PENDENTE",
+      periodoInscricaoAberto: true,
+      dupla: true,
+      atletaConsultadoId: 9880,
+      valorTotalDupla: 240,
+      atletas: [
+        { nome: "Atleta Responsável", numeroInscricao: "404-1", numeroPlaca: "809" },
+        { nome: "Atleta Parceiro", numeroInscricao: "404-2", numeroPlaca: "810" }
+      ],
+      documentosObrigatorios: []
+    }
+  });
+
+  let paymentRequests = 0;
+  await page.route(API + "/public/registration-payment-option", async route => {
+    paymentRequests += 1;
+    await new Promise(resolve => setTimeout(resolve, 500));
+    return route.fulfill({ json: { sucesso: true, dados: {
+      checkoutUrl: "https://checkout.infinitepay.io/dupla-sem-duplicidade",
+      valor: 240
+    } } });
+  });
+
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  const result = page.locator("#lookupResult");
+  const integral = result.locator('[data-lookup-payment-option="INTEGRAL"]');
+  const parte = result.locator('[data-lookup-payment-option="PARTE"]');
+  await expect(integral).toBeVisible();
+  await integral.click();
+
+  await expect(integral).toBeDisabled();
+  await expect(parte).toBeDisabled();
+  await expect.poll(() => paymentRequests).toBe(1);
+  await expect(result.locator('a[href="https://checkout.infinitepay.io/dupla-sem-duplicidade"]')).toBeVisible();
+  expect(paymentRequests).toBe(1);
+});
