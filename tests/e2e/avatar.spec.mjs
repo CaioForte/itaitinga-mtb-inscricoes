@@ -16,7 +16,7 @@ async function prepareAvatar(page) {
 }
 
 async function createPhotoFile(page, width = 600, height = 400) {
-  const dataUrl = await page.evaluate(() => {
+  const dataUrl = await page.evaluate(({ width, height }) => {
     const source = document.createElement("canvas");
     source.width = width;
     source.height = height;
@@ -32,7 +32,7 @@ async function createPhotoFile(page, width = 600, height = 400) {
     context.fillStyle = "#000";
     context.fillRect(420, 220, 140, 140);
     return source.toDataURL("image/png");
-  });
+  }, { width, height });
   return {
     name: "foto-teste.png",
     mimeType: "image/png",
