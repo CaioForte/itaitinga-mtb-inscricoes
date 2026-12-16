@@ -909,3 +909,37 @@ test("bloqueia URLs perigosas nos links e imagens dos percursos e preserva texto
   await expect(card.locator('a[href^="javascript:"]')).toHaveCount(0);
   await expect(card.getByText("Ver mapa do percurso")).toHaveCount(0);
 });
+
+test("bloqueia URLs perigosas nos links do mapa e grupo de WhatsApp do evento", async ({ page }) => {
+  await mockApi(page, { event: {
+    event_date: "2027-11-21",
+    start_date: "2020-01-01 00:00",
+    registration_end_date: "2099-12-31 23:59",
+    maps_url: "javascript:alert(1)",
+    whatsapp_group_url: "data:text/html,<script>alert(1)</script>"
+  } });
+  await page.goto("/");
+
+  const mapsLink = page.locator("#eventMapsLink");
+  const whatsappLink = page.locator("#eventWhatsappGroupLink");
+  await expect(mapsLink).toBeHidden();
+  await expect(mapsLink).not.toHaveAttribute("href");
+  await expect(whatsappLink).toBeHidden();
+  await expect(whatsappLink).not.toHaveAttribute("href");
+});
+
+test("mantém links HTTPS válidos do mapa e grupo de WhatsApp do evento", async ({ page }) => {
+  await mockApi(page, { event: {
+    event_date: "2027-11-21",
+    start_date: "2020-01-01 00:00",
+    registration_end_date: "2099-12-31 23:59",
+    maps_url: "https://maps.google.com/?q=Itaitinga",
+    whatsapp_group_url: "https://chat.whatsapp.com/grupo-teste"
+  } });
+  await page.goto("/");
+
+  await expect(page.locator("#eventMapsLink")).toBeVisible();
+  await expect(page.locator("#eventMapsLink")).toHaveAttribute("href", "https://maps.google.com/?q=Itaitinga");
+  await expect(page.locator("#eventWhatsappGroupLink")).toBeVisible();
+  await expect(page.locator("#eventWhatsappGroupLink")).toHaveAttribute("href", "https://chat.whatsapp.com/grupo-teste");
+});
