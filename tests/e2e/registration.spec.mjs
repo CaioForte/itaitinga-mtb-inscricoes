@@ -1981,7 +1981,7 @@ test("remove o acesso ao checkout quando o prazo de inscrição termina", async 
   await expect(page.locator("#btnProceedInfinitePay")).toBeVisible();
   expect(registrations).toHaveLength(1);
 
-  await page.clock.fastForward("61 minutes");
+  await page.clock.fastForward("01:01:00");
 
   await expect(page.locator("#btnProceedInfinitePay")).toHaveCount(0);
   await expect(page.locator("#paymentActionsArea")).toContainText("O período de inscrições foi encerrado");
