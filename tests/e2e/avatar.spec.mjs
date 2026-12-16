@@ -859,6 +859,6 @@ test("respeita o limite de 42 caracteres ao preencher o nome do atleta", async (
   const downloadPromise = page.waitForEvent("download");
   await page.locator("#btnDownloadAvatar").click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-de-mountain-bike-itaitinga.jpg");
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-de-mountain-bike-itaitinga-2027-com.jpg");
   expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
 });
