@@ -480,3 +480,33 @@ test("permite baixar o avatar após recuperar de um arquivo inválido", async ({
   expect(bytes[1]).toBe(0xd8);
   expect(readJpegDimensions(bytes)).toEqual({ width: 1080, height: 1920 });
 });
+
+test("alterar o zoom após recuperar de upload inválido atualiza a prévia", async ({ page }) => {
+  await prepareAvatar(page);
+  const photoInput = page.locator("#avatarPhoto");
+
+  await photoInput.setInputFiles({
+    name: "arquivo-invalido.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("não é uma imagem")
+  });
+  await expect(page.locator("#avatarMessage")).toContainText("Escolha uma imagem JPG, PNG ou WEBP");
+
+  await photoInput.setInputFiles(await createPhotoFile(page));
+  await expect(page.locator("#avatarMessage")).toContainText("Foto carregada");
+
+  const zoom = page.locator("#avatarZoom");
+  const canvas = page.locator("#avatarCanvas");
+  await expect(zoom).toBeEnabled();
+  const before = await canvas.evaluate(element => element.toDataURL("image/png"));
+
+  await zoom.evaluate(element => {
+    element.value = "1.25";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+
+  await expect(zoom).toHaveValue("1.25");
+  const after = await canvas.evaluate(element => element.toDataURL("image/png"));
+  expect(after).not.toBe(before);
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+});
