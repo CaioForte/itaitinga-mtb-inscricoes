@@ -1865,3 +1865,34 @@ for (const [description, checkoutUrl] of [
     await expect(page.locator("#btnProceedInfinitePay")).toHaveCount(0);
   });
 }
+
+
+for (const [description, checkoutUrl] of [
+  ["com credenciais embutidas", "https://usuario:senha@checkout.infinitepay.io/pagamento"],
+  ["com porta alternativa", "https://checkout.infinitepay.io:8443/pagamento"]
+]) {
+  test(`não exibe checkout salvo na consulta ${description}`, async ({ page }) => {
+    await mockApi(page, {
+      lookupData: {
+        categoria: "Categoria Teste",
+        pagamento: "PENDENTE",
+        statusInscricao: "PENDENTE",
+        periodoInscricaoAberto: true,
+        dupla: false,
+        checkoutUrl,
+        atletas: [{ nome: "Atleta de Teste", numeroInscricao: "305-1", numeroPlaca: "706" }],
+        documentosObrigatorios: []
+      }
+    });
+    await page.goto("/");
+    await page.locator("#lookupInput").fill(cpfValido);
+    await page.locator("#lookupForm button[type='submit']").click();
+
+    const result = page.locator("#lookupResult");
+    await expect(result).toContainText("Inscrição localizada");
+    await expect(result).toContainText("Pagamento pendente");
+    await expect(result.locator('a[href*="infinitepay"]')).toHaveCount(0);
+    await expect(result.getByRole("link", { name: /pagar inscrição/i })).toHaveCount(0);
+    await expect(result).toContainText("link de pagamento ainda não está disponível");
+  });
+}
