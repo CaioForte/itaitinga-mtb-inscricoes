@@ -677,6 +677,8 @@ test("impede inscrição em dupla quando os dois atletas informam o mesmo CPF", 
     }]
   });
   await page.goto("/");
+  await expect(page.locator('#categorySelect option[value="categoria-dupla-cpf"]')).toHaveCount(1);
+  await expect(page.locator("#categorySelect")).toBeEnabled();
   await page.locator("#categorySelect").selectOption("categoria-dupla-cpf");
   await page.locator("#a1Nome").fill("Atleta Responsável");
   await page.locator("#a1Cpf").fill(cpfValido);
