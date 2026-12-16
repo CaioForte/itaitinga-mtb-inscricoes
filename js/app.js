@@ -902,6 +902,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       box.querySelectorAll("[data-lookup-payment-option]").forEach(button=>{
         button.addEventListener("click",async()=>{
           const optionButtons=Array.from(box.querySelectorAll("[data-lookup-payment-option]"));
+          if(optionButtons.some(item=>item.disabled))return;
           optionButtons.forEach(item=>item.disabled=true);
           const area=box.querySelector(".lookup-payment-options");
           const option=button.dataset.lookupPaymentOption;
