@@ -385,6 +385,31 @@ test("permite tentar novamente a inscrição individual após falha temporária 
 });
 
 
+test("trata resposta JSON inválida no envio e mantém a opção de tentar novamente", async ({ page }) => {
+  await mockApi(page);
+  let attempts = 0;
+  await page.route(API + "/public/registrations", async route => {
+    attempts++;
+    return route.fulfill({
+      status: 200,
+      contentType: "application/json",
+      body: "{ resposta inválida"
+    });
+  });
+
+  await page.goto("/");
+  await preencherAtletaIndividual(page);
+  await page.locator("#btnToStep2").click();
+  await expect(page.locator("#step2")).toHaveClass(/active/);
+  await page.locator("#acceptTerms").check();
+  await page.locator("#btnConfirmRegistration").click();
+
+  await expect(page.locator("#step2Error")).toContainText("Não foi possível registrar a inscrição.");
+  await expect(page.locator("#btnConfirmRegistration")).toBeEnabled();
+  await expect(page.locator("#step3")).not.toHaveClass(/active/);
+  expect(attempts).toBe(1);
+});
+
 test("inscrição em dupla valida os dois CPFs e envia os dois atletas", async ({ page }) => {
   const duoCategory = {
     id: "categoria-dupla-teste",
