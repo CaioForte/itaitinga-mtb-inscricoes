@@ -460,6 +460,7 @@ test("inscrição em dupla valida os dois CPFs e envia os dois atletas", async (
     }
   });
   await page.goto("/");
+  await expect(page.locator("#a1Estado option[value=\"CE\"]")).toHaveCount(1);
   await page.locator("#categorySelect").selectOption("categoria-dupla-teste");
   await expect(page.locator("#athlete2Fieldset")).not.toHaveClass(/hidden/);
   await page.locator("#a1Nome").fill("Atleta Responsável");
