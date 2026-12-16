@@ -300,8 +300,11 @@
     });
   }
 
+  let cityRequestSequence = 0;
+
   async function carregarCidades(atleta, uf) {
     const select = $("a"+atleta+"Cidade");
+    const requestId = ++cityRequestSequence;
     select.disabled = true;
     select.innerHTML = '<option value="">Carregando cidades...</option>';
     if (!uf) {
@@ -312,11 +315,13 @@
       const r = await fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados/"+encodeURIComponent(uf)+"/municipios");
       if (!r.ok) throw new Error("Falha ao consultar cidades.");
       const cities = await r.json();
+      if (requestId !== cityRequestSequence) return;
       cities.sort((a,b) => a.nome.localeCompare(b.nome,"pt-BR"));
       select.innerHTML = '<option value="">Selecione a cidade</option>' +
         cities.map(c => `<option value="${escapeHTML(c.nome)}">${escapeHTML(c.nome)}</option>`).join("");
       select.disabled = false;
     } catch (e) {
+      if (requestId !== cityRequestSequence) return;
       select.innerHTML = '<option value="">Não foi possível carregar as cidades</option>';
       select.disabled = true;
       throw e;
@@ -931,8 +936,10 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         }catch(error){
           estadoSelect.innerHTML='<option value="">Selecione o estado</option>'+fallbackEstados.map(e=>'<option value="'+e.sigla+'">'+e.sigla+'</option>').join("");
         }
+        let pairCityRequestId=0;
         estadoSelect.addEventListener("change",async()=>{
           const uf=estadoSelect.value;
+          const requestId=++pairCityRequestId;
           cidadeSelect.disabled=true;
           cidadeSelect.innerHTML=uf?'<option value="">Carregando cidades...</option>':'<option value="">Selecione primeiro o estado</option>';
           if(!uf)return;
@@ -940,10 +947,12 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             const response=await fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados/"+encodeURIComponent(uf)+"/municipios");
             if(!response.ok)throw new Error("Falha ao carregar cidades");
             const cidades=await response.json();
+            if(requestId!==pairCityRequestId)return;
             cidades.sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
             cidadeSelect.innerHTML='<option value="">Selecione a cidade</option>'+cidades.map(c=>'<option value="'+escapeHTML(c.nome)+'">'+escapeHTML(c.nome)+'</option>').join("");
             cidadeSelect.disabled=false;
           }catch(error){
+            if(requestId!==pairCityRequestId)return;
             cidadeSelect.innerHTML='<option value="">Não foi possível carregar as cidades. Tente selecionar o estado novamente.</option>';
             cidadeSelect.disabled=true;
           }
