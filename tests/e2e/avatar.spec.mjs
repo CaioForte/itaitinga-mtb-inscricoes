@@ -692,3 +692,36 @@ test("preserva foto e zoom ao editar o nome da equipe repetidamente", async ({ p
   expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta.jpg");
   expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
 });
+
+test("preserva foto e zoom ao alternar entre nome e equipe", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+
+  const zoom = page.locator("#avatarZoom");
+  const canvas = page.locator("#avatarCanvas");
+  await zoom.evaluate(element => {
+    element.value = "1.15";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(zoom).toHaveValue("1.15");
+
+  const initial = await canvas.evaluate(element => element.toDataURL("image/png"));
+  await page.locator("#avatarName").fill("Atleta Alternado");
+  const afterName = await canvas.evaluate(element => element.toDataURL("image/png"));
+  await page.locator("#avatarTeam").fill("Equipe Alternada");
+  const afterTeam = await canvas.evaluate(element => element.toDataURL("image/png"));
+  await page.locator("#avatarName").fill("Atleta Final");
+  const afterFinalName = await canvas.evaluate(element => element.toDataURL("image/png"));
+
+  expect(afterName).not.toBe(initial);
+  expect(afterTeam).not.toBe(afterName);
+  expect(afterFinalName).not.toBe(afterTeam);
+  await expect(zoom).toHaveValue("1.15");
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-final.jpg");
+  expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
+});
