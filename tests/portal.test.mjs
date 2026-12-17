@@ -17,14 +17,15 @@ test("página pública contém as etapas e campos essenciais da inscrição", as
   const html = await read("../index.html");
   for (const id of [
     "registrationForm", "categorySelect", "a1Nome", "a1Cpf",
-    "btnToStep2", "step2", "acceptTerms", "btnConfirmRegistration",
-    "step3", "btnProceedInfinitePay", "lookupForm", "lookupInput"
+    "btnToStep2", "step2", "acceptTerms", "acceptPrivacyPolicy",
+    "btnConfirmRegistration", "step3", "btnProceedInfinitePay", "lookupForm", "lookupInput"
   ]) {
     assert.ok(html.includes(`id="${id}"`), `Elemento ausente: ${id}`);
   }
   assert.match(html, /\.\/js\/config\.js/);
   assert.match(html, /\.\/js\/storage\.js/);
   assert.match(html, /\.\/js\/app\.js/);
+  assert.match(html, /\.\/privacidade\.html/);
 });
 
 test("portal usa endpoints públicos para dados, inscrição e consulta", async () => {
@@ -41,12 +42,17 @@ test("portal usa endpoints públicos para dados, inscrição e consulta", async 
   assert.ok(app.includes('url.hostname.toLowerCase() === "checkout.infinitepay.io"'), "Restrição de domínio exato da InfinitePay não encontrada");
   assert.ok(app.includes('url.protocol === "https:"'), "Validação de HTTPS do checkout não encontrada");
 });
-test("storage envia inscrição somente pelo endpoint público e mapeia a resposta", async () => {
+
+test("storage envia inscrição somente pelo endpoint público, inclui Turnstile e mapeia a resposta", async () => {
   const source = await read("../js/storage.js");
   const calls = [];
   const context = {
     window: {
-      MTB_CONFIG: { API_BASE_URL: "https://api-teste.example/" }
+      MTB_CONFIG: { API_BASE_URL: "https://api-teste.example/" },
+      MTBProtection: { getToken: async id => {
+        assert.equal(id, "turnstileRegistration");
+        return "token-turnstile-teste";
+      }}
     },
     fetch: async (url, options) => {
       calls.push({ url, options });
@@ -74,7 +80,7 @@ test("storage envia inscrição somente pelo endpoint público e mapeia a respos
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, "https://api-teste.example/public/registrations");
   assert.equal(calls[0].options.method, "POST");
-  assert.deepEqual(JSON.parse(calls[0].options.body), payload);
+  assert.deepEqual(JSON.parse(calls[0].options.body), {...payload, turnstileToken: "token-turnstile-teste"});
   assert.equal(result.protocol, "TESTE-001");
   assert.equal(result.amount, 120);
   assert.equal(result.status, "PENDENTE");
@@ -84,7 +90,10 @@ test("storage envia inscrição somente pelo endpoint público e mapeia a respos
 test("storage rejeita respostas de erro sem considerar a inscrição criada", async () => {
   const source = await read("../js/storage.js");
   const context = {
-    window: { MTB_CONFIG: { API_BASE_URL: "https://api-teste.example" } },
+    window: {
+      MTB_CONFIG: { API_BASE_URL: "https://api-teste.example" },
+      MTBProtection: { getToken: async () => "token-turnstile-teste" }
+    },
     fetch: async () => ({
       ok: false,
       json: async () => ({ sucesso: false, mensagem: "Falha simulada" })
@@ -97,8 +106,16 @@ test("storage rejeita respostas de erro sem considerar a inscrição criada", as
   );
 });
 
-test("consulta de inscrição envia CPF e evento para a API pública", async () => {
+test("consulta de inscrição envia CPF, evento e token Turnstile para a API pública", async () => {
   const app = await read("../js/app.js");
   assert.match(app, /registration-lookup/);
-  assert.match(app, /JSON\.stringify\(\{evento:cfg\.EVENT_ID,cpf\}\)/);
+  assert.match(app, /JSON\.stringify\(\{evento:cfg\.EVENT_ID,cpf,turnstileToken:await window\.MTBProtection\.getToken\("turnstileLookup"\)\}\)/);
+});
+
+test("política exige ciência separada do regulamento e registra a versão vigente", async () => {
+  const app = await read("../js/app.js");
+  assert.match(app, /acceptPrivacyPolicy/);
+  assert.match(app, /PRIVACY_POLICY_VERSION = "2026-12-17-v1"/);
+  assert.match(app, /privacyPolicyAccepted:true,privacyPolicyVersion:PRIVACY_POLICY_VERSION/);
+  assert.match(app, /privacyPolicyAccepted/);
 });
