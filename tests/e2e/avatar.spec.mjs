@@ -1343,3 +1343,28 @@ test("editar nome, equipe e categoria mantém o zoom e permite exportar o avatar
   expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-depois.jpg");
   expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
 });
+
+test("teclado não ultrapassa os limites mínimo e máximo do zoom", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+
+  const zoom = page.locator("#avatarZoom");
+  await expect(zoom).toBeEnabled();
+  await zoom.focus();
+
+  await zoom.evaluate(element => {
+    element.value = element.min;
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(zoom).toHaveValue("0.5");
+  await page.keyboard.press("ArrowLeft");
+  await expect(zoom).toHaveValue("0.5");
+
+  await zoom.evaluate(element => {
+    element.value = element.max;
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(zoom).toHaveValue("1.5");
+  await page.keyboard.press("ArrowRight");
+  await expect(zoom).toHaveValue("1.5");
+});
