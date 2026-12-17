@@ -1143,3 +1143,37 @@ test("cancelar a seleção de foto sem arquivo mantém o estado inicial do avata
   await expect(page.locator("#avatarCanvas")).toHaveJSProperty("width", 1080);
   await expect(page.locator("#avatarCanvas")).toHaveJSProperty("height", 1920);
 });
+
+test("aceita imagem JPEG e permite exportar o avatar", async ({ page }) => {
+  await prepareAvatar(page);
+  const dataUrl = await page.evaluate(() => {
+    const source = document.createElement("canvas");
+    source.width = 640;
+    source.height = 480;
+    const context = source.getContext("2d");
+    context.fillStyle = "#2874a6";
+    context.fillRect(0, 0, source.width, source.height);
+    context.fillStyle = "#f1c40f";
+    context.fillRect(120, 80, 300, 260);
+    return source.toDataURL("image/jpeg", 0.9);
+  });
+  expect(dataUrl.startsWith("data:image/jpeg")).toBeTruthy();
+
+  await page.locator("#avatarPhoto").setInputFiles({
+    name: "foto-teste.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.from(dataUrl.split(",")[1], "base64")
+  });
+
+  await expect(page.locator("#avatarMessage")).toContainText("Foto carregada");
+  await expect(page.locator("#avatarZoom")).toBeEnabled();
+  await expect(page.locator("#avatarZoom")).toHaveValue("1");
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+  await expect(page.locator("#avatarEmpty")).toBeHidden();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta.jpg");
+  expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
+});
