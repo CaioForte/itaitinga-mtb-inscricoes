@@ -4,6 +4,25 @@ const API = "https://itaitinga-mtb-api.itaitingamtbrace.workers.dev";
 const cpfValido = "529.982.247-25";
 
 async function mockApi(page, options = {}) {
+  // Turnstile é simulado somente no navegador de testes; a proteção real permanece ativa no site.
+  await page.addInitScript(() => {
+    let nextWidgetId = 1;
+    const widgets = new Map();
+    window.turnstile = {
+      render(_container, config) {
+        const id = nextWidgetId++;
+        widgets.set(id, config);
+        return id;
+      },
+      reset() {},
+      execute(id) {
+        const config = widgets.get(id);
+        queueMicrotask(() => config?.callback?.("playwright-turnstile-test-token"));
+      }
+    };
+  });
+  await page.route("https://challenges.cloudflare.com/**", route => route.abort());
+
   const registrations = [];
   await page.route(API + "/**", async route => {
     const url = new URL(route.request().url());
