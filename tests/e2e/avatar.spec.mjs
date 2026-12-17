@@ -1044,3 +1044,31 @@ test("formato inválido rejeitado preserva zoom e dados do avatar existente", as
   expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-consistente.jpg");
   expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
 });
+
+
+test("permite carregar e exportar foto válida após rejeitar imagem corrompida", async ({ page }) => {
+  await prepareAvatar(page);
+  const photoInput = page.locator("#avatarPhoto");
+
+  await photoInput.setInputFiles({
+    name: "imagem-danificada.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("conteúdo inválido que não pode ser decodificado")
+  });
+  await expect(page.locator("#avatarMessage")).toContainText("Não foi possível abrir essa imagem.");
+  await expect(page.locator("#avatarZoom")).toBeDisabled();
+  await expect(page.locator("#btnDownloadAvatar")).toBeDisabled();
+
+  await photoInput.setInputFiles(await createPhotoFile(page));
+  await expect(page.locator("#avatarMessage")).toContainText("Foto carregada");
+  await expect(page.locator("#avatarZoom")).toBeEnabled();
+  await expect(page.locator("#avatarZoom")).toHaveValue("1");
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+  await expect(page.locator("#avatarEmpty")).toBeHidden();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta.jpg");
+  expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
+});
