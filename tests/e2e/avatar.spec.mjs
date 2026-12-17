@@ -1220,3 +1220,25 @@ test("mantém o gerador de avatar utilizável quando as categorias não podem se
   expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-offline.jpg");
   expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
 });
+
+test("permite ajustar o zoom pelo teclado e atualiza a prévia", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+
+  const zoom = page.locator("#avatarZoom");
+  const canvas = page.locator("#avatarCanvas");
+  await expect(zoom).toBeEnabled();
+  await zoom.focus();
+
+  const before = await canvas.evaluate(element => element.toDataURL("image/png"));
+  await page.keyboard.press("ArrowRight");
+
+  await expect(zoom).toHaveValue("1.01");
+  const afterIncrease = await canvas.evaluate(element => element.toDataURL("image/png"));
+  expect(afterIncrease).not.toBe(before);
+
+  await page.keyboard.press("ArrowLeft");
+  await expect(zoom).toHaveValue("1");
+  const afterDecrease = await canvas.evaluate(element => element.toDataURL("image/png"));
+  expect(afterDecrease).toBe(before);
+});
