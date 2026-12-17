@@ -1467,3 +1467,36 @@ test("permite criar e exportar avatar quando a API retorna lista vazia de catego
   });
 });
 
+test("recupera de resposta JSON inválida da API e mantém a exportação do avatar disponível", async ({ page }) => {
+  await page.route("**/public/categories**", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: "{ resposta inválida"
+  }));
+
+  await page.goto("/avatar.html");
+  await expect(page.locator("#avatarCategory")).toContainText(
+    "Categorias indisponíveis"
+  );
+  await expect(page.locator("#avatarCategoryStatus")).toContainText(
+    "Não foi possível consultar as categorias no momento."
+  );
+
+  await page.locator("#avatarName").fill("Atleta resposta inválida");
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+  await expect(page.locator("#avatarMessage")).toContainText("Foto carregada");
+  await expect(page.locator("#avatarZoom")).toBeEnabled();
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe(
+    "itaitinga-mtb-avatar-atleta-resposta-invalida.jpg"
+  );
+  expect(readJpegDimensions(await readDownload(download))).toEqual({
+    width: 1080,
+    height: 1920
+  });
+});
+
