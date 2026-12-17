@@ -1266,3 +1266,16 @@ test("botão inserir foto pode ser acionado pelo teclado", async ({ page }) => {
     "image/jpeg,image/png,image/webp"
   );
 });
+
+test("controles do avatar possuem rótulos acessíveis", async ({ page }) => {
+  await prepareAvatar(page);
+
+  await expect(page.getByLabel("Ajustar zoom")).toHaveAttribute("id", "avatarZoom");
+  await expect(page.getByRole("button", { name: "INSERIR FOTO" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "BAIXAR AVATAR" })).toBeDisabled();
+  await expect(page.getByRole("status")).toContainText("Escolha uma foto para começar.");
+  await expect(page.locator("#avatarCanvas")).toHaveAttribute(
+    "aria-label",
+    "Prévia do avatar do atleta"
+  );
+});
