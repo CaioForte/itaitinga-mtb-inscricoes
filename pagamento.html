@@ -47,6 +47,7 @@
       <div id="paymentFeedback" class="payment-feedback" role="status" aria-live="polite">
         Consultando seu pagamento...
       </div>
+      <div id="turnstilePayment" class="turnstile-container" aria-label="Verificação de segurança"></div>
       <button class="btn btn-primary btn-lg" id="paymentRetryButton" type="button" hidden>CONSULTAR NOVAMENTE</button>
 
       <div id="paymentDetails" class="payment-details" hidden></div>
@@ -55,6 +56,7 @@
       <a class="payment-back-link" href="./index.html">Voltar ao site do evento</a>
     </section>
   </main>
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
   <script src="./js/config.js"></script>
   <script src="./js/payment.js"></script>
 </body>
