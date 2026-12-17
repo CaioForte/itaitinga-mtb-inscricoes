@@ -1003,3 +1003,44 @@ test("imagem corrompida rejeitada preserva zoom e dados do avatar existente", as
   expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-protegido.jpg");
   expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
 });
+
+
+test("formato inválido rejeitado preserva zoom e dados do avatar existente", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarName").fill("Atleta Consistente");
+  await page.locator("#avatarTeam").fill("Equipe Persistente");
+  await page.locator("#avatarCategory").selectOption({ label: "Sport Feminino" });
+  const photoInput = page.locator("#avatarPhoto");
+  await photoInput.setInputFiles(await createPhotoFile(page));
+
+  const zoom = page.locator("#avatarZoom");
+  await zoom.evaluate(element => {
+    element.value = "1.25";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(zoom).toHaveValue("1.25");
+  const canvas = page.locator("#avatarCanvas");
+  const before = await canvas.evaluate(element => element.toDataURL("image/png"));
+
+  await photoInput.setInputFiles({
+    name: "arquivo-invalido.txt",
+    mimeType: "text/plain",
+    buffer: Buffer.from("este arquivo não é uma imagem")
+  });
+
+  await expect(page.locator("#avatarMessage")).toContainText("Escolha uma imagem JPG, PNG ou WEBP");
+  await expect(page.locator("#avatarName")).toHaveValue("Atleta Consistente");
+  await expect(page.locator("#avatarTeam")).toHaveValue("Equipe Persistente");
+  await expect(page.locator("#avatarCategory")).toHaveValue(
+    await page.locator("#avatarCategory option").filter({ hasText: "Sport Feminino" }).getAttribute("value")
+  );
+  await expect(zoom).toHaveValue("1.25");
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+  expect(await canvas.evaluate(element => element.toDataURL("image/png"))).toBe(before);
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-consistente.jpg");
+  expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
+});
