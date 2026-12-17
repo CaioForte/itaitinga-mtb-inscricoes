@@ -1500,3 +1500,38 @@ test("recupera de resposta JSON inválida da API e mantém a exportação do ava
   });
 });
 
+test("trata item inválido dentro da lista de categorias sem bloquear o avatar", async ({ page }) => {
+  await page.route("**/public/categories**", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      sucesso: true,
+      dados: { categorias: [{ name: "Sport Masculino" }, null] }
+    })
+  }));
+
+  await page.goto("/avatar.html");
+  await expect(page.locator("#avatarCategory")).toContainText(
+    "Categorias indisponíveis"
+  );
+  await expect(page.locator("#avatarCategoryStatus")).toContainText(
+    "Não foi possível consultar as categorias no momento."
+  );
+
+  await page.locator("#avatarName").fill("Atleta categoria inválida");
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+  await expect(page.locator("#avatarMessage")).toContainText("Foto carregada");
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe(
+    "itaitinga-mtb-avatar-atleta-categoria-invalida.jpg"
+  );
+  expect(readJpegDimensions(await readDownload(download))).toEqual({
+    width: 1080,
+    height: 1920
+  });
+});
+
