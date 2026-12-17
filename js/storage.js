@@ -9,7 +9,7 @@
       const response = await fetch(cfg.API_BASE_URL.replace(/\/$/,"") + "/public/registrations", {
         method:"POST",
         headers:{"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify(payload)
+        body:JSON.stringify({...payload,turnstileToken:await window.MTBProtection.getToken("turnstileRegistration")})
       });
       const result = await response.json().catch(()=>({}));
       if (!response.ok || !result.sucesso || !result.dados) {

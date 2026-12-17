@@ -407,6 +407,7 @@
                 </button>
               </div>
             </div>
+            <div id="turnstileRegistration" class="turnstile-container" aria-label="Verificação de segurança"></div>
           </form>
 
           <!-- Etapa 3: Confirmação e Pagamento (InfinitePay) -->
@@ -459,6 +460,7 @@
             required
           />
           <button type="submit" class="btn btn-primary">Consultar</button>
+          <div id="turnstileLookup" class="turnstile-container" aria-label="Verificação de segurança"></div>
         </form>
 
         <div class="lookup-hint">
@@ -510,6 +512,7 @@ Consulte a situação da sua inscrição utilizando o CPF informado no cadastro.
     </div>
   </div>
 
+  <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"></script>
   <script src="./js/config.js"></script>
   <script src="./js/storage.js"></script>
   <script src="./js/app.js?v=20261210-whatsapp-group-link-1"></script>

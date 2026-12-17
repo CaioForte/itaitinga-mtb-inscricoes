@@ -4,6 +4,59 @@
  */
 (async function () {
   const cfg = window.MTB_CONFIG;
+  const TURNSTILE_SITE_KEY = "0x4AAAAAAG0r0t1Deg7bPoxH";
+  const turnstileWidgets = new Map();
+  const turnstilePending = new Map();
+  window.MTBProtection = {
+    getToken(containerId) {
+      if (!window.turnstile) return Promise.reject(new Error("A verificação de segurança não carregou. Atualize a página e tente novamente."));
+      let widgetId = turnstileWidgets.get(containerId);
+      if (widgetId === undefined) {
+        const container = document.getElementById(containerId);
+        if (!container) return Promise.reject(new Error("Não foi possível iniciar a verificação de segurança."));
+        try {
+          widgetId = window.turnstile.render(container, {
+            sitekey: TURNSTILE_SITE_KEY,
+            action: "public_api",
+            execution: "execute",
+            appearance: "interaction-only",
+            callback(token) {
+              const pending = turnstilePending.get(containerId);
+              if (!pending) return;
+              turnstilePending.delete(containerId);
+              pending.resolve(token);
+            },
+            "error-callback"() {
+              const pending = turnstilePending.get(containerId);
+              if (!pending) return;
+              turnstilePending.delete(containerId);
+              pending.reject(new Error("Não foi possível concluir a verificação anti-robô. Tente novamente."));
+            },
+            "expired-callback"() {
+              const pending = turnstilePending.get(containerId);
+              if (!pending) return;
+              turnstilePending.delete(containerId);
+              pending.reject(new Error("A verificação de segurança expirou. Tente novamente."));
+            }
+          });
+          turnstileWidgets.set(containerId, widgetId);
+        } catch (error) {
+          return Promise.reject(new Error("Não foi possível iniciar a verificação de segurança."));
+        }
+      }
+      return new Promise((resolve, reject) => {
+        turnstilePending.set(containerId, {resolve, reject});
+        try {
+          window.turnstile.reset(widgetId);
+          window.turnstile.execute(widgetId);
+        } catch (error) {
+          turnstilePending.delete(containerId);
+          reject(new Error("Não foi possível executar a verificação de segurança."));
+        }
+      });
+    }
+  };
+
   const heroYear = document.getElementById("heroYear");
   const footerYear = document.getElementById("footerYear");
   let registrationOpensAt = null;
@@ -573,7 +626,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       const response=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-payment-option",{
         method:"POST",
         headers:{"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify({evento:cfg.EVENT_ID,id:lastCreatedRecord?.raw?.id,opcao})
+        body:JSON.stringify({evento:cfg.EVENT_ID,id:lastCreatedRecord?.raw?.id,opcao,turnstileToken:await window.MTBProtection.getToken("turnstileRegistration")})
       });
       const result=await response.json().catch(()=>({}));
       if(!response.ok||!result.sucesso||!result.dados?.checkoutUrl) throw new Error(result.mensagem||"Não foi possível gerar o link de pagamento.");
@@ -697,7 +750,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     const response = await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-check", {
       method:"POST",
       headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body:JSON.stringify({evento:cfg.EVENT_ID,cpf:String(cpf).replace(/\D/g,"")})
+      body:JSON.stringify({evento:cfg.EVENT_ID,cpf:String(cpf).replace(/\D/g,""),turnstileToken:await window.MTBProtection.getToken("turnstileRegistration")})
     });
     const result = await response.json().catch(()=>({}));
     if (!response.ok || !result.sucesso) throw new Error(result.mensagem || "Não foi possível verificar o CPF.");
@@ -808,7 +861,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       const response=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-lookup",{
         method:"POST",
         headers:{"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify({evento:cfg.EVENT_ID,cpf})
+        body:JSON.stringify({evento:cfg.EVENT_ID,cpf,turnstileToken:await window.MTBProtection.getToken("turnstileLookup")})
       });
       const result=await response.json();
       if (!response.ok || !result.sucesso || !result.dados) {
@@ -909,7 +962,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           try{
             const response=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-payment-option",{
               method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
-              body:JSON.stringify({evento:cfg.EVENT_ID,id:data.atletaConsultadoId,opcao:option})
+              body:JSON.stringify({evento:cfg.EVENT_ID,id:data.atletaConsultadoId,opcao:option,turnstileToken:await window.MTBProtection.getToken("turnstileLookup")})
             });
             const result=await response.json().catch(()=>({}));
             if(!response.ok||!result.sucesso||!result.dados?.checkoutUrl)throw new Error(result.mensagem||"Não foi possível gerar o link de pagamento.");
@@ -976,7 +1029,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             docs.push({tipo:input.dataset.completeDocument,nome:file.name,mimeType:file.type,arquivoBase64:await lerArquivo(file)});
           }
           const atleta={nome:fd.get("nome"),dataNascimento:fd.get("dataNascimento"),sexo:fd.get("sexo"),telefone:fd.get("telefone"),email:fd.get("email"),estado:fd.get("estado"),cidade:fd.get("cidade"),pcd:fd.get("pcd"),equipe:fd.get("equipe"),documentos:docs};
-          const resp=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-complete",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({evento:cfg.EVENT_ID,cpf,atleta})});
+          const resp=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-complete",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({evento:cfg.EVENT_ID,cpf,atleta,turnstileToken:await window.MTBProtection.getToken("turnstileLookup")})});
           const json=await resp.json().catch(()=>({}));
           if(!resp.ok||!json.sucesso)throw new Error(json.mensagem||"Não foi possível concluir o cadastro.");
           box.innerHTML=`<div class="result-card">${escapeHTML(json.mensagem||"Cadastro concluído com sucesso.")} Atualizando a consulta...</div>`;
