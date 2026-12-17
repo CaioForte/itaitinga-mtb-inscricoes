@@ -1187,6 +1187,5 @@ test("botão inserir foto abre seletor com os formatos de imagem permitidos", as
   ]);
 
   expect(chooser.isMultiple()).toBe(false);
-  const input = await chooser.element();
-  await expect(input).toHaveAttribute("accept", "image/jpeg,image/png,image/webp");
+  await expect(page.locator("#avatarPhoto")).toHaveAttribute("accept", "image/jpeg,image/png,image/webp");
 });
