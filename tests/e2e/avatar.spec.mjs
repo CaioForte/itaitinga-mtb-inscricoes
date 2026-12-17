@@ -1242,3 +1242,27 @@ test("permite ajustar o zoom pelo teclado e atualiza a prévia", async ({ page }
   const afterDecrease = await canvas.evaluate(element => element.toDataURL("image/png"));
   expect(afterDecrease).toBe(before);
 });
+
+test("botão inserir foto pode ser acionado pelo teclado", async ({ page }) => {
+  await prepareAvatar(page);
+
+  const button = page.getByRole("button", { name: "INSERIR FOTO" });
+  await expect(button).toBeVisible();
+  await button.focus();
+
+  const [enterChooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.keyboard.press("Enter")
+  ]);
+  expect(enterChooser.isMultiple()).toBe(false);
+
+  const [spaceChooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.keyboard.press("Space")
+  ]);
+  expect(spaceChooser.isMultiple()).toBe(false);
+  await expect(page.locator("#avatarPhoto")).toHaveAttribute(
+    "accept",
+    "image/jpeg,image/png,image/webp"
+  );
+});
