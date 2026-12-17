@@ -39,6 +39,7 @@
         <a href="#percursos">Percursos</a>
         <a href="#categorias">Categorias</a>
         <a href="#regulamento">Regulamento</a>
+        <a href="./privacidade.html">Privacidade</a>
         <a href="#consulta">Consultar Inscrição</a>
         <a href="./avatar.html">Criar meu avatar</a>
         <a href="#inscricao" class="btn btn-primary btn-sm">Inscrever-se</a>
@@ -319,7 +320,7 @@
               <!-- Atleta 2 (Exibido automaticamente quando a lista seleciona uma categoria em Dupla) -->
               <fieldset class="athlete-fieldset hidden" id="athlete2Fieldset">
                 <legend>Identificação do Atleta 2 (Nome e CPF)</legend>
-                <p id="athlete2Hint" class="pair-athlete-hint hidden">O Atleta 2 completará os demais dados e enviará seus documentos depois, pela consulta de inscrição com o CPF.</p>
+                <p id="athlete2Hint" class="pair-athlete-hint hidden">O Atleta 2 completará os demais dados e enviará seus documentos depois, pela consulta de inscrição com o CPF. Ele deverá ler a Política de Privacidade e confirmar sua própria ciência ao concluir o cadastro.</p>
                 <div class="fields-grid">
                   <div class="field field-full">
                     <label for="a2Nome">Nome Completo *</label>
@@ -396,6 +397,11 @@
               <label class="checkbox-agree">
                 <input type="checkbox" id="acceptTerms" />
                 <span>Declaro que li e concordo com o Regulamento Oficial do Itaitinga MTB Race e confirmo a veracidade dos dados informados.</span>
+              </label>
+
+              <label class="checkbox-agree privacy-agree">
+                <input type="checkbox" id="acceptPrivacyPolicy" />
+                <span>Li e estou ciente da <a href="./privacidade.html" target="_blank" rel="noopener noreferrer">Política de Privacidade</a> e de como meus dados serão tratados para administrar a inscrição e realizar o evento.</span>
               </label>
 
               <div class="form-error" id="step2Error" role="alert"></div>
@@ -481,7 +487,7 @@ Consulte a situação da sua inscrição utilizando o CPF informado no cadastro.
         <span>ITAITINGA – CE • <span id="footerYear"></span></span>
       </div>
       <div class="footer-copy">
-        Portal Oficial de Inscrições • Todos os direitos reservados.
+        Portal Oficial de Inscrições • <a href="./privacidade.html">Política de Privacidade</a> • Todos os direitos reservados.
       </div>
     </div>
   </footer>
