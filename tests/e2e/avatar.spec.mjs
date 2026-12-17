@@ -1368,3 +1368,27 @@ test("teclado não ultrapassa os limites mínimo e máximo do zoom", async ({ pa
   await page.keyboard.press("ArrowRight");
   await expect(zoom).toHaveValue("1.5");
 });
+
+test("trata nomes de categorias recebidos da API como texto, sem interpretar HTML", async ({ page }) => {
+  const categoryName = 'Sport <img src=x onerror="alert(1)">';
+  await page.route("**/public/categories**", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      sucesso: true,
+      dados: { categorias: [{ name: categoryName }] }
+    })
+  }));
+
+  await page.goto("/avatar.html");
+  const category = page.locator("#avatarCategory");
+  await expect(category.locator("option")).toHaveCount(2);
+  await expect(category.locator("option").nth(1)).toHaveText(categoryName);
+  await expect(page.locator("#avatarCategory img")).toHaveCount(0);
+  await expect(page.locator("#avatarCategoryStatus")).toContainText("1 categoria(s) carregada(s)");
+
+  await category.selectOption({ label: categoryName });
+  await expect(category).toHaveValue(categoryName);
+  await expect(page.locator("#avatarCanvas")).toHaveJSProperty("width", 1080);
+  await expect(page.locator("#avatarCanvas")).toHaveJSProperty("height", 1920);
+});
