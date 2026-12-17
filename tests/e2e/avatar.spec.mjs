@@ -1072,3 +1072,31 @@ test("permite carregar e exportar foto válida após rejeitar imagem corrompida"
   expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta.jpg");
   expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
 });
+
+
+test("permite carregar e exportar foto válida após rejeitar arquivo acima de 15 MB", async ({ page }) => {
+  await prepareAvatar(page);
+  const photoInput = page.locator("#avatarPhoto");
+
+  await photoInput.setInputFiles({
+    name: "imagem-excessiva.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.alloc(15 * 1024 * 1024 + 1)
+  });
+  await expect(page.locator("#avatarMessage")).toContainText("no máximo 15 MB");
+  await expect(page.locator("#avatarZoom")).toBeDisabled();
+  await expect(page.locator("#btnDownloadAvatar")).toBeDisabled();
+
+  await photoInput.setInputFiles(await createPhotoFile(page));
+  await expect(page.locator("#avatarMessage")).toContainText("Foto carregada");
+  await expect(page.locator("#avatarZoom")).toBeEnabled();
+  await expect(page.locator("#avatarZoom")).toHaveValue("1");
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+  await expect(page.locator("#avatarEmpty")).toBeHidden();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta.jpg");
+  expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
+});
