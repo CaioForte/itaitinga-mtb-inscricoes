@@ -1392,3 +1392,40 @@ test("trata nomes de categorias recebidos da API como texto, sem interpretar HTM
   await expect(page.locator("#avatarCanvas")).toHaveJSProperty("width", 1080);
   await expect(page.locator("#avatarCanvas")).toHaveJSProperty("height", 1920);
 });
+
+test("trata resposta malformada da API de categorias sem bloquear a criação do avatar", async ({ page }) => {
+  await page.route("**/public/categories**", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      sucesso: true,
+      dados: { categorias: { name: "Categoria inválida" } }
+    })
+  }));
+
+  await page.goto("/avatar.html");
+  await expect(page.locator("#avatarCategory")).toContainText("Categorias indisponíveis");
+  await expect(page.locator("#avatarCategoryStatus")).toContainText(
+    "Não foi possível consultar as categorias no momento."
+  );
+  await expect(page.locator("#avatarMessage")).toContainText(
+    "Não foi possível carregar as categorias."
+  );
+
+  await page.locator("#avatarName").fill("Atleta com API indisponível");
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+  await expect(page.locator("#avatarMessage")).toContainText("Foto carregada");
+  await expect(page.locator("#avatarZoom")).toBeEnabled();
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe(
+    "itaitinga-mtb-avatar-atleta-com-api-indisponivel.jpg"
+  );
+  expect(readJpegDimensions(await readDownload(download))).toEqual({
+    width: 1080,
+    height: 1920
+  });
+});
