@@ -255,6 +255,12 @@
   async function carregarPercursos() {
     const box = document.getElementById("routesGrid");
     if (!box) return;
+    if (!box.dataset.routeImageErrorHandler) {
+      box.addEventListener("error", event => {
+        if (event.target.matches(".route-card-image")) event.target.hidden = true;
+      }, true);
+      box.dataset.routeImageErrorHandler = "true";
+    }
     try {
       const url = cfg.API_BASE_URL.replace(/\/$/,"") + "/public/routes?evento=" + encodeURIComponent(cfg.EVENT_ID);
       const response = await fetch(url, {headers:{Accept:"application/json"}});
@@ -273,7 +279,7 @@
         const mapaUrl = safeHttpUrl(p.mapaUrl);
         return `
         <article class="route-card">
-          ${imagemUrl ? '<img class="route-card-image" src="' + escapeHTML(imagemUrl) + '" alt="Mapa ou imagem de ' + escapeHTML(p.nome) + '" loading="lazy">' : ''}
+          ${imagemUrl ? '<img class="route-card-image" src="' + escapeHTML(imagemUrl) + '" alt="" role="img" aria-label="Imagem do percurso ' + escapeHTML(p.nome) + '" loading="lazy">' : ''}
           <div class="route-card-content">
             <span class="route-card-label">PERCURSO OFICIAL</span>
             <h3>${escapeHTML(p.nome)}</h3>
