@@ -1563,3 +1563,32 @@ test("escapa aspas no nome da categoria sem criar atributos HTML", async ({ page
   await expect(page.locator("#avatarCanvas")).toHaveJSProperty("width", 1080);
   await expect(page.locator("#avatarCanvas")).toHaveJSProperty("height", 1920);
 });
+
+test("escapa caracteres de entidade HTML no valor e texto das categorias", async ({ page }) => {
+  const categoryName = "Sport &amp; MTB <Elite>";
+  await page.route("**/public/categories**", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      sucesso: true,
+      dados: { categorias: [{ name: categoryName }] }
+    })
+  }));
+
+  await page.goto("/avatar.html");
+  const category = page.locator("#avatarCategory");
+  const option = category.locator("option").nth(1);
+
+  await expect(category.locator("option")).toHaveCount(2);
+  await expect(option).toHaveText(categoryName);
+  await expect(option).toHaveAttribute("value", categoryName);
+  await expect(page.locator("#avatarCategory b, #avatarCategory img")).toHaveCount(0);
+  await expect(page.locator("#avatarCategoryStatus")).toContainText(
+    "1 categoria(s) carregada(s)"
+  );
+
+  await category.selectOption({ label: categoryName });
+  await expect(category).toHaveValue(categoryName);
+  await expect(page.locator("#avatarCanvas")).toHaveJSProperty("width", 1080);
+  await expect(page.locator("#avatarCanvas")).toHaveJSProperty("height", 1920);
+});
