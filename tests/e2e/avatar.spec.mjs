@@ -1130,3 +1130,16 @@ test("seleção vazia de arquivo mantém o avatar já carregado", async ({ page 
   expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta.jpg");
   expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
 });
+
+test("cancelar a seleção de foto sem arquivo mantém o estado inicial do avatar", async ({ page }) => {
+  await prepareAvatar(page);
+  const photoInput = page.locator("#avatarPhoto");
+
+  await photoInput.setInputFiles([]);
+
+  await expect(page.locator("#avatarZoom")).toBeDisabled();
+  await expect(page.locator("#btnDownloadAvatar")).toBeDisabled();
+  await expect(page.locator("#avatarEmpty")).toBeVisible();
+  await expect(page.locator("#avatarCanvas")).toHaveJSProperty("width", 1080);
+  await expect(page.locator("#avatarCanvas")).toHaveJSProperty("height", 1920);
+});
