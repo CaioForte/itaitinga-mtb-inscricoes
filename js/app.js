@@ -5,6 +5,7 @@
 (async function () {
   const cfg = window.MTB_CONFIG;
   const TURNSTILE_SITE_KEY = "0x4AAAAAAG0r0t1Deg7bPoxH";
+  const PRIVACY_POLICY_VERSION = "2026-12-17-v1";
   const turnstileWidgets = new Map();
   const turnstilePending = new Map();
   window.MTBProtection = {
@@ -805,6 +806,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     if (!registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
     const error=$("step2Error");
     if (!$("acceptTerms").checked) {error.textContent="Você precisa concordar com o Regulamento Oficial.";return;}
+    if (!$("acceptPrivacyPolicy").checked) {error.textContent="Leia a Política de Privacidade e confirme sua ciência para continuar.";return;}
     scrollToRegistration();
     error.textContent="";
     const button=$("btnConfirmRegistration");
@@ -816,9 +818,9 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       let payload;
       if (data.isTeam) {
         const second={...data.athlete2,documentos:[]};
-        payload={evento:cfg.EVENT_ID,categoria:data.categoryName,atletas:[first,second]};
+        payload={evento:cfg.EVENT_ID,categoria:data.categoryName,atletas:[first,second],privacyPolicyAccepted:true,privacyPolicyVersion:PRIVACY_POLICY_VERSION};
       } else {
-        payload={evento:cfg.EVENT_ID,categoria:data.categoryName,...first};
+        payload={evento:cfg.EVENT_ID,categoria:data.categoryName,...first,privacyPolicyAccepted:true,privacyPolicyVersion:PRIVACY_POLICY_VERSION};
       }
       const record=await window.MTBStorage.createRegistration(payload);
       renderPaymentStep(record);
@@ -933,6 +935,10 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
                 <label class="field field-full"><span>Equipe / Assessoria</span><input name="equipe"></label>
                 ${docsHtml}
               </div>
+              <label class="checkbox-agree privacy-agree">
+                <input type="checkbox" name="privacyPolicyAccepted" required>
+                <span>Li e estou ciente da <a href="./privacidade.html" target="_blank" rel="noopener noreferrer">Política de Privacidade</a> e de como meus dados serão tratados.</span>
+              </label>
               <div class="form-error" id="pairCompletionError" role="alert"></div>
               <button type="submit" class="btn btn-primary">Concluir meu cadastro</button>
             </form>` : ""}
@@ -1021,6 +1027,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         submit.disabled=true;submit.textContent="ENVIANDO CADASTRO...";errorBox.textContent="";
         try{
           const fd=new FormData(completionForm),docs=[];
+          if(!fd.get("privacyPolicyAccepted"))throw new Error("Leia a Política de Privacidade e confirme sua ciência para concluir seu cadastro.");
           for(const input of completionForm.querySelectorAll("[data-complete-document]")){
             const file=input.files?.[0];
             if(!file)throw new Error("Anexe todos os documentos obrigatórios.");
@@ -1029,7 +1036,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             docs.push({tipo:input.dataset.completeDocument,nome:file.name,mimeType:file.type,arquivoBase64:await lerArquivo(file)});
           }
           const atleta={nome:fd.get("nome"),dataNascimento:fd.get("dataNascimento"),sexo:fd.get("sexo"),telefone:fd.get("telefone"),email:fd.get("email"),estado:fd.get("estado"),cidade:fd.get("cidade"),pcd:fd.get("pcd"),equipe:fd.get("equipe"),documentos:docs};
-          const resp=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-complete",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({evento:cfg.EVENT_ID,cpf,atleta,turnstileToken:await window.MTBProtection.getToken("turnstileLookup")})});
+          const resp=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-complete",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({evento:cfg.EVENT_ID,cpf,atleta,privacyPolicyAccepted:true,privacyPolicyVersion:PRIVACY_POLICY_VERSION,turnstileToken:await window.MTBProtection.getToken("turnstileLookup")})});
           const json=await resp.json().catch(()=>({}));
           if(!resp.ok||!json.sucesso)throw new Error(json.mensagem||"Não foi possível concluir o cadastro.");
           box.innerHTML=`<div class="result-card">${escapeHTML(json.mensagem||"Cadastro concluído com sucesso.")} Atualizando a consulta...</div>`;
