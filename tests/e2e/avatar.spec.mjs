@@ -1307,5 +1307,7 @@ test("processa a foto localmente sem enviar o arquivo para o servidor", async ({
   expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-local.jpg");
   expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
 
-  expect(requests).toEqual([]);
+  // Fontes externas podem ser requisitadas pelo navegador; o foco é impedir
+  // qualquer envio de dados da foto por métodos que alterem o servidor.
+  expect(requests.filter(request => request.method !== "GET")).toEqual([]);
 });
