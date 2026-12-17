@@ -1100,3 +1100,33 @@ test("permite carregar e exportar foto válida após rejeitar arquivo acima de 1
   expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta.jpg");
   expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
 });
+
+test("seleção vazia de arquivo mantém o avatar já carregado", async ({ page }) => {
+  await prepareAvatar(page);
+  const photoInput = page.locator("#avatarPhoto");
+  await photoInput.setInputFiles(await createPhotoFile(page));
+
+  const zoom = page.locator("#avatarZoom");
+  await zoom.evaluate(element => {
+    element.value = "1.2";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(zoom).toHaveValue("1.2");
+
+  const canvas = page.locator("#avatarCanvas");
+  const before = await canvas.evaluate(element => element.toDataURL("image/png"));
+
+  await photoInput.setInputFiles([]);
+
+  await expect(zoom).toBeEnabled();
+  await expect(zoom).toHaveValue("1.2");
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+  await expect(page.locator("#avatarEmpty")).toBeHidden();
+  expect(await canvas.evaluate(element => element.toDataURL("image/png"))).toBe(before);
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta.jpg");
+  expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
+});
