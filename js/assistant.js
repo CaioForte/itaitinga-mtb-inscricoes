@@ -149,9 +149,14 @@
     backdrop.innerHTML = '<section class="assistant-widget" role="dialog" aria-modal="true" aria-label="Assistente Itaitinga MTB Race"><header class="assistant-widget-head"><div><strong>Assistente Itaitinga MTB</strong><small>Atendimento virtual</small></div><button type="button" class="assistant-widget-close" aria-label="Fechar atendimento">×</button></header><div class="assistant-widget-body"><div class="assistant-messages" data-assistant-messages aria-live="polite"></div><form class="assistant-form" data-assistant-form><input data-assistant-input type="text" maxlength="1600" placeholder="Digite sua dúvida..." aria-label="Sua dúvida" required><button type="submit">Enviar</button></form></div><footer class="assistant-widget-foot"><span>Não informe dados pessoais.</span><a href="./assistente.html">Abrir página completa</a></footer></section>';
     document.body.append(button, backdrop);
     makeChat(backdrop);
-    const close = () => { backdrop.hidden = true; button.setAttribute("aria-expanded", "false"); };
+    const close = () => {
+      backdrop.hidden = true;
+      button.hidden = false;
+      button.setAttribute("aria-expanded", "false");
+    };
     button.addEventListener("click", () => {
       backdrop.hidden = false;
+      button.hidden = true;
       button.setAttribute("aria-expanded", "true");
       backdrop.querySelector("[data-assistant-input]")?.focus();
     });
