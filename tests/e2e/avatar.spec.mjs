@@ -1279,3 +1279,33 @@ test("controles do avatar possuem rótulos acessíveis", async ({ page }) => {
     "Prévia do avatar do atleta"
   );
 });
+
+
+test("processa a foto localmente sem enviar o arquivo para o servidor", async ({ page }) => {
+  await prepareAvatar(page);
+
+  const requests = [];
+  page.on("request", request => requests.push({
+    method: request.method(),
+    url: request.url()
+  }));
+
+  await page.locator("#avatarName").fill("Atleta Local");
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+  await expect(page.locator("#avatarMessage")).toContainText("Foto carregada");
+  await expect(page.locator("#avatarZoom")).toBeEnabled();
+
+  await page.locator("#avatarZoom").evaluate(element => {
+    element.value = "1.2";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(page.locator("#avatarZoom")).toHaveValue("1.2");
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-local.jpg");
+  expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
+
+  expect(requests).toEqual([]);
+});
