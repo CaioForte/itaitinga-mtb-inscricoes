@@ -2278,3 +2278,51 @@ body {
 .privacy-updated { font-size: .9rem; opacity: .8; }
 .privacy-note { padding: 1rem 1.1rem; border-left: 3px solid var(--accent, #a6d64f); background: rgba(255,255,255,.04); border-radius: 8px; }
 .privacy-agree { margin-top: 1rem; }
+
+
+/* Assistente virtual do Itaitinga MTB Race */
+.assistant-fab { position: fixed; right: 22px; bottom: 22px; z-index: 1100; border: 0; border-radius: 999px; padding: 13px 19px; display: inline-flex; align-items: center; gap: 10px; color: #10130d; background: var(--accent, #a6d64f); font: inherit; font-weight: 800; box-shadow: 0 10px 32px rgba(0,0,0,.38); cursor: pointer; }
+.assistant-fab svg { width: 21px; height: 21px; }
+.assistant-widget-backdrop { position: fixed; inset: 0; z-index: 1099; background: rgba(0,0,0,.62); display: flex; align-items: flex-end; justify-content: flex-end; padding: 90px 22px 22px; }
+.assistant-widget-backdrop[hidden] { display: none; }
+.assistant-widget { width: min(420px, 100%); height: min(620px, 100%); display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(255,255,255,.13); border-radius: 18px; background: #101310; box-shadow: 0 18px 55px rgba(0,0,0,.5); }
+.assistant-widget-head { display: flex; align-items: center; gap: 12px; padding: 17px 18px; border-bottom: 1px solid rgba(255,255,255,.1); }
+.assistant-widget-head strong { display: block; color: #fff; }
+.assistant-widget-head small { color: #a6d64f; }
+.assistant-widget-close { margin-left: auto; border: 0; background: transparent; color: #fff; font-size: 1.4rem; cursor: pointer; }
+.assistant-widget-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.assistant-messages { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 18px; }
+.assistant-message { max-width: 90%; padding: 12px 14px; border-radius: 14px; line-height: 1.5; font-size: .94rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-message p { margin: 0; }
+.assistant-message-bot { align-self: flex-start; color: #edf0e9; background: #252b25; border-bottom-left-radius: 4px; }
+.assistant-message-user { align-self: flex-end; color: #11150c; background: var(--accent, #a6d64f); border-bottom-right-radius: 4px; }
+.assistant-message a { display: inline-block; margin-top: 8px; color: var(--accent, #a6d64f); text-decoration: underline; }
+.assistant-message-user a { color: #11150c; }
+.assistant-form { display: flex; gap: 9px; padding: 13px; border-top: 1px solid rgba(255,255,255,.1); }
+.assistant-form input { flex: 1; min-width: 0; border: 1px solid rgba(255,255,255,.18); border-radius: 12px; padding: 12px 13px; color: #fff; background: #1c211c; font: inherit; }
+.assistant-form button { border: 0; border-radius: 12px; padding: 0 16px; color: #11150c; background: var(--accent, #a6d64f); font: inherit; font-weight: 800; cursor: pointer; }
+.assistant-form button:disabled { opacity: .55; cursor: wait; }
+.assistant-widget-foot { padding: 0 15px 14px; display: flex; justify-content: space-between; gap: 12px; color: #aeb5aa; font-size: .76rem; }
+.assistant-widget-foot a { color: var(--accent, #a6d64f); }
+.assistant-page { min-height: 100vh; background: #090b0a; color: #f3f5f0; }
+.assistant-page-top { max-width: 980px; margin: 0 auto; padding: 22px 22px 0; }
+.assistant-page-top a { color: var(--accent, #a6d64f); text-decoration: none; }
+.assistant-page-main { width: min(900px, calc(100% - 32px)); margin: 34px auto 60px; }
+.assistant-page-intro { margin-bottom: 22px; }
+.assistant-page-intro .eyebrow { color: var(--accent, #a6d64f); }
+.assistant-page-intro h1 { margin: 8px 0; font-size: clamp(1.7rem, 4vw, 2.6rem); }
+.assistant-page-intro p { color: #b7beb3; line-height: 1.6; }
+.assistant-full-chat { height: min(680px, calc(100vh - 270px)); min-height: 420px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid rgba(255,255,255,.13); border-radius: 20px; background: #101310; box-shadow: 0 18px 55px rgba(0,0,0,.28); }
+.assistant-full-chat .assistant-messages { padding: 24px; }
+.assistant-full-chat .assistant-form { padding: 18px; }
+.assistant-full-chat .assistant-form input { padding: 15px; }
+.assistant-page-note { margin-top: 14px; color: #9ba397; font-size: .82rem; line-height: 1.5; }
+.assistant-turnstile { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+@media (max-width: 600px) {
+  .assistant-fab { right: 14px; bottom: 14px; padding: 12px 15px; }
+  .assistant-widget-backdrop { padding: 0; align-items: stretch; }
+  .assistant-widget { width: 100%; height: 100%; max-height: 100%; border-radius: 0; }
+  .assistant-page-main { margin-top: 22px; }
+  .assistant-full-chat { height: calc(100vh - 280px); min-height: 390px; }
+  .assistant-full-chat .assistant-messages { padding: 16px; }
+}
