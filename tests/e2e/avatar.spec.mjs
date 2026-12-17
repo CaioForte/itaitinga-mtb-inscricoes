@@ -1311,3 +1311,35 @@ test("processa a foto localmente sem enviar o arquivo para o servidor", async ({
   // qualquer envio de dados da foto por métodos que alterem o servidor.
   expect(requests.filter(request => request.method !== "GET")).toEqual([]);
 });
+
+test("editar nome, equipe e categoria mantém o zoom e permite exportar o avatar", async ({ page }) => {
+  await prepareAvatar(page);
+  await page.locator("#avatarName").fill("Atleta Antes");
+  await page.locator("#avatarTeam").fill("Equipe Antes");
+  const photoInput = page.locator("#avatarPhoto");
+  await photoInput.setInputFiles(await createPhotoFile(page));
+
+  const zoom = page.locator("#avatarZoom");
+  await zoom.evaluate(element => {
+    element.value = "1.3";
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  await expect(zoom).toHaveValue("1.3");
+
+  const canvas = page.locator("#avatarCanvas");
+  const beforeEdits = await canvas.evaluate(element => element.toDataURL("image/png"));
+
+  await page.locator("#avatarName").fill("Atleta Depois");
+  await page.locator("#avatarTeam").fill("Equipe Depois");
+  await page.locator("#avatarCategory").selectOption({ label: "Sport Feminino" });
+
+  await expect(zoom).toHaveValue("1.3");
+  const afterEdits = await canvas.evaluate(element => element.toDataURL("image/png"));
+  expect(afterEdits).not.toBe(beforeEdits);
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-depois.jpg");
+  expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
+});
