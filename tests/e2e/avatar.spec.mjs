@@ -1177,3 +1177,16 @@ test("aceita imagem JPEG e permite exportar o avatar", async ({ page }) => {
   expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta.jpg");
   expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
 });
+
+test("botão inserir foto abre seletor com os formatos de imagem permitidos", async ({ page }) => {
+  await prepareAvatar(page);
+
+  const [chooser] = await Promise.all([
+    page.waitForEvent("filechooser"),
+    page.locator("#btnCreateAvatar").click()
+  ]);
+
+  expect(chooser.isMultiple()).toBe(false);
+  const input = await chooser.element();
+  await expect(input).toHaveAttribute("accept", "image/jpeg,image/png,image/webp");
+});
