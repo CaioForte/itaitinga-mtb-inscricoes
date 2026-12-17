@@ -1189,3 +1189,34 @@ test("botão inserir foto abre seletor com os formatos de imagem permitidos", as
   expect(chooser.isMultiple()).toBe(false);
   await expect(page.locator("#avatarPhoto")).toHaveAttribute("accept", "image/jpeg,image/png,image/webp");
 });
+
+test("mantém o gerador de avatar utilizável quando as categorias não podem ser carregadas", async ({ page }) => {
+  await page.route("**/public/categories**", route => route.fulfill({
+    status: 503,
+    contentType: "application/json",
+    body: JSON.stringify({ sucesso: false, mensagem: "Falha simulada ao consultar categorias." })
+  }));
+
+  await page.goto("/avatar.html");
+  await expect(page.locator("#avatarCanvas")).toHaveJSProperty("width", 1080);
+  await expect(page.locator("#avatarCanvas")).toHaveJSProperty("height", 1920);
+  await expect(page.locator("#avatarCategory")).toContainText("Categorias indisponíveis");
+  await expect(page.locator("#avatarCategoryStatus")).toContainText(
+    "Não foi possível consultar as categorias no momento."
+  );
+  await expect(page.locator("#avatarMessage")).toContainText(
+    "Falha simulada ao consultar categorias."
+  );
+
+  await page.locator("#avatarName").fill("Atleta Offline");
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+  await expect(page.locator("#avatarMessage")).toContainText("Foto carregada");
+  await expect(page.locator("#avatarZoom")).toBeEnabled();
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("itaitinga-mtb-avatar-atleta-offline.jpg");
+  expect(readJpegDimensions(await readDownload(download))).toEqual({ width: 1080, height: 1920 });
+});
