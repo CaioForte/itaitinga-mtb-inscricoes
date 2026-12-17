@@ -37,6 +37,55 @@
     return new Promise(resolve => setTimeout(resolve, ms));
   }
 
+  let turnstilePaymentWidget = null;
+  let turnstilePaymentPending = null;
+
+  function obterTokenTurnstile() {
+    if (!window.turnstile) {
+      return Promise.reject(new Error("A verificação de segurança não carregou. Atualize a página e tente novamente."));
+    }
+
+    return new Promise((resolve, reject) => {
+      turnstilePaymentPending = { resolve, reject };
+      const container = document.getElementById("turnstilePayment");
+
+      try {
+        if (turnstilePaymentWidget === null) {
+          turnstilePaymentWidget = window.turnstile.render(container, {
+            sitekey: "0x4AAAAAAG0r0t1Deg7bPoxH",
+            action: "public_api",
+            execution: "execute",
+            appearance: "interaction-only",
+            callback(token) {
+              if (!turnstilePaymentPending) return;
+              const pending = turnstilePaymentPending;
+              turnstilePaymentPending = null;
+              pending.resolve(token);
+            },
+            "error-callback"() {
+              if (!turnstilePaymentPending) return;
+              const pending = turnstilePaymentPending;
+              turnstilePaymentPending = null;
+              pending.reject(new Error("Não foi possível concluir a verificação de segurança. Tente novamente."));
+            },
+            "expired-callback"() {
+              if (!turnstilePaymentPending) return;
+              const pending = turnstilePaymentPending;
+              turnstilePaymentPending = null;
+              pending.reject(new Error("A verificação de segurança expirou. Tente novamente."));
+            }
+          });
+        } else {
+          window.turnstile.reset(turnstilePaymentWidget);
+        }
+        window.turnstile.execute(turnstilePaymentWidget);
+      } catch (error) {
+        turnstilePaymentPending = null;
+        reject(new Error("Não foi possível iniciar a verificação de segurança."));
+      }
+    });
+  }
+
   async function registrarRetornoCheckout() {
     const orderNsu = String(params.get("order_nsu") || "").trim();
     const transactionNsu = String(params.get("transaction_nsu") || "").trim();
@@ -96,7 +145,7 @@
           response = await fetch(API_BASE_URL.replace(/\/$/, "") + "/public/registration-status", {
             method: "POST",
             headers: { "Content-Type": "application/json", "Accept": "application/json" },
-            body: JSON.stringify({ evento: EVENT_ID, ref: reference }),
+            body: JSON.stringify({ evento: EVENT_ID, ref: reference, turnstileToken: await obterTokenTurnstile() }),
             signal: controller.signal
           });
         } finally {
