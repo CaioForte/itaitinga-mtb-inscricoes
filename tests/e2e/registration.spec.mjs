@@ -4,6 +4,25 @@ const API = "https://itaitinga-mtb-api.itaitingamtbrace.workers.dev";
 const cpfValido = "529.982.247-25";
 
 async function mockApi(page, options = {}) {
+  // Turnstile é simulado somente no navegador de testes; a proteção real permanece ativa no site.
+  await page.addInitScript(() => {
+    let nextWidgetId = 1;
+    const widgets = new Map();
+    window.turnstile = {
+      render(_container, config) {
+        const id = nextWidgetId++;
+        widgets.set(id, config);
+        return id;
+      },
+      reset() {},
+      execute(id) {
+        const config = widgets.get(id);
+        queueMicrotask(() => config?.callback?.("playwright-turnstile-test-token"));
+      }
+    };
+  });
+  await page.route("https://challenges.cloudflare.com/**", route => route.abort());
+
   const registrations = [];
   await page.route(API + "/**", async route => {
     const url = new URL(route.request().url());
@@ -208,6 +227,7 @@ test("informa falha ao enviar inscrição e não avança para pagamento", async 
   await page.locator("#btnToStep2").click();
   await expect(page.locator("#step2")).toHaveClass(/active/);
   await page.locator("#acceptTerms").check();
+   await page.locator("#acceptPrivacyPolicy").check();
   await page.locator("#btnConfirmRegistration").click();
 
   await expect(page.locator("#step2Error")).toContainText("Não foi possível concluir a inscrição agora.");
@@ -224,6 +244,7 @@ test("ignora cliques repetidos durante o envio e cria apenas uma inscrição", a
   await page.locator("#btnToStep2").click();
   await expect(page.locator("#step2")).toHaveClass(/active/);
   await page.locator("#acceptTerms").check();
+   await page.locator("#acceptPrivacyPolicy").check();
 
   await page.locator("#btnConfirmRegistration").evaluate(button => {
     button.click();
@@ -241,6 +262,7 @@ test("trata indisponibilidade de rede no envio e permite tentar novamente", asyn
   await page.locator("#btnToStep2").click();
   await expect(page.locator("#step2")).toHaveClass(/active/);
   await page.locator("#acceptTerms").check();
+   await page.locator("#acceptPrivacyPolicy").check();
   await page.locator("#btnConfirmRegistration").click();
 
   await expect(page.locator("#step2Error")).not.toBeEmpty();
@@ -331,6 +353,7 @@ test("inscrição individual percorre revisão e confirmação com API simulada"
   await expect(page.locator("#reviewContent")).toContainText("Atleta Teste Automatizado");
 
   await page.locator("#acceptTerms").check();
+   await page.locator("#acceptPrivacyPolicy").check();
   await page.locator("#btnConfirmRegistration").click();
 
   await expect(page.locator("#step3")).toHaveClass(/active/);
@@ -364,6 +387,7 @@ test("bloqueia checkout individual que não utiliza HTTPS", async ({ page }) => 
   await page.locator("#btnToStep2").click();
   await expect(page.locator("#step2")).toHaveClass(/active/);
   await page.locator("#acceptTerms").check();
+   await page.locator("#acceptPrivacyPolicy").check();
   await page.locator("#btnConfirmRegistration").click();
 
   await expect(page.locator("#step3")).toHaveClass(/active/);
@@ -399,6 +423,7 @@ test("permite tentar novamente a inscrição individual após falha temporária 
   await page.locator("#btnToStep2").click();
   await expect(page.locator("#step2")).toHaveClass(/active/);
   await page.locator("#acceptTerms").check();
+   await page.locator("#acceptPrivacyPolicy").check();
 
   await page.locator("#btnConfirmRegistration").click();
   await expect(page.locator("#step2Error")).toContainText("Serviço temporariamente indisponível.");
@@ -429,6 +454,7 @@ test("trata resposta JSON inválida no envio e mantém a opção de tentar novam
   await page.locator("#btnToStep2").click();
   await expect(page.locator("#step2")).toHaveClass(/active/);
   await page.locator("#acceptTerms").check();
+   await page.locator("#acceptPrivacyPolicy").check();
   await page.locator("#btnConfirmRegistration").click();
 
   await expect(page.locator("#step2Error")).toContainText("Não foi possível registrar a inscrição.");
@@ -481,6 +507,7 @@ test("inscrição em dupla valida os dois CPFs e envia os dois atletas", async (
   await expect(page.locator("#reviewContent")).toContainText("Atleta Parceiro");
 
   await page.locator("#acceptTerms").check();
+   await page.locator("#acceptPrivacyPolicy").check();
   await page.locator("#btnConfirmRegistration").click();
   await expect(page.locator("#step3")).toHaveClass(/active/);
   expect(registrations).toHaveLength(1);
@@ -511,6 +538,7 @@ async function concluirInscricaoDupla(page) {
   await page.locator("#btnToStep2").click();
   await expect(page.locator("#step2")).toHaveClass(/active/);
   await page.locator("#acceptTerms").check();
+   await page.locator("#acceptPrivacyPolicy").check();
   await page.locator("#btnConfirmRegistration").click();
   await expect(page.locator("#step3")).toHaveClass(/active/);
   await expect(page.locator('[data-payment-option="INTEGRAL"]')).toBeVisible();
@@ -1033,6 +1061,7 @@ test("permite corrigir o documento após rejeitar formato inválido", async ({ p
   await expect(page.locator("#step2")).toHaveClass(/active/);
   await expect(page.locator("#step1Error")).toBeEmpty();
   await page.locator("#acceptTerms").check();
+   await page.locator("#acceptPrivacyPolicy").check();
   await page.locator("#btnConfirmRegistration").click();
 
   await expect(page.locator("#step3")).toHaveClass(/active/);
@@ -1120,6 +1149,7 @@ test("exige documento obrigatório e envia o arquivo após anexá-lo", async ({ 
   await page.locator("#btnToStep2").click();
   await expect(page.locator("#step2")).toHaveClass(/active/);
   await page.locator("#acceptTerms").check();
+   await page.locator("#acceptPrivacyPolicy").check();
   await page.locator("#btnConfirmRegistration").click();
 
   await expect(page.locator("#step3")).toHaveClass(/active/);
@@ -1360,6 +1390,7 @@ test("rejeita documento inválido no complemento do cadastro da dupla", async ({
 
   const form = page.locator("#completePairAthleteForm");
   await expect(form).toBeVisible();
+  await form.locator('[name="privacyPolicyAccepted"]').check();
   await form.locator('[name="dataNascimento"]').fill("1995-04-20");
   await form.locator('[name="sexo"]').selectOption("Masculino");
   await form.locator('[name="telefone"]').fill("(85) 99999-1111");
@@ -1403,6 +1434,7 @@ test("permite corrigir documento inválido no complemento do cadastro da dupla",
 
   const form = page.locator("#completePairAthleteForm");
   await expect(form).toBeVisible();
+  await form.locator('[name="privacyPolicyAccepted"]').check();
   await form.locator('[name="nome"]').fill("Atleta Parceiro");
   await form.locator('[name="dataNascimento"]').fill("1995-04-20");
   await form.locator('[name="sexo"]').selectOption("Masculino");
@@ -1499,6 +1531,7 @@ test("rejeita documento maior que 5 MB no complemento do cadastro da dupla", asy
 
   const form = page.locator("#completePairAthleteForm");
   await expect(form).toBeVisible();
+  await form.locator('[name="privacyPolicyAccepted"]').check();
   await form.locator('[name="dataNascimento"]').fill("1995-04-20");
   await form.locator('[name="sexo"]').selectOption("Masculino");
   await form.locator('[name="telefone"]').fill("(85) 99999-1111");
@@ -1542,6 +1575,7 @@ test("aceita documento exatamente no limite de 5 MB no complemento da dupla", as
 
   const form = page.locator("#completePairAthleteForm");
   await expect(form).toBeVisible();
+  await form.locator('[name="privacyPolicyAccepted"]').check();
   await form.locator('[name="nome"]').fill("Atleta Parceiro");
   await form.locator('[name="dataNascimento"]').fill("1995-04-20");
   await form.locator('[name="sexo"]').selectOption("Masculino");
@@ -1594,6 +1628,7 @@ test("permite tentar novamente ao falhar a conclusão do cadastro da dupla", asy
 
   const form = page.locator("#completePairAthleteForm");
   await expect(form).toBeVisible();
+  await form.locator('[name="privacyPolicyAccepted"]').check();
   await form.locator('[name="nome"]').fill("Atleta Parceiro");
   await form.locator('[name="dataNascimento"]').fill("1995-04-20");
   await form.locator('[name="sexo"]').selectOption("Masculino");
@@ -1638,6 +1673,7 @@ test("impede concluir o cadastro da dupla sem anexar documento obrigatório", as
 
   const form = page.locator("#completePairAthleteForm");
   await expect(form).toBeVisible();
+  await form.locator('[name="privacyPolicyAccepted"]').check();
   await form.locator('[name="nome"]').fill("Atleta Parceiro");
   await form.locator('[name="dataNascimento"]').fill("1995-04-20");
   await form.locator('[name="sexo"]').selectOption("Masculino");
@@ -1693,6 +1729,7 @@ test("atualiza a consulta após concluir com sucesso o cadastro da dupla", async
 
   const form = page.locator("#completePairAthleteForm");
   await expect(form).toBeVisible();
+  await form.locator('[name="privacyPolicyAccepted"]').check();
   await form.locator('[name="nome"]').fill("Atleta Parceiro");
   await form.locator('[name="dataNascimento"]').fill("1995-04-20");
   await form.locator('[name="sexo"]').selectOption("Masculino");
@@ -1929,6 +1966,7 @@ for (const [description, checkoutUrl] of [
     await page.locator("#btnToStep2").click();
     await expect(page.locator("#step2")).toHaveClass(/active/);
     await page.locator("#acceptTerms").check();
+   await page.locator("#acceptPrivacyPolicy").check();
     await page.locator("#btnConfirmRegistration").click();
 
     await expect(page.locator("#step3")).toHaveClass(/active/);
@@ -1987,6 +2025,7 @@ test("bloqueia checkout cujo domínio possui ponto final", async ({ page }) => {
   await page.locator("#btnToStep2").click();
   await expect(page.locator("#step2")).toHaveClass(/active/);
   await page.locator("#acceptTerms").check();
+   await page.locator("#acceptPrivacyPolicy").check();
   await page.locator("#btnConfirmRegistration").click();
 
   await expect(page.locator("#step3")).toHaveClass(/active/);
@@ -2006,6 +2045,7 @@ test("remove o acesso ao checkout quando o prazo de inscrição termina", async 
   await page.locator("#btnToStep2").click();
   await expect(page.locator("#step2")).toHaveClass(/active/);
   await page.locator("#acceptTerms").check();
+   await page.locator("#acceptPrivacyPolicy").check();
   await page.locator("#btnConfirmRegistration").click();
 
   await expect(page.locator("#step3")).toHaveClass(/active/);

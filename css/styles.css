@@ -2257,3 +2257,24 @@ body {
     overflow-wrap: anywhere;
   }
 }
+
+
+/* Política de Privacidade */
+.privacy-document {
+  max-width: 900px;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 3vw, 2.5rem);
+  border: 1px solid var(--border, rgba(255,255,255,.12));
+  border-radius: 18px;
+  background: var(--surface, rgba(255,255,255,.03));
+  color: var(--text-primary, inherit);
+  line-height: 1.75;
+}
+.privacy-document h1 { margin: .5rem 0 1rem; }
+.privacy-document h2 { margin: 2rem 0 .65rem; font-size: 1.2rem; color: var(--text-primary, inherit); }
+.privacy-document p, .privacy-document li { color: var(--text-secondary, inherit); }
+.privacy-document ul { padding-left: 1.35rem; }
+.privacy-document a, .privacy-agree a { color: var(--accent, #a6d64f); text-decoration: underline; text-underline-offset: 3px; }
+.privacy-updated { font-size: .9rem; opacity: .8; }
+.privacy-note { padding: 1rem 1.1rem; border-left: 3px solid var(--accent, #a6d64f); background: rgba(255,255,255,.04); border-radius: 8px; }
+.privacy-agree { margin-top: 1rem; }
