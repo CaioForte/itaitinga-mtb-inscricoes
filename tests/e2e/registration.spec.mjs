@@ -1390,6 +1390,7 @@ test("rejeita documento inválido no complemento do cadastro da dupla", async ({
 
   const form = page.locator("#completePairAthleteForm");
   await expect(form).toBeVisible();
+  await form.locator('[name="privacyPolicyAccepted"]').check();
   await form.locator('[name="dataNascimento"]').fill("1995-04-20");
   await form.locator('[name="sexo"]').selectOption("Masculino");
   await form.locator('[name="telefone"]').fill("(85) 99999-1111");
@@ -1433,6 +1434,7 @@ test("permite corrigir documento inválido no complemento do cadastro da dupla",
 
   const form = page.locator("#completePairAthleteForm");
   await expect(form).toBeVisible();
+  await form.locator('[name="privacyPolicyAccepted"]').check();
   await form.locator('[name="nome"]').fill("Atleta Parceiro");
   await form.locator('[name="dataNascimento"]').fill("1995-04-20");
   await form.locator('[name="sexo"]').selectOption("Masculino");
@@ -1529,6 +1531,7 @@ test("rejeita documento maior que 5 MB no complemento do cadastro da dupla", asy
 
   const form = page.locator("#completePairAthleteForm");
   await expect(form).toBeVisible();
+  await form.locator('[name="privacyPolicyAccepted"]').check();
   await form.locator('[name="dataNascimento"]').fill("1995-04-20");
   await form.locator('[name="sexo"]').selectOption("Masculino");
   await form.locator('[name="telefone"]').fill("(85) 99999-1111");
@@ -1572,6 +1575,7 @@ test("aceita documento exatamente no limite de 5 MB no complemento da dupla", as
 
   const form = page.locator("#completePairAthleteForm");
   await expect(form).toBeVisible();
+  await form.locator('[name="privacyPolicyAccepted"]').check();
   await form.locator('[name="nome"]').fill("Atleta Parceiro");
   await form.locator('[name="dataNascimento"]').fill("1995-04-20");
   await form.locator('[name="sexo"]').selectOption("Masculino");
@@ -1624,6 +1628,7 @@ test("permite tentar novamente ao falhar a conclusão do cadastro da dupla", asy
 
   const form = page.locator("#completePairAthleteForm");
   await expect(form).toBeVisible();
+  await form.locator('[name="privacyPolicyAccepted"]').check();
   await form.locator('[name="nome"]').fill("Atleta Parceiro");
   await form.locator('[name="dataNascimento"]').fill("1995-04-20");
   await form.locator('[name="sexo"]').selectOption("Masculino");
@@ -1668,6 +1673,7 @@ test("impede concluir o cadastro da dupla sem anexar documento obrigatório", as
 
   const form = page.locator("#completePairAthleteForm");
   await expect(form).toBeVisible();
+  await form.locator('[name="privacyPolicyAccepted"]').check();
   await form.locator('[name="nome"]').fill("Atleta Parceiro");
   await form.locator('[name="dataNascimento"]').fill("1995-04-20");
   await form.locator('[name="sexo"]').selectOption("Masculino");
@@ -1723,6 +1729,7 @@ test("atualiza a consulta após concluir com sucesso o cadastro da dupla", async
 
   const form = page.locator("#completePairAthleteForm");
   await expect(form).toBeVisible();
+  await form.locator('[name="privacyPolicyAccepted"]').check();
   await form.locator('[name="nome"]').fill("Atleta Parceiro");
   await form.locator('[name="dataNascimento"]').fill("1995-04-20");
   await form.locator('[name="sexo"]').selectOption("Masculino");
