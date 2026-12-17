@@ -1429,3 +1429,41 @@ test("trata resposta malformada da API de categorias sem bloquear a criação do
     height: 1920
   });
 });
+
+test("permite criar e exportar avatar quando a API retorna lista vazia de categorias", async ({ page }) => {
+  await page.route("**/public/categories**", route => route.fulfill({
+    status: 200,
+    contentType: "application/json",
+    body: JSON.stringify({
+      sucesso: true,
+      dados: { categorias: [] }
+    })
+  }));
+
+  await page.goto("/avatar.html");
+  const category = page.locator("#avatarCategory");
+  await expect(category.locator("option")).toHaveCount(1);
+  await expect(category.locator("option").first()).toHaveText(
+    "Selecione sua categoria..."
+  );
+  await expect(page.locator("#avatarCategoryStatus")).toContainText(
+    "0 categoria(s) carregada(s) do cadastro do evento."
+  );
+
+  await page.locator("#avatarName").fill("Atleta sem categoria");
+  await page.locator("#avatarPhoto").setInputFiles(await createPhotoFile(page));
+  await expect(page.locator("#avatarMessage")).toContainText("Foto carregada");
+  await expect(page.locator("#btnDownloadAvatar")).toBeEnabled();
+
+  const downloadPromise = page.waitForEvent("download");
+  await page.locator("#btnDownloadAvatar").click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe(
+    "itaitinga-mtb-avatar-atleta-sem-categoria.jpg"
+  );
+  expect(readJpegDimensions(await readDownload(download))).toEqual({
+    width: 1080,
+    height: 1920
+  });
+});
+
