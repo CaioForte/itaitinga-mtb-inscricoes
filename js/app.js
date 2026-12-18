@@ -108,7 +108,7 @@
     const disabled = !registrationPeriodOpen;
     const select = document.getElementById("categorySelect");
     const next = document.getElementById("btnToStep2");
-    if (select) select.disabled = disabled;
+    if (select) select.disabled = disabled || !document.getElementById("a1Nascimento")?.value || !document.getElementById("a1Sexo")?.value;
     if (next) next.disabled = disabled;
     document.querySelectorAll("[data-select-cat]").forEach(button => { button.disabled = disabled; });
     const paymentArea = document.getElementById("paymentActionsArea");
@@ -328,7 +328,7 @@
       const max = cat.maxAge == null ? null : Number(cat.maxAge);
       if (min !== null && idade < min) return false;
       if (max !== null && idade > max) return false;
-      const composition = String(cat.composition || "LIVRE").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toUpperCase();
+      const composition = String(cat.composition || "LIVRE").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase();
       if (composition.includes("MASCULINA") && sexo !== "Masculino") return false;
       if (composition.includes("FEMININA") && sexo !== "Feminino") return false;
       return true;
@@ -336,7 +336,7 @@
   }
 
   function renderCategories() {
-    const dadosAtletaPreenchidos = Boolean($("a1Nascimento")?.value && $("a1Sexo")?.value);
+    const dadosAtletaPreenchidos = Boolean($("a1Nascimento")?.value && $("a1Sexo")?.value && calcularIdade($("a1Nascimento").value, eventDate) !== null);
     const disponiveis = categoriasCompativeisComAtleta1();
     $("categoriesGrid").hidden = !dadosAtletaPreenchidos;
     $("categoriesGrid").innerHTML = !dadosAtletaPreenchidos
@@ -734,7 +734,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     try {
       await carregarCategorias();
       renderCategories();
-      categorySelect.disabled = !registrationPeriodOpen;
+      categorySelect.disabled = !registrationPeriodOpen || !$("a1Nascimento")?.value || !$("a1Sexo")?.value;
       categoryLoadError.hidden = true;
     } catch (error) {
       categories = [];
