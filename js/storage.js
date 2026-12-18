@@ -30,7 +30,8 @@
           api_fetch_ms:Number(fetchMs.toFixed(1)),
           json_ms:Number(parseMs.toFixed(1)),
           total_ms:Number((performance.now()-inicio).toFixed(1)),
-          http_status:status
+          http_status:status,
+          server_timing:response?.headers.get("Server-Timing") || ""
         });
       }
       if (!response.ok || !result.sucesso || !result.dados) {
