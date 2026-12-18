@@ -47,6 +47,8 @@ test("storage envia inscrição somente pelo endpoint público, inclui Turnstile
   const source = await read("../js/storage.js");
   const calls = [];
   const context = {
+    performance: { now: () => 100 },
+    console: { info: () => {} },
     window: {
       MTB_CONFIG: { API_BASE_URL: "https://api-teste.example/" },
       MTBProtection: { getToken: async id => {
@@ -58,6 +60,8 @@ test("storage envia inscrição somente pelo endpoint público, inclui Turnstile
       calls.push({ url, options });
       return {
         ok: true,
+        status: 200,
+        headers: { get: () => "" },
         json: async () => ({
           sucesso: true,
           dados: {
@@ -90,12 +94,16 @@ test("storage envia inscrição somente pelo endpoint público, inclui Turnstile
 test("storage rejeita respostas de erro sem considerar a inscrição criada", async () => {
   const source = await read("../js/storage.js");
   const context = {
+    performance: { now: () => 100 },
+    console: { info: () => {} },
     window: {
       MTB_CONFIG: { API_BASE_URL: "https://api-teste.example" },
       MTBProtection: { getToken: async () => "token-turnstile-teste" }
     },
     fetch: async () => ({
       ok: false,
+      status: 400,
+      headers: { get: () => "" },
       json: async () => ({ sucesso: false, mensagem: "Falha simulada" })
     })
   };
@@ -109,7 +117,8 @@ test("storage rejeita respostas de erro sem considerar a inscrição criada", as
 test("consulta de inscrição envia CPF, evento e token Turnstile para a API pública", async () => {
   const app = await read("../js/app.js");
   assert.match(app, /registration-lookup/);
-  assert.match(app, /JSON\.stringify\(\{evento:cfg\.EVENT_ID,cpf,turnstileToken:await window\.MTBProtection\.getToken\("turnstileLookup"\)\}\)/);
+  assert.match(app, /const tokenConsulta = await window\.MTBProtection\.getToken\("turnstileLookup"\)/);
+  assert.match(app, /JSON\.stringify\(\{evento:cfg\.EVENT_ID,cpf,turnstileToken:tokenConsulta\}\)/);
 });
 
 test("política exige ciência separada do regulamento e registra a versão vigente", async () => {
