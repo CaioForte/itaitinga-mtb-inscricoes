@@ -343,7 +343,8 @@ test("bloqueia inscrições antes da abertura configurada", async ({ page }) => 
   await expect(page.locator("#countdownHeading")).toContainText("INSCRIÇÕES COMEÇAM EM");
   await expect(page.locator("#categorySelect")).toBeDisabled();
   await expect(page.locator("#btnToStep2")).toBeDisabled();
-  await expect(page.locator("[data-select-cat]")).toBeDisabled();
+  await expect(page.locator("#categoriesGrid")).toBeVisible();
+  await expect(page.locator("#categoriesGrid button, #categoriesGrid [data-select-cat]")).toHaveCount(0);
 });
 
 test("bloqueia novas inscrições após o encerramento configurado", async ({ page }) => {
@@ -358,7 +359,8 @@ test("bloqueia novas inscrições após o encerramento configurado", async ({ pa
   await expect(page.locator("#countdownHeading")).toContainText("INSCRIÇÕES ENCERRADAS");
   await expect(page.locator("#categorySelect")).toBeDisabled();
   await expect(page.locator("#btnToStep2")).toBeDisabled();
-  await expect(page.locator("[data-select-cat]")).toBeDisabled();
+  await expect(page.locator("#categoriesGrid")).toBeVisible();
+  await expect(page.locator("#categoriesGrid button, #categoriesGrid [data-select-cat]")).toHaveCount(0);
 });
 
 test("formulário impede avançar sem categoria e dados obrigatórios", async ({ page }) => {
