@@ -48,7 +48,7 @@ async function mockApi(page, options = {}) {
         composition: "LIVRE",
         requiredDocuments: []
       }];
-      return route.fulfill({ json: { sucesso: true, dados: { categorias: categories } } });
+      return route.fulfill({ json: { sucesso: true, dados: { eventDate: options.event?.event_date || "2027-11-21", categorias: categories } } });
     }
     if (path === "/public/registration-check") {
       const cpf = route.request().postDataJSON()?.cpf;
@@ -101,14 +101,18 @@ async function mockApi(page, options = {}) {
   return registrations;
 }
 
+async function preencherDadosDemograficosAtleta1(page, nascimento = "1990-05-15", sexo = "Masculino") {
+  await page.locator("#a1Nascimento").fill(nascimento);
+  await page.locator("#a1Sexo").selectOption(sexo);
+}
+
 async function preencherAtletaIndividual(page, categoryId = "categoria-teste") {
+  await preencherDadosDemograficosAtleta1(page);
   await expect(page.locator(`#categorySelect option[value="${categoryId}"]`)).toHaveCount(1);
   await expect(page.locator("#categorySelect")).toBeEnabled();
   await page.locator("#categorySelect").selectOption(categoryId);
   await page.locator("#a1Nome").fill("Atleta Teste Automatizado");
   await page.locator("#a1Cpf").fill(cpfValido);
-  await page.locator("#a1Nascimento").fill("1990-05-15");
-  await page.locator("#a1Sexo").selectOption("Masculino");
   await page.locator("#a1Telefone").fill("(85) 99999-1111");
   await page.locator("#a1Email").fill("teste@example.com");
   await page.locator("#a1Estado").selectOption("CE");
