@@ -788,7 +788,8 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         api_fetch_ms:Number(fetchMs.toFixed(1)),
         json_ms:Number(parseMs.toFixed(1)),
         total_ms:Number((performance.now()-inicio).toFixed(1)),
-        http_status:status
+        http_status:status,
+        server_timing:response.headers.get("Server-Timing") || ""
       });
     }
   }
@@ -913,7 +914,8 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         api_fetch_ms:Number(apiConsultaMs.toFixed(1)),
         json_ms:Number((performance.now()-etapaDiagnostico).toFixed(1)),
         total_ms:Number((performance.now()-inicioDiagnostico).toFixed(1)),
-        http_status:String(response.status)
+        http_status:String(response.status),
+        server_timing:response.headers.get("Server-Timing") || ""
       });
       if (!response.ok || !result.sucesso || !result.dados) {
         throw new Error(result.mensagem || "Não foi possível localizar a inscrição.");
