@@ -1,558 +1,364 @@
-                                                                                         ITAITINGA MTB RACE 2026
+                                            ITAITINGA MTB RACE
 
 
+                           REGULAMENTO GERAL
+                                         XCP • ITAITINGA – CEARÁ
 
 
-                                       ITAITINGA
-                                   MTB RACE
-                                     PEDALE • SUPERE • CONQUISTE
 
-                          REGULAMENTO GERAL
-                                                XCP 2026
-                        VERSÃO 0.1 • MINUTA PARA ANÁLISE DOS ORGANIZADORES
+                           Versão para validação interna da organização
 
+ Este documento reúne as regras e informações organizadas para validação da equipe responsável pelo evento. A
+ publicação e a abertura ao público ocorrerão somente após a conferência e aprovação final de todo o conteúdo.
 
+ Data do evento: o cadastro consultado indica 28/11/2027, enquanto a minuta de referência mencionava 01/11/2026. A
+ data correta precisa ser confirmada antes da aprovação final.
 
 
-       DATA DO EVENTO                              01/11/2026                              VALIDAR
 
-             LOCAL                               Itaitinga - CE                    LOCAL EXATO A DEFINIR
 
+ITAITINGA MTB RACE • REGULAMENTO GERAL • VERSÃO EM VALIDAÇÃO                                                     Página 1
+ DADOS CADASTRAIS DO EVENTO
+ Data, endereço, horários e demais informações operacionais devem ser confirmados pela organização antes da aprovação
+ final.
 
+    Percurso                           Distância cadastrada                 Altimetria
 
-                                     DOCUMENTO DE TRABALHO
-Itens destacados como “DEFINIÇÃO PENDENTE” deverão ser deliberados pela organização antes da publicação oficial.
+    Cicloturismo                       10 km                                Não informada no extrato
 
+    Pro                                50 km                                Não informada no extrato
 
+    Sport                              10 km                                Não informada no extrato
 
+    Light                              30 km                                Não informada no extrato
 
-                 VERSÃO PARA ANÁLISE INTERNA • NÃO PUBLICAR | 1 | PEDALE • SUPERE • CONQUISTE
-                                                                                                       ITAITINGA MTB RACE 2026
 
-ANTES DA PUBLICAÇÃO: DECISÕES QUE PRECISAM SER FECHADAS
 
-IMPORTANTE — Esta minuta foi preparada para discussão interna. Os campos em laranja não devem permanecer
-no regulamento publicado. A versão final deverá ser revisada pela organização após a definição de percurso,
-categorias, inscrições, cronometragem, apoio, premiação, seguro/atendimento e política de cancelamento.
+ Categorias encontradas no cadastro
+ Sport, Sport Local, Local Feminino, Dupla mista, Dupla masculina, Juvenil, Geral 5 KM, Cicloturismo. A lista deverá ser
+ comparada com as categorias efetivamente liberadas no portal; registros auxiliares ou de teste podem existir no banco.
 
+ Valores por lote e percurso
+ Valores convertidos de centavos para reais. Os registros de R$ 1,00, R$ 2,00, R$ 5,00 e R$ 8,00 precisam ser conferidos
+ pela organização antes de serem considerados valores válidos.
 
-TEMA                                      O QUE A ORGANIZAÇÃO PRECISA                       STATUS
-                                          DEFINIR
+               Lote                   Percurso                    Geral                  Local         Dupla
 
-Percurso oficial                          Distância e altimetria finais; GPX; pontos        PENDENTE
-                                          críticos; sentido; eventuais trechos
-                                          neutralizados.
+               Promocional            Cicloturismo                R$ 50,00               R$ 50,00      R$ 50,00
 
-Categorias                                Nomes, faixas etárias, duplas e critérios de      PENDENTE
-                                          enquadramento.
+               Promocional            Pro                         R$ 100,00              R$ 100,00     R$ 100,00
 
-Quantidade mínima por categoria           Definir se haverá fusão de categorias ou          PENDENTE
-                                          redução da faixa de premiação.
+               Promocional            Sport                       R$ 5,00                R$ 8,00       R$ 2,00
 
-Inscrições e lotes                        Valores, datas de abertura/encerramento, limite   PENDENTE
-                                          de vagas e taxas.
+               Promocional            Light                       R$ 50,00               R$ 50,00      R$ 50,00
 
-Cancelamento / transferência              Política de reembolso, substituição de atleta e   PENDENTE
-                                          prazo limite. Recomenda-se revisão jurídica
-                                          antes da publicação.
+               Lote 2                 Cicloturismo                R$ 1,00                R$ 1,00       R$ 1,00
 
-Entrega de kits                           Local, datas, horários, documentos exigidos e     PENDENTE
-                                          possibilidade de retirada por terceiros.
+               Lote 2                 Pro                         R$ 1,00                R$ 1,00       R$ 1,00
 
-Cronometragem                             Chip, leitura eletrônica, manual, vídeo/foto ou   PENDENTE
-                                          combinação de métodos.
+               Lote 2                 Sport                       R$ 1,00                R$ 1,00       R$ 1,00
 
-Pontos de controle (PCs)                  Quantidade, forma de registro e eventual          PENDENTE
-                                          existência de PCs secretos.
+               Lote 2                 Light                       R$ 1,00                R$ 1,00       R$ 1,00
 
-Hidratação / apoio                        Quantidade e localização dos pontos; regras       PENDENTE
-                                          para apoio externo e apoio mecânico.
 
-Tempo limite / corte                      Tempo máximo de prova e eventuais pontos de       PENDENTE
-                                          corte.
+ Os períodos de vigência dos lotes devem ser conferidos no painel administrativo.
 
-Seguro e atendimento                      Seguro atleta, ambulância, equipe de primeiros    PENDENTE
-                                          socorros e unidade de referência.
 
-Premiação                                 Posições premiadas por categoria, medalha         PENDENTE
-                                          finisher e critérios de pódio.
 
-Recursos                                  Prazo, forma de apresentação e eventual taxa      PENDENTE
-                                          de recurso.
 
+ITAITINGA MTB RACE • REGULAMENTO GERAL • VERSÃO EM VALIDAÇÃO                                                         Página 2
+ 1. DO EVENTO E DA ORGANIZAÇÃO
+ 1.1. O ITAITINGA MTB RACE é um evento esportivo de Mountain Bike, realizado no município de Itaitinga, Ceará,
+ organizado pela equipe responsável pelo evento, doravante denominada ORGANIZAÇÃO.
 
+ 1.2. O evento tem caráter amador e independente. Não constitui, salvo comunicação expressa em sentido contrário, etapa
+ homologada pela Confederação Brasileira de Ciclismo (CBC) ou pela Federação de Ciclismo do Ceará (FCC), não exige
+ filiação esportiva e não gera pontuação em ranking oficial dessas entidades.
 
-POSICIONAMENTO DO EVENTO
+ 1.3. A prova tem como objetivos incentivar a prática esportiva, o desafio pessoal, a integração entre atletas e o respeito às
+ trilhas, comunidades e áreas utilizadas.
 
-O ITAITINGA MTB RACE 2026 é um evento esportivo independente, de caráter amador e não federado. Não se
-trata de etapa homologada pela Confederação Brasileira de Ciclismo (CBC) ou pela Federação de Ciclismo do Ceará
-(FCC), não exige filiação esportiva e seus resultados não geram pontuação em ranking oficial dessas entidades.
+ 2. DATA, LOCAL E PROGRAMAÇÃO
+ 2.1. A data encontrada no cadastro do D1 é 28/11/2027. Essa informação diverge da data de 01/11/2026 registrada na
+ minuta e do ano presente no nome “Itaitinga MTB Race 2026”. A ORGANIZAÇÃO deverá confirmar a data correta antes de
+ qualquer publicação.
 
-MANTER NA VERSÃO OFICIAL — Esta declaração deve permanecer na versão final para evitar qualquer
-interpretação de que o evento possui homologação, ranking ou vínculo federativo que não tenha sido formalmente
-contratado.
+ 2.2. Município informado: Itaitinga – Ceará. O endereço exato da concentração, largada e chegada ainda precisa ser
+ confirmado.
 
+ 2.3. Horários de abertura da arena, retirada de kits, briefing, formação do grid, largadas e premiação serão divulgados nos
+ canais oficiais após definição da programação.
 
+ 3. DOS PERCURSOS
+ 3.1. O cadastro consultado contém os percursos Cicloturismo (10 km), Pro (50 km), Sport (10 km) e Light (30 km). As
+ distâncias são referências cadastrais e deverão ser conferidas com a aferição final.
 
+ 3.2. A altimetria acumulada não foi fornecida no extrato recebido e, portanto, não é estabelecida neste documento.
 
-                       VERSÃO PARA ANÁLISE INTERNA • NÃO PUBLICAR | 2 | PEDALE • SUPERE • CONQUISTE
-                                                                                              ITAITINGA MTB RACE 2026
+ 3.3. O mapa, o arquivo GPX, o sentido do percurso, os pontos críticos e eventuais trechos neutralizados serão divulgados
+ pela ORGANIZAÇÃO quando validados.
 
-1. DO EVENTO E DA ORGANIZAÇÃO
+ 3.4. O atleta deverá seguir a sinalização oficial. O arquivo GPX, quando disponibilizado, será complementar e não substitui
+ placas, fitas, marcações ou orientações dos staffs.
 
-1.1. O ITAITINGA MTB RACE 2026 é uma competição de Mountain Bike realizada em Itaitinga, Ceará, organizada pela
-equipe responsável pelo evento, doravante denominada ORGANIZAÇÃO.
-1.2. O evento tem como finalidade promover o Mountain Bike, a prática esportiva, o desafio pessoal, a integração entre
-atletas e a valorização responsável das trilhas e áreas utilizadas.
-1.3. A prova será disputada em percurso predominantemente fora de estrada, podendo conter estradões, single tracks,
-subidas e descidas técnicas, areia solta, pedras, raízes, erosões, travessias e trechos de vias públicas.
-1.4. A classificação será definida pelo menor tempo válido de conclusão do percurso da respectiva categoria, desde que
-o atleta cumpra integralmente o percurso, os pontos de controle e as demais regras deste regulamento.
+ 3.5. Cortar caminho, utilizar atalhos não autorizados, sair deliberadamente do traçado para obter vantagem ou deixar de
+ cumprir trecho obrigatório poderá resultar em penalização ou desclassificação.
 
- ⚠comercial
-     DEFINIÇÃO PENDENTE — Confirmar nomenclatura oficial de divulgação do formato: “XCP 2026” e a descrição
-            do percurso.
+ 3.6. A ORGANIZAÇÃO poderá ajustar o percurso por segurança, clima, trânsito, interdição, acesso a propriedades, obras,
+ preservação ambiental ou força maior.
 
+ 4. CATEGORIAS E CRITÉRIOS DE PARTICIPAÇÃO
+ 4.1. O cadastro consultado contém as categorias: Sport, Sport Local, Local Feminino, Dupla mista, Dupla masculina,
+ Juvenil, Geral 5 KM e Cicloturismo. A lista é reproduzida para fins de teste e deverá ser conferida com a configuração
+ vigente do portal antes da publicação.
 
+ 4.2. As faixas etárias, critérios de idade, exigências documentais e enquadramento de cada categoria deverão seguir as
+ informações efetivamente publicadas no formulário de inscrição. Não foram fornecidas neste extrato as idades
+ mínimas/máximas de cada categoria.
 
+ 4.3. A categoria Juvenil somente poderá aceitar menores de 18 anos após confirmação dos limites de idade,
+ documentação e autorização expressa do responsável legal pela ORGANIZAÇÃO.
 
-2. DATA, LOCAL E PROGRAMAÇÃO
+ 4.4. Nas categorias em dupla, os dois integrantes deverão estar regularmente inscritos na mesma equipe/dupla e cumprir
+ as exigências específicas divulgadas para a categoria. Distância máxima entre integrantes e obrigação de chegada
+ conjunta precisam ser confirmadas pela ORGANIZAÇÃO.
 
-2.1. Data prevista do evento: 01 de novembro de 2026.
-2.2. Município: Itaitinga - Ceará.
-2.3. Horário de largada atualmente previsto: 08h00.
+ 5. DAS INSCRIÇÕES, LOTES E VALORES
+ 5.1. As inscrições serão realizadas exclusivamente pelos canais oficiais divulgados pela ORGANIZAÇÃO e serão
+ consideradas confirmadas após validação do pagamento e dos dados exigidos.
 
- ⚠ DEFINIÇÃO PENDENTE — Definir o LOCAL EXATO da concentração, largada e chegada.
- ⚠chamada
-     DEFINIÇÃO PENDENTE — Validar a programação completa do evento, incluindo abertura da arena, briefing,
-          para grid e horário da premiação.
+ 5.2. O participante é responsável pela veracidade e correção das informações fornecidas no cadastro.
 
+ 5.3. A ORGANIZAÇÃO poderá encerrar as inscrições antecipadamente caso seja atingido o limite técnico de participantes.
 
 
 
-3. DO PERCURSO
 
-3.1. O percurso terá distância e altimetria aproximadas divulgadas previamente pela ORGANIZAÇÃO. As medidas
-informadas são referências e podem apresentar pequenas variações entre equipamentos de GPS, aplicativos e a
-aferição final realizada pela organização.
-3.2. A ORGANIZAÇÃO poderá promover ajustes no percurso antes ou durante o evento quando houver necessidade
-relacionada à segurança, condições climáticas, trânsito, acesso a propriedades, obras, interdições, preservação
-ambiental ou força maior.
-3.3. O atleta deverá seguir integralmente a sinalização oficial da prova e, quando disponibilizado, o arquivo GPX. O GPX
-será material complementar e não substitui a obrigação de observar placas, fitas, marcações e orientações dos staffs.
-3.4. Cortar caminho, utilizar atalhos não autorizados, sair deliberadamente do traçado para obter vantagem ou deixar de
-cumprir trecho obrigatório poderá resultar em penalização ou desclassificação.
+ITAITINGA MTB RACE • REGULAMENTO GERAL • VERSÃO EM VALIDAÇÃO                                                            Página 3
+ 5.4. Os valores de inscrição poderão ser alterados pela ORGANIZAÇÃO, inclusive em razão da mudança de lote,
+ disponibilidade de vagas ou atualização das condições comerciais. Os valores vigentes serão aqueles apresentados no
+ portal no momento da contratação.
 
- ⚠acumulada,
-     DEFINIÇÃO PENDENTE — Validar a referência atual de percurso aproximado de 50 km e 1.100 m de altimetria
-             somente após aferição final.
+ 5.5. A tabela abaixo reproduz os valores encontrados em batch_route_prices, convertidos de centavos para reais. Há
+ valores muito baixos (R$ 1,00, R$ 2,00, R$ 5,00 e R$ 8,00) que aparentam ser dados de teste. Eles não devem ser
+ considerados preços oficiais até validação da ORGANIZAÇÃO.
 
+ 6. ALTERAÇÃO DE CATEGORIA
+ 6.1. O participante poderá solicitar alteração de categoria até 15 (quinze) dias corridos antes da data de realização do
+ evento.
 
- ⚠secretos/alterados
-     DEFINIÇÃO PENDENTE — Definir se o GPX será publicado e em qual data. Definir também se haverá trechos
-                     próximos ao evento.
+ 6.2. A solicitação deverá ser encaminhada à ORGANIZAÇÃO por um canal oficial e estará sujeita à disponibilidade de
+ vagas, compatibilidade com os critérios da categoria de destino e validação dos dados da inscrição.
 
+ 6.3. Eventual diferença de valor decorrente da alteração deverá ser regularizada conforme orientação da ORGANIZAÇÃO
+ e os valores aplicáveis à alteração.
 
+ 6.4. Após o prazo de 15 dias corridos antes do evento, não serão aceitas solicitações de alteração de categoria.
 
+ 6.5. A alteração somente será considerada efetivada após confirmação expressa da ORGANIZAÇÃO. O participante não
+ deverá presumir que a solicitação foi aprovada.
 
-                      VERSÃO PARA ANÁLISE INTERNA • NÃO PUBLICAR | 3 | PEDALE • SUPERE • CONQUISTE
-                                                                                                ITAITINGA MTB RACE 2026
+ 7. CANCELAMENTO, REembolso E TRANSFERÊNCIA
+ 7.1. A minuta original não estabeleceu política definitiva de cancelamento, reembolso ou transferência de inscrição. Para
+ evitar a criação de uma obrigação financeira sem aprovação, este documento não fixa percentuais, taxas ou prazos de
+ reembolso.
 
-4. CATEGORIAS E CRITÉRIOS DE PARTICIPAÇÃO
+ 7.2. As condições aplicáveis deverão ser informadas de forma clara no momento da inscrição e revisadas pela
+ ORGANIZAÇÃO com orientação jurídica antes da publicação do regulamento definitivo.
 
-4.1. As categorias serão abertas a atletas não federados e federados, sem distinção para fins de ranking externo, desde
-que atendam aos critérios internos definidos pela ORGANIZAÇÃO.
-4.2. Para categorias por idade, será utilizado o critério que vier a ser aprovado pela organização e publicado na versão
-final deste regulamento.
-4.3. Nas categorias em dupla, os integrantes deverão cumprir conjuntamente as regras específicas da categoria e do
-percurso.
+ 7.3. A transferência de inscrição para outra pessoa ou atleta dependerá de autorização expressa da ORGANIZAÇÃO e do
+ cumprimento dos procedimentos e prazos que vierem a ser divulgados.
 
- ⚠deverá
-     DEFINIÇÃO PENDENTE — DEFINIR A LISTA FINAL DE CATEGORIAS e respectivas faixas etárias. Este ponto
-         coincidir exatamente com o formulário/site de inscrição.
+ 8. MENORES DE IDADE
+ 8.1. A participação de menores de 18 anos dependerá de categoria expressamente autorizada, atendimento aos limites
+ etários definidos pela ORGANIZAÇÃO e apresentação da autorização do responsável legal.
 
+ 8.2. A documentação exigida e o procedimento de autorização deverão ser informados no portal antes da abertura das
+ inscrições da categoria.
 
- ⚠procedimento
-     DEFINIÇÃO PENDENTE — Definir a quantidade mínima de inscritos para manutenção de cada categoria e o
-               caso o mínimo não seja atingido.
+ 9. KIT, IDENTIFICAÇÃO E NUMERAL
+ 9.1. O atleta deverá retirar o kit nos dias, horários e locais divulgados pela ORGANIZAÇÃO, apresentando os documentos
+ eventualmente exigidos.
 
+ 9.2. O numeral/placa fornecido deverá permanecer visível, íntegro e corretamente instalado durante toda a prova.
 
- ⚠necessidade
-     DEFINIÇÃO PENDENTE — Definir regra das DUPLAS: distância máxima permitida entre os integrantes,
-              de chegada conjunta e forma de classificação.
+ 9.3. É proibido cortar, adulterar, trocar ou utilizar numeral pertencente a outro participante.
 
+ 9.4. Datas, horários, local de entrega, retirada por terceiros e eventual uso de chip eletrônico serão divulgados pela
+ ORGANIZAÇÃO.
 
+ 10. EQUIPAMENTOS E CONDIÇÕES DA BICICLETA
+ 10.1. O uso de capacete afivelado é obrigatório durante toda a participação no percurso.
 
+ 10.2. A bicicleta deverá estar em condições seguras de uso, especialmente quanto a freios, guidão, rodas, pneus e
+ transmissão.
 
-5. DAS INSCRIÇÕES
+ 10.3. A ORGANIZAÇÃO poderá impedir a largada ou continuidade de participante cujo equipamento represente risco
+ evidente ao próprio atleta ou a terceiros.
 
-5.1. As inscrições serão realizadas pelos canais oficiais divulgados pela ORGANIZAÇÃO e somente serão consideradas
-confirmadas após a validação do pagamento e dos dados exigidos.
-5.2. O atleta é responsável pela veracidade e correção das informações fornecidas no ato da inscrição, especialmente
-nome, CPF, data de nascimento, telefone, categoria e informações necessárias à segurança do evento.
-5.3. A ORGANIZAÇÃO poderá encerrar as inscrições antecipadamente caso seja atingido o limite técnico de
-participantes.
-5.4. Ao concluir a inscrição, o participante declara ter lido e aceitado este regulamento e o Termo de Responsabilidade
-do Atleta.
+ 10.4. É proibido utilizar fones de ouvido durante a prova.
 
- ⚠VALORES
-    DEFINIÇÃO PENDENTE — Definir DATA DE ABERTURA, DATA DE ENCERRAMENTO, LIMITE DE VAGAS,
-          e LOTES.
+ 11. LARGADA, CRONOMETRAGEM E PONTOS DE CONTROLE
 
 
- ⚠INSCRIÇÃO.
-     DEFINIÇÃO PENDENTE — Definir política de CANCELAMENTO, REEMBOLSO e TRANSFERÊNCIA DE
-             Antes da publicação, recomenda-se validar a redação com orientação jurídica/contábil da organização.
+ITAITINGA MTB RACE • REGULAMENTO GERAL • VERSÃO EM VALIDAÇÃO                                                              Página 4
+ 11.1. Os atletas deverão comparecer ao grid com antecedência suficiente para chamada, conferência e orientações.
 
+ 11.2. A ordem e os intervalos de largada por categoria serão divulgados pela ORGANIZAÇÃO e poderão ser ajustados por
+ segurança ou necessidade operacional.
 
+ 11.3. A cronometragem poderá utilizar sistema eletrônico, manual, vídeo, fotografia, registros de staff ou combinação
+ desses meios. O método definitivo será comunicado antes da prova.
 
+ 11.4. Poderão existir Pontos de Controle (PCs) para confirmar a passagem dos atletas. A ausência confirmada em ponto
+ obrigatório poderá resultar em desclassificação.
 
-6. MENORES DE IDADE
+ 12. HIDRATAÇÃO, APOIO E MANUTENÇÃO
+ 12.1. Os pontos oficiais de hidratação e abastecimento serão divulgados conforme a logística final do percurso.
 
-6.1. A participação de menores de 18 anos somente será permitida nas categorias expressamente aprovadas pela
-ORGANIZAÇÃO, com autorização do responsável legal e documentação exigida.
+ 12.2. O atleta é responsável por portar hidratação, alimentação e itens de manutenção compatíveis com sua necessidade e
+ com as características do percurso.
 
- ⚠mínima,
-     DEFINIÇÃO PENDENTE — Definir se haverá categoria para menores de 18 anos. Se houver, estabelecer idade
-          documentação e termo específico do responsável.
+ 12.3. Apoio externo e assistência mecânica por terceiros somente poderão ocorrer em áreas autorizadas, quando houver
+ zonas de apoio definidas pela ORGANIZAÇÃO.
 
+ 12.4. A quantidade e a localização dos pontos de hidratação e das zonas de apoio ainda dependem de confirmação.
 
+ 13. CONDUTA, SEGURANÇA E MEIO AMBIENTE
+ 13.1. O atleta deverá respeitar competidores, moradores, proprietários, staffs, fiscais, organização e demais usuários das
+ vias.
 
+ 13.2. Em trechos compartilhados com trânsito, deverá obedecer às regras de circulação e às orientações de segurança,
+ mantendo atenção a veículos, pedestres e animais.
 
-                     VERSÃO PARA ANÁLISE INTERNA • NÃO PUBLICAR | 4 | PEDALE • SUPERE • CONQUISTE
-                                                                                                  ITAITINGA MTB RACE 2026
+ 13.3. É proibido empurrar, fechar deliberadamente, ameaçar, agredir ou executar manobra antidesportiva contra outro
+ participante.
 
-7. KIT, IDENTIFICAÇÃO E NUMERAL
+ 13.4. É proibido descartar embalagens, garrafas, sachês, câmaras, peças ou qualquer resíduo fora dos locais apropriados.
 
-7.1. O atleta deverá retirar o kit nos dias, horários e locais divulgados pela ORGANIZAÇÃO, apresentando a
-documentação definida para a retirada.
-7.2. O numeral/placa de identificação fornecido pela ORGANIZAÇÃO deverá permanecer visível, íntegro e corretamente
-instalado durante toda a prova.
-7.3. É proibido cortar, dobrar de forma que prejudique a leitura, adulterar, trocar ou utilizar numeral pertencente a outro
-atleta.
-7.4. A perda ou dano da identificação que impeça a correta conferência poderá resultar em impedimento de largada,
-penalização ou desclassificação.
+ 13.5. O participante deverá respeitar propriedades particulares, cercas, porteiras, plantações, animais e áreas de
+ preservação.
 
- ⚠da prova.
-     DEFINIÇÃO PENDENTE — Definir datas, horários e local(is) de ENTREGA DOS KITS e se haverá entrega no dia
+ 13.6. O Mountain Bike envolve riscos inerentes, incluindo quedas, colisões e contato com obstáculos naturais e condições
+ variáveis do terreno. O participante deverá agir com prudência e obedecer às orientações de segurança.
 
+ 14. TEMPO LIMITE, ABANDONO E ATENDIMENTO
+ 14.1. A ORGANIZAÇÃO poderá estabelecer tempo máximo de prova e pontos de corte, que deverão ser comunicados
+ antes da largada.
 
+ 14.2. O atleta alcançado por horário de corte deverá obedecer às orientações da equipe e não poderá prosseguir como
+ competidor após retirada oficial da prova.
 
+ 14.3. Em caso de abandono, o participante deverá informar um staff ou a secretaria do evento assim que possível e seguir
+ a rota de retorno indicada.
 
- ⚠regraDEFINIÇÃO    PENDENTE — Definir se a identificação utilizará CHIP eletrônico. Se houver chip no numeral, incluir
-         específica sobre leitura, perda e devolução.
+ 14.4. A estrutura de atendimento médico, resgate, ambulância, seguro e unidade de saúde de referência deverá ser
+ confirmada e divulgada pela ORGANIZAÇÃO antes do evento. Este documento não afirma que tais serviços ou coberturas
+ já estejam contratados.
 
+ 15. PENALIZAÇÕES E DESCLASSIFICAÇÃO
+ 15.1. Conforme gravidade e possibilidade de correção, as infrações poderão resultar em advertência, acréscimo de tempo
+ ou desclassificação.
 
+ 15.2. São exemplos de infrações: não utilizar capacete; cortar caminho; deixar de cumprir trecho obrigatório; receber
+ carona para obter vantagem; adulterar ou utilizar numeral de outro atleta; fornecer informação falsa relevante; descumprir
+ orientação de segurança; praticar agressão ou conduta antidesportiva; descartar lixo no percurso; ou impedir o trabalho de
+ fiscais e staffs.
 
+ 15.3. A decisão deverá considerar os registros disponíveis, incluindo cronometragem, PCs, imagens, vídeos e relatos de
+ fiscais/staffs.
 
-8. EQUIPAMENTOS E CONDIÇÕES DA BICICLETA
 
-8.1. O uso de capacete afivelado é obrigatório durante toda a participação do atleta no percurso da prova.
-8.2. A bicicleta deverá estar em condições seguras de uso, especialmente quanto a freios, guidão, rodas, pneus,
-transmissão e demais componentes.
-8.3. A ORGANIZAÇÃO poderá impedir a largada ou continuidade de participante cuja bicicleta ou equipamento
-represente risco evidente ao próprio atleta ou a terceiros.
-8.4. É proibido o uso de fones de ouvido durante a prova.
 
- ⚠amostragem.
-    DEFINIÇÃO PENDENTE — Definir se haverá VISTORIA TÉCNICA obrigatória ou apenas inspeção visual/por
 
+ITAITINGA MTB RACE • REGULAMENTO GERAL • VERSÃO EM VALIDAÇÃO                                                             Página 5
+ 16. RESULTADOS, RECURSOS E PREMIAÇÃO
+ 16.1. Os resultados inicialmente divulgados poderão ser provisórios enquanto forem conferidos registros de
+ cronometragem, PCs, penalidades e recursos.
 
+ 16.2. O resultado será considerado oficial após a conclusão das conferências e do prazo de recurso definido pela
+ ORGANIZAÇÃO.
 
+ 16.3. O procedimento, prazo e canal para apresentação de recursos deverão ser divulgados antes da prova.
 
-9. LARGADA E FORMAÇÃO DO GRID
+ 16.4. As posições premiadas por categoria, os critérios de pódio e a eventual medalha finisher serão divulgados
+ previamente. Este documento não fixa quantidade de troféus ou premiações ainda não confirmadas.
 
-9.1. Os atletas deverão comparecer ao local de formação do grid com antecedência suficiente para chamada,
-conferência e orientações.
-9.2. A ORGANIZAÇÃO definirá a ordem e os intervalos de largada por categoria, podendo alterá-los por segurança ou
-necessidade operacional.
-9.3. A largada antecipada ou realizada fora do grupo/categoria determinado poderá gerar advertência, acréscimo de
-tempo, reposicionamento ou desclassificação.
+ 17. ALTERAÇÕES, CLIMA E FORÇA MAIOR
+ 17.1. A ORGANIZAÇÃO poderá alterar horários, percurso, programação e locais de apoio quando necessário à segurança
+ ou viabilidade do evento.
 
- ⚠paraDEFINIÇÃO   PENDENTE — Definir ORDEM DAS LARGADAS, intervalo entre baterias e antecedência mínima
-       entrada no grid.
+ 17.2. Em situações excepcionais, incluindo condições climáticas severas, interdição de vias ou trilhas, determinação de
+ autoridade pública, incêndio, risco ambiental ou força maior, a prova poderá ser modificada, interrompida, adiada ou
+ cancelada.
 
+ 17.3. As consequências financeiras de adiamento ou cancelamento deverão seguir política previamente divulgada e
+ compatível com a legislação aplicável. Não se estabelece neste documento regra de retenção ou devolução de valores.
 
+ 18. USO DE IMAGEM E DADOS PESSOAIS
+ 18.1. Fotografias e vídeos poderão ser produzidos para registro e divulgação esportiva do evento, observadas as
+ informações e autorizações apresentadas no processo de inscrição.
 
+ 18.2. O tratamento de dados pessoais deverá seguir o aviso de privacidade do portal e a legislação aplicável,
+ especialmente a Lei Geral de Proteção de Dados Pessoais (LGPD).
 
-10. CRONOMETRAGEM E PONTOS DE CONTROLE (PCs)
+ 18.3. Dúvidas ou solicitações relacionadas a dados pessoais deverão ser encaminhadas ao canal oficial de privacidade
+ divulgado pela ORGANIZAÇÃO.
 
-10.1. A ORGANIZAÇÃO poderá utilizar cronometragem eletrônica, manual, vídeo, fotografia, registros de staff ou
-combinação desses meios.
-                     VERSÃO PARA ANÁLISE INTERNA • NÃO PUBLICAR | 5 | PEDALE • SUPERE • CONQUISTE
-                                                                                                   ITAITINGA MTB RACE 2026
-10.2. Poderão existir Pontos de Controle (PCs) ao longo do percurso, divulgados ou não previamente, destinados a
-confirmar a passagem dos atletas.
-10.3. A ausência de registro em ponto de controle obrigatório poderá ser apurada pela ORGANIZAÇÃO mediante
-conferência de outros registros disponíveis. Confirmada a não passagem pelo trecho obrigatório, o atleta será
-desclassificado.
-10.4. O atleta deverá facilitar a visualização de sua identificação quando solicitado por fiscais ou staffs.
+ 19. TERMO DE RESPONSABILIDADE
+ 19.1. Ao concluir a inscrição, o participante deverá declarar que leu e aceitou o regulamento e o termo de responsabilidade
+ apresentado no portal.
 
-    ⚠em DEFINIÇÃO   PENDENTE — Definir sistema oficial de CRONOMETRAGEM, quantidade de PCs e critérios usados
-        caso de falha de leitura.
+ 19.2. O participante declara estar ciente dos riscos inerentes ao Mountain Bike, compromete-se a utilizar capacete, manter
+ a bicicleta em condições seguras, seguir a sinalização e respeitar as orientações da ORGANIZAÇÃO.
 
+ 19.3. A aceitação do termo não elimina responsabilidades legais da ORGANIZAÇÃO nem substitui os deveres de
+ segurança e atendimento aplicáveis.
 
+ 20. CASOS OMISSOS E CANAIS OFICIAIS
+ 20.1. Situações não previstas serão analisadas pela Direção de Prova e pela ORGANIZAÇÃO, considerando segurança,
+ igualdade entre competidores, boa-fé e regularidade esportiva.
 
+ 20.2. Comunicados oficiais poderão complementar as informações operacionais, desde que não contrariem o regulamento
+ vigente.
 
-11. HIDRATAÇÃO, APOIO E MANUTENÇÃO
+ 20.3. Para este documento de teste, consta o e-mail de atendimento sac.itaitingamtbrace@gmail.com. A ORGANIZAÇÃO
+ deverá confirmar os canais oficiais de comunicação antes da publicação.
 
-11.1. Os pontos oficiais de hidratação/abastecimento serão divulgados pela ORGANIZAÇÃO conforme a logística final
-do percurso.
-11.2. O atleta é responsável por portar hidratação e alimentação compatíveis com sua necessidade individual e com as
-características do percurso.
-11.3. Quando houver área oficial de apoio, o recebimento de materiais, alimentação, hidratação ou assistência mecânica
-por terceiros deverá ocorrer somente nos locais autorizados.
-11.4. Fora dos pontos autorizados, reparos mecânicos deverão ser realizados pelo próprio atleta, salvo situações de
-emergência e segurança.
 
-    ⚠ DEFINIÇÃO PENDENTE — Definir número e localização dos PONTOS DE HIDRATAÇÃO.
-    ⚠credenciamento.
-        DEFINIÇÃO PENDENTE — Definir se haverá ZONA DE APOIO TÉCNICO, apoio de equipes e regras de
 
 
+ PONTOS PARA CONFERÊNCIA E APROVAÇÃO DA ORGANIZAÇÃO
+ • Data oficial do evento e coerência do ano no nome do evento.
 
+ • Endereço exato, programação, horários e local de concentração/largada/chegada.
 
-12. CONDUTA NO PERCURSO E SEGURANÇA
+ • Altimetria, GPX, mapas e aferição final dos quatro percursos.
 
-     O atleta deverá respeitar outros competidores, moradores, proprietários, staffs, fiscais, organização e usuários das
-      vias.
-     Em trechos compartilhados com trânsito, o atleta deverá obedecer às regras de circulação e às orientações de
-      segurança, mantendo atenção permanente a veículos, pedestres e animais.
-     O atleta deverá reduzir a velocidade sempre que a sinalização, as condições do terreno ou a presença de terceiros
-      assim exigir.
-     É proibido empurrar, fechar deliberadamente, ameaçar, agredir ou executar manobra antidesportiva contra outro
-      participante.
-     O atleta que abandonar a prova deverá, sempre que possível, informar imediatamente um staff ou a secretaria do
-      evento.
-SEGURANÇA — O MTB envolve risco inerente de quedas e acidentes. O percurso pode incluir pedras, raízes, areia
-solta, buracos, erosões, descidas, subidas e obstáculos naturais. A existência desses riscos não elimina o dever da
-organização de adotar as medidas de segurança e atendimento definidas para o evento.
+ • Lista final de categorias, faixas etárias, documentos, regras de duplas e categoria juvenil.
 
 
 
+ITAITINGA MTB RACE • REGULAMENTO GERAL • VERSÃO EM VALIDAÇÃO                                                          Página 6
+ • Valores reais de inscrição, períodos dos lotes, taxas e limite de vagas.
 
-13. MEIO AMBIENTE E PROPRIEDADES
+ • Política de cancelamento, reembolso e transferência, revisada juridicamente.
 
-13.1. É expressamente proibido descartar embalagens, garrafas, sachês, câmaras, peças, alimentos ou qualquer outro
-resíduo fora dos locais apropriados.
+ • Retirada de kits, chip, cronometragem e pontos de controle.
 
-                      VERSÃO PARA ANÁLISE INTERNA • NÃO PUBLICAR | 6 | PEDALE • SUPERE • CONQUISTE
-                                                                                                ITAITINGA MTB RACE 2026
-13.2. O participante deverá respeitar propriedades particulares, cercas, porteiras, plantações, animais, áreas de
-preservação e orientações dos responsáveis pelos locais.
-13.3. Danos deliberados, descarte de lixo ou comportamento incompatível com a preservação do percurso poderá
-resultar em penalização ou desclassificação.
+ • Zonas de hidratação/apoio, tempo limite e pontos de corte.
 
-14. TEMPO LIMITE, PONTOS DE CORTE E ABANDONO
+ • Plano de atendimento, resgate, ambulância e eventual seguro atleta.
 
-14.1. A ORGANIZAÇÃO poderá estabelecer tempo máximo de conclusão e pontos de corte destinados à segurança e à
-desmobilização controlada da estrutura.
-14.2. O atleta alcançado pelo horário de corte deverá obedecer às orientações da equipe responsável e não poderá
-prosseguir como competidor após ser retirado oficialmente da prova.
-14.3. Em caso de abandono, o participante deverá retirar ou inutilizar visualmente sua identificação de competição
-quando orientado e seguir a rota de retorno indicada pela organização.
+ • Quantidade de troféus, medalha finisher e prazo/canal de recursos.
 
- ⚠km/local
-     DEFINIÇÃO PENDENTE — Definir TEMPO MÁXIMO DE PROVA e se haverá PONTO(S) DE CORTE, com
-           e horário.
+ • Texto de privacidade, consentimento de imagem, termo de responsabilidade e canais oficiais.
 
+ Controle de versão: este conteúdo está em validação interna. A organização deverá revisar as informações cadastrais,
+ aprovar as regras e concluir as conferências operacionais antes da publicação.
 
 
 
-15. PENALIZAÇÕES E DESCLASSIFICAÇÃO
 
-15.1. As infrações poderão resultar, conforme gravidade e possibilidade de correção, em advertência, acréscimo de
-tempo ou desclassificação.
- não utilizar capacete durante a prova;
- utilizar atalho ou deixar de cumprir trecho obrigatório;
- receber carona ou utilizar meio de transporte para obter vantagem;
- trocar, adulterar ou utilizar numeral de outro participante;
- fornecer informação falsa relevante à inscrição ou classificação;
- não registrar passagem em ponto obrigatório, quando confirmada a ausência;
- receber apoio externo em local proibido, caso essa regra seja adotada na versão final;
- praticar agressão, ameaça, conduta antidesportiva ou colocar terceiros em risco;
- desrespeitar deliberadamente orientação de segurança da organização;
- descartar lixo no percurso ou causar dano intencional ao meio ambiente/propriedade;
- impedir ou tumultuar o trabalho de fiscais, staffs ou cronometragem.
-15.2. A decisão será tomada pela Direção de Prova/Organização com base nos registros disponíveis, podendo ser
-utilizadas imagens, vídeos, testemunhos de staffs, registros de cronometragem e pontos de controle.
-
-16. RESULTADOS E RECURSOS
-
-16.1. Os resultados divulgados inicialmente poderão ter caráter provisório enquanto houver conferência de
-cronometragem, PCs, penalidades e eventuais recursos.
-16.2. O resultado será considerado oficial após encerrado o prazo de recurso e realizadas as análises necessárias pela
-ORGANIZAÇÃO.
-16.3. Recursos deverão identificar claramente o atleta, a categoria, o fato questionado e, quando disponível, apresentar
-evidências.
-
- ⚠de apresentação.
-     DEFINIÇÃO PENDENTE — Definir PRAZO PARA RECURSO após a divulgação do resultado provisório e o canal
-
-
-
-
- ⚠de devolução.
-     DEFINIÇÃO PENDENTE — Definir se haverá TAXA DE RECURSO. Caso seja adotada, definir valor e hipótese
-
-
-
-                     VERSÃO PARA ANÁLISE INTERNA • NÃO PUBLICAR | 7 | PEDALE • SUPERE • CONQUISTE
-                                                                                              ITAITINGA MTB RACE 2026
-
-17. PREMIAÇÃO
-
-17.1. A premiação será realizada conforme categorias e posições definidas pela ORGANIZAÇÃO e divulgadas antes do
-encerramento das inscrições.
-17.2. A medalha de participação/finisher, se adotada, será entregue conforme critério aprovado pela ORGANIZAÇÃO.
-17.3. O atleta deverá observar o horário da cerimônia de premiação e comparecer quando chamado, salvo motivo
-justificado aceito pela organização.
-
- ⚠ DEFINIÇÃO PENDENTE — Definir QUANTAS POSIÇÕES receberão troféu em cada categoria.
- ⚠entregue
-     DEFINIÇÃO PENDENTE — Definir se a MEDALHA será exclusivamente FINISHER (somente quem concluir) ou
-           a todos os inscritos/participantes.
-
-
-
-
-18. ATENDIMENTO MÉDICO, RESGATE E SEGURO
-
-18.1. A estrutura de atendimento e resgate será dimensionada pela ORGANIZAÇÃO conforme o percurso e a logística
-do evento.
-18.2. Em caso de acidente, a prioridade será a segurança do participante e o encaminhamento adequado, podendo a
-organização determinar sua retirada da competição.
-18.3. O participante deverá informar corretamente dados pessoais e contato de emergência para facilitar eventual
-atendimento.
-
- ⚠de mencionar
-     DEFINIÇÃO PENDENTE — Confirmar contratação de SEGURO ATLETA e respectivos limites/coberturas antes
-               valores no regulamento.
-
-
- ⚠socorros/resgate
-     DEFINIÇÃO PENDENTE — Definir quantidade/localização de AMBULÂNCIA, equipe de primeiros
-                   e UNIDADE DE SAÚDE DE REFERÊNCIA.
-
-
-
-
-19. ALTERAÇÕES, CLIMA E FORÇA MAIOR
-
-19.1. A ORGANIZAÇÃO poderá alterar horários, percurso, programação, locais de apoio ou outras condições
-operacionais quando necessário à segurança ou viabilidade do evento.
-19.2. Em situações excepcionais, incluindo condições climáticas severas, interdição de vias/trilhas, determinação de
-autoridade pública, incêndio, risco ambiental ou outro evento de força maior, a prova poderá ser modificada,
-interrompida, adiada ou cancelada.
-
- ⚠conjunto
-     DEFINIÇÃO PENDENTE — Definir a política financeira para ADIAMENTO/CANCELAMENTO por força maior, em
-           com a política de inscrições e após revisão jurídica.
-
-
-
-
-20. USO DE IMAGEM E DADOS
-
-20.1. Fotografias e vídeos do evento poderão ser produzidos pela organização, fotógrafos e parceiros credenciados para
-registro e divulgação esportiva do ITAITINGA MTB RACE.
-
-
-                    VERSÃO PARA ANÁLISE INTERNA • NÃO PUBLICAR | 8 | PEDALE • SUPERE • CONQUISTE
-                                                                                               ITAITINGA MTB RACE 2026
-20.2. A forma de autorização de uso de imagem e o tratamento de dados pessoais deverão estar compatíveis com os
-termos apresentados no processo de inscrição.
-
- ⚠utilizado
-       DEFINIÇÃO PENDENTE — Validar o texto de CONSENTIMENTO DE IMAGEM e AVISO DE PRIVACIDADE
-            no site/formulário de inscrição.
-
-
-
-
-21. TERMO DE RESPONSABILIDADE DO ATLETA
-
-Ao confirmar a inscrição, o participante deverá declarar, de forma expressa, que leu e aceitou o regulamento, está ciente
-das características e riscos inerentes ao Mountain Bike, participa por livre decisão, responsabiliza-se pela adequação de
-seu equipamento e declara possuir condições pessoais para participar da atividade, sem prejuízo das responsabilidades
-legais da organização.
-O Termo de Responsabilidade poderá ser aceito eletronicamente durante a inscrição e/ou exigido em formato adicional
-na retirada do kit, conforme decisão da organização.
-
- ⚠assinado
-     DEFINIÇÃO PENDENTE — Definir se o TERMO DE RESPONSABILIDADE será somente eletrônico ou também
-           na retirada do kit.
-
-
-
-
-22. CASOS OMISSOS E DECISÃO DA PROVA
-
-22.1. Situações não previstas neste regulamento serão analisadas pela Direção de Prova e pela ORGANIZAÇÃO, que
-decidirão com base na segurança, igualdade entre competidores, boa-fé e regularidade esportiva do evento.
-22.2. Comunicados oficiais publicados pelos canais definidos pela ORGANIZAÇÃO poderão complementar este
-regulamento, desde que não contrariem a versão final vigente.
-
- ⚠WhatsApp,
-    DEFINIÇÃO PENDENTE — Definir quais serão os CANAIS OFICIAIS de comunicação: site, Instagram,
-            e-mail e/ou briefing técnico.
-
-
-
-
-                     VERSÃO PARA ANÁLISE INTERNA • NÃO PUBLICAR | 9 | PEDALE • SUPERE • CONQUISTE
-                                                                                               ITAITINGA MTB RACE 2026
-
-ANEXO A — CHECKLIST DE APROVAÇÃO DA ORGANIZAÇÃO
-
-☐ Data e local final confirmados
-☐ Percurso final aferido (distância / altimetria / GPX)
-☐ Categorias e faixas etárias aprovadas
-☐ Regra das duplas aprovada
-☐ Valores, lotes, vagas e datas de inscrição aprovados
-☐ Política de cancelamento/reembolso/transferência revisada
-☐ Kit e entrega definidos
-☐ Cronometragem e PCs contratados/definidos
-☐ Pontos de hidratação e apoio definidos
-☐ Tempo limite e pontos de corte definidos
-☐ Seguro e plano de atendimento/resgate definidos
-☐ Premiação definida
-☐ Prazo e processo de recurso definidos
-☐ Consentimento de imagem/privacidade revisado
-☐ Termo de responsabilidade finalizado
-☐ Canais oficiais de comunicação definidos
-☐ Revisão final de português e coerência com o site
-
-ANEXO B — TERMO DE RESPONSABILIDADE (MINUTA)
-
-MINUTA — O texto abaixo é uma minuta operacional para revisão. Antes de uso público, deve ser validado em
-conjunto com a forma de inscrição, seguro e política jurídica do evento.
-
-
-1. Declaro que li e aceito integralmente o Regulamento do ITAITINGA MTB RACE 2026.
-2. Estou ciente de que o Mountain Bike é atividade que envolve esforço físico e riscos inerentes, incluindo quedas,
-colisões e contato com obstáculos naturais e condições variáveis do terreno.
-3. Comprometo-me a utilizar capacete, manter minha bicicleta em condições seguras e seguir a sinalização e as
-orientações da ORGANIZAÇÃO.
-4. Declaro que as informações fornecidas na inscrição são verdadeiras e que informarei eventual condição relevante
-exigida pelo processo de inscrição.
-5. Comprometo-me a respeitar competidores, staffs, moradores, propriedades particulares e o meio ambiente.
-6. Autorizo o atendimento de emergência e eventual encaminhamento para unidade de saúde quando a equipe
-responsável considerar necessário à minha segurança.
-7. Estou ciente de que o descumprimento das regras poderá gerar penalização ou desclassificação.
-
-
-Nome do atleta:                                              ____________________________________________
-
-CPF:                                                         ____________________________________________
-
-Assinatura:                                                  ____________________________________________
-
-Data:                                                        ____ / ____ / 2026
-
-
-                                               ITAITINGA MTB RACE 2026
-                                              PEDALE • SUPERE • CONQUISTE
-
-                     VERSÃO PARA ANÁLISE INTERNA • NÃO PUBLICAR | 10 | PEDALE • SUPERE • CONQUISTE
+ITAITINGA MTB RACE • REGULAMENTO GERAL • VERSÃO EM VALIDAÇÃO                                                      Página 7
 
