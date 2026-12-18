@@ -499,12 +499,11 @@ test("inscrição em dupla valida os dois CPFs e envia os dois atletas", async (
   });
   await page.goto("/");
   await expect(page.locator("#a1Estado option[value=\"CE\"]")).toHaveCount(1);
+  await preencherDadosDemograficosAtleta1(page);
   await page.locator("#categorySelect").selectOption("categoria-dupla-teste");
   await expect(page.locator("#athlete2Fieldset")).not.toHaveClass(/hidden/);
   await page.locator("#a1Nome").fill("Atleta Responsável");
   await page.locator("#a1Cpf").fill(cpfValido);
-  await page.locator("#a1Nascimento").fill("1990-05-15");
-  await page.locator("#a1Sexo").selectOption("Masculino");
   await page.locator("#a1Telefone").fill("(85) 99999-1111");
   await page.locator("#a1Email").fill("responsavel@example.com");
   await page.locator("#a1Estado").selectOption("CE");
@@ -532,14 +531,13 @@ test("inscrição em dupla valida os dois CPFs e envia os dois atletas", async (
 
 async function concluirInscricaoDupla(page) {
   await page.goto("/");
+  await preencherDadosDemograficosAtleta1(page);
   await expect(page.locator('#categorySelect option[value="categoria-dupla-pagamento"]')).toHaveCount(1);
   await expect(page.locator("#categorySelect")).toBeEnabled();
   await page.locator("#categorySelect").selectOption("categoria-dupla-pagamento");
   await expect(page.locator("#a2Nome")).toBeVisible();
   await page.locator("#a1Nome").fill("Atleta Responsável");
   await page.locator("#a1Cpf").fill(cpfValido);
-  await page.locator("#a1Nascimento").fill("1990-05-15");
-  await page.locator("#a1Sexo").selectOption("Masculino");
   await page.locator("#a1Telefone").fill("(85) 99999-1111");
   await page.locator("#a1Email").fill("responsavel@example.com");
   await page.locator("#a1Estado").selectOption("CE");
@@ -717,13 +715,12 @@ test("impede inscrição em dupla quando os dois atletas informam o mesmo CPF", 
     }]
   });
   await page.goto("/");
+  await preencherDadosDemograficosAtleta1(page);
   await expect(page.locator('#categorySelect option[value="categoria-dupla-cpf"]')).toHaveCount(1);
   await expect(page.locator("#categorySelect")).toBeEnabled();
   await page.locator("#categorySelect").selectOption("categoria-dupla-cpf");
   await page.locator("#a1Nome").fill("Atleta Responsável");
   await page.locator("#a1Cpf").fill(cpfValido);
-  await page.locator("#a1Nascimento").fill("1990-05-15");
-  await page.locator("#a1Sexo").selectOption("Masculino");
   await page.locator("#a1Telefone").fill("(85) 99999-1111");
   await page.locator("#a1Email").fill("responsavel@example.com");
   await page.locator("#a1Estado").selectOption("CE");
