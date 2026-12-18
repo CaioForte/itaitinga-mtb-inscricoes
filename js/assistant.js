@@ -9,7 +9,13 @@
   let turnstileId = null;
 
   function appendFormattedText(container, value) {
-    const text = String(value || "");
+    // A IA pode devolver Markdown com parênteses e dois-pontos escapados.
+    // Normaliza apenas esses caracteres antes de procurar links HTTPS.
+    const text = String(value || "")
+      .replace(/\\\(/g, "(")
+      .replace(/\\\)/g, ")")
+      .replace(/\\:/g, ":")
+      .replace(/\\\r?\n/g, "\n");
     const linkPattern = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g;
     let lastIndex = 0;
     let match;
