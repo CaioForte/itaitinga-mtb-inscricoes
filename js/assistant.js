@@ -27,8 +27,13 @@
 
   function needsLookup(text) {
     const value = String(text || "");
+    // CPF informado ou pedido explícito de consulta individual.
+    // Dúvidas gerais sobre regras ("minha inscrição", "depois que me inscrevi")
+    // devem seguir para a IA, sem bloqueio antecipado no navegador.
     return /(?:\b\d{11}\b|\b\d{3}[.\s]?\d{3}[.\s]?\d{3}[-\s]?\d{2}\b)/.test(value) ||
-      /\b(meu|minha|do meu|da minha)\b.{0,35}\b(inscri[cç][aã]o|pagamento|cadastro|protocolo)\b|\bconsultar\s+(minha\s+)?inscri[cç][aã]o\b|\bstatus\s+(da\s+)?(minha\s+)?inscri[cç][aã]o\b/i.test(value);
+      /\b(?:consultar|consulta|verificar|acompanhar|acompanhamento)\b.{0,45}\b(?:minha|minhas|meu|meus)\b.{0,25}\b(inscri[cç][aã]o|pagamento|cadastro|protocolo)\b/i.test(value) ||
+      /\b(?:status|situa[cç][aã]o|andamento)\b.{0,25}\b(?:da\s+|do\s+)?(?:minha|minhas|meu|meus)\b.{0,25}\b(inscri[cç][aã]o|pagamento|cadastro|protocolo)\b/i.test(value) ||
+      /\b(?:minha|minhas|meu|meus)\b.{0,30}\b(inscri[cç][aã]o|pagamento|cadastro|protocolo)\b.{0,35}\b(?:est[aá]|foi|est[aá]o|est[aá]ria|confirmad[oa]|aprovad[oa]|pag[oa]|recebid[oa]|baixad[oa]|n[uú]mero|quando)\b/i.test(value);
   }
 
   function getTurnstileToken() {
