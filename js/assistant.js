@@ -10,7 +10,7 @@
 
   function appendFormattedText(container, value) {
     const text = String(value || "");
-    const linkPattern = /\\[([^\\]]+)\\]\\((https:\\/\\/[^)\\s]+)\\)/g;
+    const linkPattern = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g;
     let lastIndex = 0;
     let match;
     while ((match = linkPattern.exec(text)) !== null) {
