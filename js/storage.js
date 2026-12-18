@@ -6,12 +6,33 @@
   const cfg = window.MTB_CONFIG;
   window.MTBStorage = {
     async createRegistration(payload) {
-      const response = await fetch(cfg.API_BASE_URL.replace(/\/$/,"") + "/public/registrations", {
-        method:"POST",
-        headers:{"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify({...payload,turnstileToken:await window.MTBProtection.getToken("turnstileRegistration")})
-      });
-      const result = await response.json().catch(()=>({}));
+      const inicio = performance.now();
+      let tokenMs = 0, fetchMs = 0, parseMs = 0, status = "erro";
+      let response, result;
+      try {
+        let etapa = performance.now();
+        const turnstileToken = await window.MTBProtection.getToken("turnstileRegistration");
+        tokenMs = performance.now() - etapa;
+        etapa = performance.now();
+        response = await fetch(cfg.API_BASE_URL.replace(/\/$/,"") + "/public/registrations", {
+          method:"POST",
+          headers:{"Content-Type":"application/json","Accept":"application/json"},
+          body:JSON.stringify({...payload,turnstileToken})
+        });
+        fetchMs = performance.now() - etapa;
+        etapa = performance.now();
+        result = await response.json().catch(()=>({}));
+        parseMs = performance.now() - etapa;
+        status = String(response.status);
+      } finally {
+        console.info("[MTB diagnóstico] criação da inscrição", {
+          turnstile_ms:Number(tokenMs.toFixed(1)),
+          api_fetch_ms:Number(fetchMs.toFixed(1)),
+          json_ms:Number(parseMs.toFixed(1)),
+          total_ms:Number((performance.now()-inicio).toFixed(1)),
+          http_status:status
+        });
+      }
       if (!response.ok || !result.sucesso || !result.dados) {
         throw new Error(result.mensagem || "Não foi possível registrar a inscrição.");
       }
