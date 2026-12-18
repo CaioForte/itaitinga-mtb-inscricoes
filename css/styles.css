@@ -496,6 +496,20 @@ img {
   margin-top: 0.35rem;
 }
 
+.cat-age-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+  margin-top: 0.85rem;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.cat-age-range strong {
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
 /* Regulamento */
 .reg-banner {
   background-color: var(--bg-card);
