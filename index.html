@@ -249,16 +249,6 @@
                 <p>Verifique sua conexão e tente novamente. Se o problema continuar, entre em contato com a organização.</p>
                 <button type="button" class="btn btn-secondary btn-sm" id="btnRetryCategories">Tentar novamente</button>
               </div>
-              <div class="category-select-wrapper">
-                <div class="field field-full">
-                  <label for="categorySelect" class="category-select-label">Categoria (Valor) *</label>
-                  <select id="categorySelect" name="categorySelect" class="category-select-input" required>
-                    <option value="">Selecione a categoria...</option>
-                    <!-- Opções populadas via js/app.js -->
-                  </select>
-                </div>
-              </div>
-
               <!-- Atleta 1 -->
               <fieldset class="athlete-fieldset">
                 <legend id="athlete1Legend">Dados do Atleta</legend>
@@ -315,6 +305,16 @@
                     <input type="text" id="a1Equipe" name="a1Equipe" placeholder="Nome da equipe ou independente" />
                   </div>
                 </div>
+              <div class="category-select-wrapper">
+                <div class="field field-full">
+                  <label for="categorySelect" class="category-select-label">Categoria (Valor) *</label>
+                  <select id="categorySelect" name="categorySelect" class="category-select-input" required>
+                    <option value="">Selecione a categoria...</option>
+                    <!-- Opções populadas via js/app.js -->
+                  </select>
+                </div>
+              </div>
+
               </fieldset>
 
               <!-- Atleta 2 (Exibido automaticamente quando a lista seleciona uma categoria em Dupla) -->
