@@ -32,12 +32,12 @@ jobs:
 
       - name: Commit extracted text when changed
         run: |
-          if git diff --quiet -- assets/docs/regulamento-oficial.txt; then
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f assets/docs/regulamento-oficial.txt
+          if git diff --cached --quiet -- assets/docs/regulamento-oficial.txt; then
             echo "O texto extraído não mudou."
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/docs/regulamento-oficial.txt
           git commit -m "chore: atualizar texto extraído do regulamento"
           git push origin main
