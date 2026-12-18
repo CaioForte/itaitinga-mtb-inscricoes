@@ -790,7 +790,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
   });
   async function verificarCpfsCadastrados(cpfs) {
     const inicio = performance.now();
-    let tokenMs = 0, fetchMs = 0, parseMs = 0, status = "erro";
+    let tokenMs = 0, fetchMs = 0, parseMs = 0, status = "erro", serverTiming = "";
     try {
       let etapa = performance.now();
       const turnstileToken = await window.MTBProtection.getToken("turnstileRegistration");
@@ -810,6 +810,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       const result = await response.json().catch(()=>({}));
       parseMs = performance.now() - etapa;
       status = String(response.status);
+      serverTiming = response.headers.get("Server-Timing") || "";
       if (!response.ok || !result.sucesso || !Array.isArray(result.dados?.resultados)) {
         throw new Error(result.mensagem || "Não foi possível verificar os CPFs.");
       }
@@ -821,7 +822,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         json_ms:Number(parseMs.toFixed(1)),
         total_ms:Number((performance.now()-inicio).toFixed(1)),
         http_status:status,
-        server_timing:response.headers.get("Server-Timing") || ""
+        server_timing:serverTiming
       });
     }
   }
