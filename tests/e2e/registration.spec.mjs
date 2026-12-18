@@ -280,16 +280,25 @@ test("trata indisponibilidade de rede no envio e permite tentar novamente", asyn
   expect(registrations).toHaveLength(1);
 });
 
-test("categorias só aparecem depois de informar nascimento e sexo", async ({ page }) => {
-  await mockApi(page);
+test("cards exibem todas as categorias, mas o seletor exige nascimento e sexo", async ({ page }) => {
+  await mockApi(page, { categories: [
+    { id: "categoria-teste", name: "Categoria Teste", price: 120, isTeam: false, composition: "LIVRE", minAge: 18, maxAge: 35, requiredDocuments: [] },
+    { id: "categoria-incompativel", name: "Categoria Incompatível", price: 130, isTeam: false, composition: "LIVRE", minAge: 40, maxAge: 50, requiredDocuments: [] }
+  ] });
   await page.goto("/");
   await expect(page.locator("#categorySelect")).toBeDisabled();
-  await expect(page.locator("#categoriesGrid")).toBeHidden();
   await expect(page.locator("#categorySelect option[value='categoria-teste']")).toHaveCount(0);
+  await expect(page.locator("#categoriesGrid")).toBeVisible();
+  await expect(page.locator("#categoriesGrid")).toContainText("Categoria Teste");
+  await expect(page.locator("#categoriesGrid")).toContainText("Categoria Incompatível");
+  await expect(page.locator("#categoriesGrid")).toContainText("Idade mínima:");
+  await expect(page.locator("#categoriesGrid")).toContainText("Idade máxima:");
+  await expect(page.locator("#categoriesGrid button")).toHaveCount(0);
   await preencherDadosDemograficosAtleta1(page);
   await expect(page.locator("#categorySelect option[value='categoria-teste']")).toHaveCount(1);
+  await expect(page.locator("#categorySelect option[value='categoria-incompativel']")).toHaveCount(0);
   await expect(page.locator("#categorySelect")).toBeEnabled();
-  await expect(page.locator("#categoriesGrid")).toBeVisible();
+  await expect(page.locator("#categoriesGrid")).toContainText("Categoria Incompatível");
   await expect(page.locator("#categoryLoadError")).toBeHidden();
   await expect(page.locator("#countdownHeading")).toContainText("INSCRIÇÕES");
 });
@@ -307,8 +316,8 @@ test("filtra idade mínima e máxima usando a data do evento", async ({ page }) 
   await expect(page.locator('#categorySelect option[value="idade-minima-alta"]')).toHaveCount(0);
   await expect(page.locator('#categorySelect option[value="idade-maxima-baixa"]')).toHaveCount(0);
   await expect(page.locator("#categoriesGrid")).toContainText("Faixa compatível");
-  await expect(page.locator("#categoriesGrid")).not.toContainText("Mínima acima da idade");
-  await expect(page.locator("#categoriesGrid")).not.toContainText("Máxima abaixo da idade");
+  await expect(page.locator("#categoriesGrid")).toContainText("Mínima acima da idade");
+  await expect(page.locator("#categoriesGrid")).toContainText("Máxima abaixo da idade");
 });
 
 test("considera o aniversário exatamente na data do evento", async ({ page }) => {
@@ -1283,7 +1292,7 @@ test("escapa dados maliciosos retornados pela API de categorias", async ({ page 
   const option = page.locator("#categorySelect option").nth(1);
   await expect(option).toHaveAttribute("value", category.id);
   await expect(option).toContainText(category.name);
-  await expect(grid.locator("[data-select-cat]")).toHaveAttribute("data-select-cat", category.id);
+  await expect(grid.locator("button")).toHaveCount(0);
 });
 
 test("bloqueia URLs perigosas nos links e imagens dos percursos e preserva textos escapados", async ({ page }) => {
