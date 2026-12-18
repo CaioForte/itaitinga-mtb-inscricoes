@@ -297,6 +297,7 @@ test("bloqueia inscrições antes da abertura configurada", async ({ page }) => 
     registration_end_date: "2099-12-31 23:59"
   }});
   await page.goto("/");
+  await preencherDadosDemograficosAtleta1(page);
   await expect(page.locator("#categorySelect option[value='categoria-teste']")).toHaveCount(1);
   await expect(page.locator("#countdownHeading")).toContainText("INSCRIÇÕES COMEÇAM EM");
   await expect(page.locator("#categorySelect")).toBeDisabled();
@@ -311,6 +312,7 @@ test("bloqueia novas inscrições após o encerramento configurado", async ({ pa
     registration_end_date: "2020-12-31 23:59"
   }});
   await page.goto("/");
+  await preencherDadosDemograficosAtleta1(page);
   await expect(page.locator("#categorySelect option[value='categoria-teste']")).toHaveCount(1);
   await expect(page.locator("#countdownHeading")).toContainText("INSCRIÇÕES ENCERRADAS");
   await expect(page.locator("#categorySelect")).toBeDisabled();
