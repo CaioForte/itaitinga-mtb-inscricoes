@@ -1017,7 +1017,7 @@ test("bloqueia avanço quando a consulta de CPF falha e permite tentar novamente
         json: { sucesso: false, mensagem: "Consulta de CPF temporariamente indisponível." }
       });
     }
-    return route.fulfill({ json: { sucesso: true, dados: { jaCadastrado: false } } });
+    return route.fulfill({ json: { sucesso: true, dados: { jaCadastrado: false, resultados: (route.request().postDataJSON()?.cpfs || []).map(cpf => ({ cpf, jaCadastrado: false })) } } });
   });
 
   await page.goto("/");
