@@ -27,7 +27,7 @@
         const link = document.createElement("a");
         link.href = url.href;
         link.textContent = match[1];
-        link.target = "_blank";
+        link.target = "_self";
         link.rel = "noopener noreferrer";
         container.appendChild(link);
       } catch {
