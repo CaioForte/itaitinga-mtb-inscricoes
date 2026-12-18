@@ -338,16 +338,18 @@
   function renderCategories() {
     const dadosAtletaPreenchidos = Boolean($("a1Nascimento")?.value && $("a1Sexo")?.value && calcularIdade($("a1Nascimento").value, eventDate) !== null);
     const disponiveis = categoriasCompativeisComAtleta1();
-    $("categoriesGrid").hidden = !dadosAtletaPreenchidos;
-    $("categoriesGrid").innerHTML = !dadosAtletaPreenchidos
-      ? '<p class="routes-loading">Informe a data de nascimento e o sexo do atleta no formulário para visualizar as categorias compatíveis.</p>'
-      : (disponiveis.length ? disponiveis.map(cat => {
+    const catalogo = [...categories].sort((a, b) => {
+      const aOrder = Number(a.displayOrder ?? a.order ?? 0);
+      const bOrder = Number(b.displayOrder ?? b.order ?? 0);
+      return aOrder - bOrder || String(a.name || "").localeCompare(String(b.name || ""), "pt-BR");
+    });
+    $("categoriesGrid").hidden = false;
+    $("categoriesGrid").innerHTML = catalogo.length ? catalogo.map(cat => {
       const percurso = [
         cat.routeName || "Percurso não informado",
         cat.routeDistanceKm != null ? Number(cat.routeDistanceKm).toLocaleString("pt-BR") + " km" : ""
       ].filter(Boolean).join(" • ");
       const descricao = String(cat.description || "").split(" • Percurso:")[0].trim();
-      const detalhes = descricao;
       const idadeMinima = cat.minAge == null || cat.minAge === "" ? "Não definida" : `${Number(cat.minAge)} anos`;
       const idadeMaxima = cat.maxAge == null || cat.maxAge === "" ? "Não definida" : `${Number(cat.maxAge)} anos`;
       return `
@@ -355,7 +357,7 @@
         <div>
           <span class="cat-type">${escapeHTML(percurso)}</span>
           <h3 class="cat-name">${escapeHTML(cat.name)}</h3>
-          <p class="cat-meta">${escapeHTML(detalhes)}</p>
+          <p class="cat-meta">${escapeHTML(descricao)}</p>
           <div class="cat-age-range" aria-label="Faixa etária da categoria">
             <span><strong>Idade mínima:</strong> ${escapeHTML(idadeMinima)}</span>
             <span><strong>Idade máxima:</strong> ${escapeHTML(idadeMaxima)}</span>
@@ -363,11 +365,10 @@
           <div class="cat-price"><span class="cat-price-label">Valor da inscrição</span>
             <strong>${escapeHTML(dinheiro(cat.price))}</strong></div>
         </div>
-        <button type="button" class="btn btn-category-register btn-sm" data-select-cat="${escapeHTML(cat.id)}"${registrationPeriodOpen ? "" : " disabled"}>Inscrever nesta categoria</button>
       </article>`;
-    }).join("") : '<p class="routes-loading">Não há categorias compatíveis com a idade e o sexo informados.</p>');
+    }).join("") : '<p class="routes-loading">Nenhuma categoria disponível no momento.</p>';
 
-    $("categorySelect").innerHTML = '<option value="">' + (dadosAtletaPreenchidos ? 'Selecione a categoria...' : 'Informe nascimento e sexo para ver as categorias') + '</option>' +
+    $("categorySelect").innerHTML = '<option value="">'+ (dadosAtletaPreenchidos ? 'Selecione a categoria...' : 'Informe nascimento e sexo para ver as categorias') + '</option>' +
       disponiveis.map(cat => `<option value="${escapeHTML(cat.id)}">${escapeHTML(cat.name)} (${escapeHTML(dinheiro(cat.price))})</option>`).join("");
     if (selectedCategory && !disponiveis.some(cat => String(cat.id) === String(selectedCategory.id))) handleCategoryChange("");
     $("categorySelect").disabled = !dadosAtletaPreenchidos || !registrationPeriodOpen;
