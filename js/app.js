@@ -213,6 +213,7 @@
   }
 
   let categories = [];
+  let eventDate = null;
   let routeOrder = new Map();
   let selectedCategory = null;
   let lastCreatedRecord = null;
@@ -307,6 +308,7 @@
       throw new Error(result.mensagem || "Não foi possível carregar as categorias.");
     }
     categories = result.dados.categorias;
+    eventDate = String(result.dados.eventDate || "").slice(0,10) || null;
     categories.sort((a, b) => {
       const aOrder = routeOrder.has(String(a.routeId || "")) ? routeOrder.get(String(a.routeId)) : Number.MAX_SAFE_INTEGER;
       const bOrder = routeOrder.has(String(b.routeId || "")) ? routeOrder.get(String(b.routeId)) : Number.MAX_SAFE_INTEGER;
@@ -315,8 +317,31 @@
     });
   }
 
+  function categoriasCompativeisComAtleta1() {
+    const nascimento = $("a1Nascimento")?.value || "";
+    const sexo = $("a1Sexo")?.value || "";
+    if (!nascimento || !sexo) return [];
+    const idade = calcularIdade(nascimento, eventDate);
+    if (idade === null) return [];
+    return categories.filter(cat => {
+      const min = cat.minAge == null ? null : Number(cat.minAge);
+      const max = cat.maxAge == null ? null : Number(cat.maxAge);
+      if (min !== null && idade < min) return false;
+      if (max !== null && idade > max) return false;
+      const composition = String(cat.composition || "LIVRE").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toUpperCase();
+      if (composition.includes("MASCULINA") && sexo !== "Masculino") return false;
+      if (composition.includes("FEMININA") && sexo !== "Feminino") return false;
+      return true;
+    });
+  }
+
   function renderCategories() {
-    $("categoriesGrid").innerHTML = categories.map(cat => {
+    const dadosAtletaPreenchidos = Boolean($("a1Nascimento")?.value && $("a1Sexo")?.value);
+    const disponiveis = categoriasCompativeisComAtleta1();
+    $("categoriesGrid").hidden = !dadosAtletaPreenchidos;
+    $("categoriesGrid").innerHTML = !dadosAtletaPreenchidos
+      ? '<p class="routes-loading">Informe a data de nascimento e o sexo do atleta no formulário para visualizar as categorias compatíveis.</p>'
+      : (disponiveis.length ? disponiveis.map(cat => {
       const percurso = [
         cat.routeName || "Percurso não informado",
         cat.routeDistanceKm != null ? Number(cat.routeDistanceKm).toLocaleString("pt-BR") + " km" : ""
@@ -334,10 +359,12 @@
         </div>
         <button type="button" class="btn btn-category-register btn-sm" data-select-cat="${escapeHTML(cat.id)}"${registrationPeriodOpen ? "" : " disabled"}>Inscrever nesta categoria</button>
       </article>`;
-    }).join("");
+    }).join("") : '<p class="routes-loading">Não há categorias compatíveis com a idade e o sexo informados.</p>');
 
-    $("categorySelect").innerHTML = '<option value="">Selecione a categoria...</option>' +
-      categories.map(cat => `<option value="${escapeHTML(cat.id)}">${escapeHTML(cat.name)} (${escapeHTML(dinheiro(cat.price))})</option>`).join("");
+    $("categorySelect").innerHTML = '<option value="">' + (dadosAtletaPreenchidos ? 'Selecione a categoria...' : 'Informe nascimento e sexo para ver as categorias') + '</option>' +
+      disponiveis.map(cat => `<option value="${escapeHTML(cat.id)}">${escapeHTML(cat.name)} (${escapeHTML(dinheiro(cat.price))})</option>`).join("");
+    if (selectedCategory && !disponiveis.some(cat => String(cat.id) === String(selectedCategory.id))) handleCategoryChange("");
+    $("categorySelect").disabled = !dadosAtletaPreenchidos || !registrationPeriodOpen;
     aplicarDisponibilidadeInscricao();
   }
 
@@ -486,14 +513,16 @@
     };
   }
 
-  function calcularIdade(dataNascimento) {
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(dataNascimento || "")) return null;
+  function calcularIdade(dataNascimento, dataReferencia = eventDate) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dataNascimento || "") || !/^\d{4}-\d{2}-\d{2}$/.test(dataReferencia || "")) return null;
     const [ano,mes,dia] = dataNascimento.split("-").map(Number);
-    const hoje = new Date();
-    let idade = hoje.getFullYear() - ano;
-    if (hoje.getMonth()+1 < mes || (hoje.getMonth()+1 === mes && hoje.getDate() < dia)) idade--;
-    const data = new Date(ano,mes-1,dia);
-    if (data.getFullYear() !== ano || data.getMonth() !== mes-1 || data.getDate() !== dia || data > new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate())) return null;
+    const [anoRef,mesRef,diaRef] = dataReferencia.split("-").map(Number);
+    const nascimento = new Date(Date.UTC(ano,mes-1,dia));
+    const referencia = new Date(Date.UTC(anoRef,mesRef-1,diaRef));
+    if (nascimento.getUTCFullYear() !== ano || nascimento.getUTCMonth() !== mes-1 || nascimento.getUTCDate() !== dia ||
+        referencia.getUTCFullYear() !== anoRef || referencia.getUTCMonth() !== mesRef-1 || referencia.getUTCDate() !== diaRef || nascimento > referencia) return null;
+    let idade = anoRef - ano;
+    if (mesRef < mes || (mesRef === mes && diaRef < dia)) idade--;
     return idade;
   }
 
@@ -529,13 +558,12 @@
     if (!selectedCategory) return {message:"Selecione uma categoria para continuar.",fieldId:"categorySelect"};
     let error = validarAtleta(data.athlete1,1);
     if (error) return error;
+    const idadeMinima = selectedCategory.minAge == null ? null : Number(selectedCategory.minAge);
     const idadeMaxima = selectedCategory.maxAge == null ? null : Number(selectedCategory.maxAge);
-    for (const [dados,n] of [[data.athlete1,1]]) {
-      const idade = calcularIdade(dados.dataNascimento);
-      if (idadeMaxima !== null && Number.isFinite(idadeMaxima) && idade > idadeMaxima) {
-        return {message:`O atleta ${n} tem ${idade} anos e não atende ao limite desta categoria (máximo de ${idadeMaxima} anos). Confira a data de nascimento.`,fieldId:`a${n}Nascimento`};
-      }
-    }
+    const idadeAtleta1 = calcularIdade(data.athlete1.dataNascimento, eventDate);
+    if (idadeAtleta1 === null) return {message:"A data de nascimento do atleta não é válida para a data do evento.",fieldId:"a1Nascimento"};
+    if (idadeMinima !== null && idadeAtleta1 < idadeMinima) return {message:`O atleta terá ${idadeAtleta1} anos na data do evento e precisa ter pelo menos ${idadeMinima} anos.`,fieldId:"a1Nascimento"};
+    if (idadeMaxima !== null && idadeAtleta1 > idadeMaxima) return {message:`O atleta terá ${idadeAtleta1} anos na data do evento e não pode ultrapassar ${idadeMaxima} anos.`,fieldId:"a1Nascimento"};
     const composition = String(selectedCategory.composition || "LIVRE").toUpperCase();
     if (!data.isTeam && ((composition === "MASCULINA" && data.athlete1.sexo !== "Masculino") ||
       (composition === "FEMININA" && data.athlete1.sexo !== "Feminino"))) {
@@ -749,6 +777,10 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
   ["a1Cpf","a2Cpf"].forEach(id => $(id).addEventListener("input",e => e.target.value=maskCPF(e.target.value)));
   ["a1Telefone","a2Telefone"].forEach(id => $(id).addEventListener("input",e => e.target.value=maskPhone(e.target.value)));
   $("categorySelect").addEventListener("change",e => handleCategoryChange(e.target.value));
+  ["a1Nascimento","a1Sexo"].forEach(id => $(id).addEventListener("change", () => {
+    handleCategoryChange("");
+    renderCategories();
+  }));
   $("categoriesGrid").addEventListener("click",e => {
     const btn=e.target.closest("[data-select-cat]");
     if (!btn || !registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
