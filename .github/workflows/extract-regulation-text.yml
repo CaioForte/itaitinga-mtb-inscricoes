@@ -1,0 +1,43 @@
+name: Extract regulation text
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "assets/docs/regulamento-oficial.pdf"
+      - ".github/workflows/extract-regulation-text.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Extract searchable text from PDF
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y poppler-utils
+          test -s assets/docs/regulamento-oficial.pdf
+          pdftotext -layout assets/docs/regulamento-oficial.pdf assets/docs/regulamento-oficial.txt
+          test -s assets/docs/regulamento-oficial.txt
+
+      - name: Commit extracted text when changed
+        run: |
+          if git diff --quiet -- assets/docs/regulamento-oficial.txt; then
+            echo "O texto extraído não mudou."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/docs/regulamento-oficial.txt
+          git commit -m "chore: atualizar texto extraído do regulamento"
+          git push origin main
