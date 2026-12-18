@@ -454,18 +454,21 @@
   }
 
   async function coletarDocumentos(athlete) {
-    const docs = [];
     const inputs = Array.from(document.querySelectorAll(`input[data-document-type][data-athlete="${athlete}"]`));
-    for (const input of inputs) {
+    return Promise.all(inputs.map(async input => {
       const file = input.files?.[0];
       if (!file) throw new Error(`Anexe o documento obrigatório ${input.dataset.documentType} do atleta ${athlete}.`);
       const allowed = ["application/pdf","image/jpeg","image/png","image/webp"];
       if (file.size > 5*1024*1024 || !allowed.includes(file.type)) {
         throw new Error(`O documento ${input.dataset.documentType} deve ser PDF, JPG, PNG ou WEBP e ter até 5 MB.`);
       }
-      docs.push({tipo:input.dataset.documentType,nome:file.name,mimeType:file.type,arquivoBase64:await lerArquivo(file)});
-    }
-    return docs;
+      return {
+        tipo:input.dataset.documentType,
+        nome:file.name,
+        mimeType:file.type,
+        arquivoBase64:await lerArquivo(file)
+      };
+    }));
   }
 
   function atleta(prefix) {
@@ -717,9 +720,9 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
   }
 
   retryCategoriesButton.addEventListener("click", tentarCarregarCategorias);
-  await carregarPercursos();
-  await tentarCarregarCategorias();
-  await carregarEstados();
+  const percursosProntos = carregarPercursos();
+  carregarEstados();
+  percursosProntos.then(() => tentarCarregarCategorias());
 
   $("a1Estado").addEventListener("change",e => carregarCidades(1,e.target.value).catch(error => {
     $("step1Error").textContent="Não foi possível carregar as cidades. Tente selecionar o estado novamente.";
@@ -753,15 +756,21 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     $("inscricao").scrollIntoView({behavior:"smooth"});
     setTimeout(()=>$("a1Nome").focus(),350);
   });
-  async function verificarCpfCadastrado(cpf) {
+  async function verificarCpfsCadastrados(cpfs) {
     const response = await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-check", {
       method:"POST",
       headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body:JSON.stringify({evento:cfg.EVENT_ID,cpf:String(cpf).replace(/\D/g,""),turnstileToken:await window.MTBProtection.getToken("turnstileRegistration")})
+      body:JSON.stringify({
+        evento:cfg.EVENT_ID,
+        cpfs:cpfs.map(cpf=>String(cpf).replace(/\D/g,"")),
+        turnstileToken:await window.MTBProtection.getToken("turnstileRegistration")
+      })
     });
     const result = await response.json().catch(()=>({}));
-    if (!response.ok || !result.sucesso) throw new Error(result.mensagem || "Não foi possível verificar o CPF.");
-    return Boolean(result.dados?.jaCadastrado);
+    if (!response.ok || !result.sucesso || !Array.isArray(result.dados?.resultados)) {
+      throw new Error(result.mensagem || "Não foi possível verificar os CPFs.");
+    }
+    return result.dados.resultados;
   }
 
   function informarCpfJaCadastrado(cpf, atletaNumero) {
@@ -789,11 +798,11 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       const atletas = data.isTeam
         ? [{dados:data.athlete1,numero:1},{dados:data.athlete2,numero:2}]
         : [{dados:data.athlete1,numero:1}];
-      for (const item of atletas) {
-        if (await verificarCpfCadastrado(item.dados.cpf)) {
-          informarCpfJaCadastrado(item.dados.cpf,item.numero);
-          return;
-        }
+      const verificacoes = await verificarCpfsCadastrados(atletas.map(item=>item.dados.cpf));
+      const indiceDuplicado = verificacoes.findIndex(item=>item.jaCadastrado);
+      if (indiceDuplicado >= 0) {
+        informarCpfJaCadastrado(atletas[indiceDuplicado].dados.cpf,atletas[indiceDuplicado].numero);
+        return;
       }
       renderReview(data);
       goToStep(2);
