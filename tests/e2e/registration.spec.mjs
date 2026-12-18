@@ -736,7 +736,7 @@ test("impede inscrição em dupla quando os dois atletas informam o mesmo CPF", 
   expect(registrations).toHaveLength(0);
 });
 
-test("impede inscrição quando o sexo não corresponde à composição da categoria", async ({ page }) => {
+test("oculta categorias cuja composição não corresponde ao sexo informado", async ({ page }) => {
   const registrations = await mockApi(page, {
     categories: [{
       id: "categoria-feminina",
@@ -748,13 +748,9 @@ test("impede inscrição quando o sexo não corresponde à composição da categ
     }]
   });
   await page.goto("/");
-  await preencherAtletaIndividual(page, "categoria-feminina");
-  await page.locator("#a1Sexo").selectOption("Masculino");
-
-  await page.locator("#btnToStep2").click();
-
-  await expect(page.locator("#step1Error")).toContainText("O sexo selecionado não corresponde à composição desta categoria");
-  await expect(page.locator("#step2")).not.toHaveClass(/active/);
+  await preencherDadosDemograficosAtleta1(page, "1990-05-15", "Masculino");
+  await expect(page.locator('#categorySelect option[value="categoria-feminina"]')).toHaveCount(0);
+  await expect(page.locator("#categoriesGrid")).toContainText("Não há categorias compatíveis");
   expect(registrations).toHaveLength(0);
 });
 
@@ -1141,8 +1137,8 @@ test("exige documento obrigatório e envia o arquivo após anexá-lo", async ({ 
     }]
   });
   await page.goto("/");
-  await expect(page.locator('#categorySelect option[value="categoria-com-documento"]')).toHaveCount(1);
   await preencherAtletaIndividual(page, "categoria-com-documento");
+  await expect(page.locator('#categorySelect option[value="categoria-com-documento"]')).toHaveCount(1);
 
   await expect(page.locator('input[data-document-type="RG"][data-athlete="1"]')).toBeVisible();
   await page.locator("#btnToStep2").click();
@@ -1244,6 +1240,7 @@ test("escapa dados maliciosos retornados pela API de categorias", async ({ page 
   };
   await mockApi(page, { categories: [category] });
   await page.goto("/");
+  await preencherDadosDemograficosAtleta1(page);
 
   const grid = page.locator("#categoriesGrid");
   await expect(grid).toContainText(category.name);
