@@ -275,10 +275,16 @@ test("trata indisponibilidade de rede no envio e permite tentar novamente", asyn
   expect(registrations).toHaveLength(1);
 });
 
-test("site abre e carrega categorias usando somente API simulada", async ({ page }) => {
+test("categorias só aparecem depois de informar nascimento e sexo", async ({ page }) => {
   await mockApi(page);
   await page.goto("/");
+  await expect(page.locator("#categorySelect")).toBeDisabled();
+  await expect(page.locator("#categoriesGrid")).toBeHidden();
+  await expect(page.locator("#categorySelect option[value='categoria-teste']")).toHaveCount(0);
+  await preencherDadosDemograficosAtleta1(page);
   await expect(page.locator("#categorySelect option[value='categoria-teste']")).toHaveCount(1);
+  await expect(page.locator("#categorySelect")).toBeEnabled();
+  await expect(page.locator("#categoriesGrid")).toBeVisible();
   await expect(page.locator("#categoryLoadError")).toBeHidden();
   await expect(page.locator("#countdownHeading")).toContainText("INSCRIÇÕES");
 });
