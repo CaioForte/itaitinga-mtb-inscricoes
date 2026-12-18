@@ -276,7 +276,7 @@
       }
       box.innerHTML = percursos.map(p => {
         const imagemUrl = safeHttpUrl(p.imagemUrl);
-        const mapaUrl = safeHttpUrl(p.mapaUrl);
+        const mapaUrl = p.mapaUrl && String(p.mapaUrl).trim() ? safeHttpUrl(p.mapaUrl) : "";
         return `
         <article class="route-card">
           ${imagemUrl ? '<img class="route-card-image" src="' + escapeHTML(imagemUrl) + '" alt="" role="img" aria-label="Imagem do percurso ' + escapeHTML(p.nome) + '" loading="lazy">' : ''}
