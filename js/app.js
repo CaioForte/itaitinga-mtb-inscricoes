@@ -757,20 +757,40 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     setTimeout(()=>$("a1Nome").focus(),350);
   });
   async function verificarCpfsCadastrados(cpfs) {
-    const response = await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-check", {
-      method:"POST",
-      headers:{"Content-Type":"application/json","Accept":"application/json"},
-      body:JSON.stringify({
-        evento:cfg.EVENT_ID,
-        cpfs:cpfs.map(cpf=>String(cpf).replace(/\D/g,"")),
-        turnstileToken:await window.MTBProtection.getToken("turnstileRegistration")
-      })
-    });
-    const result = await response.json().catch(()=>({}));
-    if (!response.ok || !result.sucesso || !Array.isArray(result.dados?.resultados)) {
-      throw new Error(result.mensagem || "Não foi possível verificar os CPFs.");
+    const inicio = performance.now();
+    let tokenMs = 0, fetchMs = 0, parseMs = 0, status = "erro";
+    try {
+      let etapa = performance.now();
+      const turnstileToken = await window.MTBProtection.getToken("turnstileRegistration");
+      tokenMs = performance.now() - etapa;
+      etapa = performance.now();
+      const response = await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-check", {
+        method:"POST",
+        headers:{"Content-Type":"application/json","Accept":"application/json"},
+        body:JSON.stringify({
+          evento:cfg.EVENT_ID,
+          cpfs:cpfs.map(cpf=>String(cpf).replace(/\D/g,"")),
+          turnstileToken
+        })
+      });
+      fetchMs = performance.now() - etapa;
+      etapa = performance.now();
+      const result = await response.json().catch(()=>({}));
+      parseMs = performance.now() - etapa;
+      status = String(response.status);
+      if (!response.ok || !result.sucesso || !Array.isArray(result.dados?.resultados)) {
+        throw new Error(result.mensagem || "Não foi possível verificar os CPFs.");
+      }
+      return result.dados.resultados;
+    } finally {
+      console.info("[MTB diagnóstico] validação de CPF", {
+        turnstile_ms:Number(tokenMs.toFixed(1)),
+        api_fetch_ms:Number(fetchMs.toFixed(1)),
+        json_ms:Number(parseMs.toFixed(1)),
+        total_ms:Number((performance.now()-inicio).toFixed(1)),
+        http_status:status
+      });
     }
-    return result.dados.resultados;
   }
 
   function informarCpfJaCadastrado(cpf, atletaNumero) {
@@ -875,12 +895,26 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     box.innerHTML='<div class="result-card">Buscando inscrição...</div>';
 
     try {
+      const inicioDiagnostico = performance.now();
+      let etapaDiagnostico = performance.now();
+      const tokenConsulta = await window.MTBProtection.getToken("turnstileLookup");
+      const turnstileConsultaMs = performance.now() - etapaDiagnostico;
+      etapaDiagnostico = performance.now();
       const response=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-lookup",{
         method:"POST",
         headers:{"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify({evento:cfg.EVENT_ID,cpf,turnstileToken:await window.MTBProtection.getToken("turnstileLookup")})
+        body:JSON.stringify({evento:cfg.EVENT_ID,cpf,turnstileToken:tokenConsulta})
       });
+      const apiConsultaMs = performance.now() - etapaDiagnostico;
+      etapaDiagnostico = performance.now();
       const result=await response.json();
+      console.info("[MTB diagnóstico] consulta de inscrição", {
+        turnstile_ms:Number(turnstileConsultaMs.toFixed(1)),
+        api_fetch_ms:Number(apiConsultaMs.toFixed(1)),
+        json_ms:Number((performance.now()-etapaDiagnostico).toFixed(1)),
+        total_ms:Number((performance.now()-inicioDiagnostico).toFixed(1)),
+        http_status:String(response.status)
+      });
       if (!response.ok || !result.sucesso || !result.dados) {
         throw new Error(result.mensagem || "Não foi possível localizar a inscrição.");
       }
