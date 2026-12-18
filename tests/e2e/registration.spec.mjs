@@ -290,6 +290,33 @@ test("categorias só aparecem depois de informar nascimento e sexo", async ({ pa
 });
 
 
+test("filtra idade mínima e máxima usando a data do evento", async ({ page }) => {
+  await mockApi(page, { categories: [
+    { id: "idade-compativel", name: "Faixa compatível", price: 120, isTeam: false, composition: "LIVRE", minAge: 18, maxAge: 35, requiredDocuments: [] },
+    { id: "idade-minima-alta", name: "Mínima acima da idade", price: 120, isTeam: false, composition: "LIVRE", minAge: 30, maxAge: 50, requiredDocuments: [] },
+    { id: "idade-maxima-baixa", name: "Máxima abaixo da idade", price: 120, isTeam: false, composition: "LIVRE", maxAge: 25, requiredDocuments: [] }
+  ] });
+  await page.goto("/");
+  await preencherDadosDemograficosAtleta1(page, "2000-01-01", "Masculino");
+  await expect(page.locator('#categorySelect option[value="idade-compativel"]')).toHaveCount(1);
+  await expect(page.locator('#categorySelect option[value="idade-minima-alta"]')).toHaveCount(0);
+  await expect(page.locator('#categorySelect option[value="idade-maxima-baixa"]')).toHaveCount(0);
+  await expect(page.locator("#categoriesGrid")).toContainText("Faixa compatível");
+  await expect(page.locator("#categoriesGrid")).not.toContainText("Mínima acima da idade");
+  await expect(page.locator("#categoriesGrid")).not.toContainText("Máxima abaixo da idade");
+});
+
+test("considera o aniversário exatamente na data do evento", async ({ page }) => {
+  await mockApi(page, { categories: [{
+    id: "maioridade-evento", name: "18 anos no evento", price: 120, isTeam: false,
+    composition: "LIVRE", minAge: 18, requiredDocuments: []
+  }] });
+  await page.goto("/");
+  await preencherDadosDemograficosAtleta1(page, "2009-11-22", "Masculino");
+  await expect(page.locator('#categorySelect option[value="maioridade-evento"]')).toHaveCount(0);
+  await preencherDadosDemograficosAtleta1(page, "2009-11-21", "Masculino");
+  await expect(page.locator('#categorySelect option[value="maioridade-evento"]')).toHaveCount(1);
+});
 test("bloqueia inscrições antes da abertura configurada", async ({ page }) => {
   await mockApi(page, { event: {
     event_date: "2099-11-21",
