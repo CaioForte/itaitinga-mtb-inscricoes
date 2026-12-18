@@ -348,12 +348,18 @@
       ].filter(Boolean).join(" • ");
       const descricao = String(cat.description || "").split(" • Percurso:")[0].trim();
       const detalhes = descricao;
+      const idadeMinima = cat.minAge == null || cat.minAge === "" ? "Não definida" : `${Number(cat.minAge)} anos`;
+      const idadeMaxima = cat.maxAge == null || cat.maxAge === "" ? "Não definida" : `${Number(cat.maxAge)} anos`;
       return `
       <article class="cat-card">
         <div>
           <span class="cat-type">${escapeHTML(percurso)}</span>
           <h3 class="cat-name">${escapeHTML(cat.name)}</h3>
           <p class="cat-meta">${escapeHTML(detalhes)}</p>
+          <div class="cat-age-range" aria-label="Faixa etária da categoria">
+            <span><strong>Idade mínima:</strong> ${escapeHTML(idadeMinima)}</span>
+            <span><strong>Idade máxima:</strong> ${escapeHTML(idadeMaxima)}</span>
+          </div>
           <div class="cat-price"><span class="cat-price-label">Valor da inscrição</span>
             <strong>${escapeHTML(dinheiro(cat.price))}</strong></div>
         </div>
