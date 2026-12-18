@@ -51,9 +51,14 @@ async function mockApi(page, options = {}) {
       return route.fulfill({ json: { sucesso: true, dados: { eventDate: options.event?.event_date || "2027-11-21", categorias: categories } } });
     }
     if (path === "/public/registration-check") {
-      const cpf = route.request().postDataJSON()?.cpf;
-      return route.fulfill({ json: { sucesso: true, dados: {
+      const cpfs = route.request().postDataJSON()?.cpfs || [];
+      const resultados = cpfs.map(cpf => ({
+        cpf,
         jaCadastrado: (options.registeredCpfs || []).includes(cpf)
+      }));
+      return route.fulfill({ json: { sucesso: true, dados: {
+        jaCadastrado: resultados.some(item => item.jaCadastrado),
+        resultados
       } } });
     }
     if (path === "/public/registration-lookup" && route.request().method() === "POST") {
