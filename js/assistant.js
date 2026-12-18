@@ -8,11 +8,41 @@
   let widgetTokenPromise = null;
   let turnstileId = null;
 
+  function appendFormattedText(container, value) {
+    // A IA pode devolver Markdown com parênteses e dois-pontos escapados.
+    // Normaliza apenas esses caracteres antes de procurar links HTTPS.
+    const text = String(value || "")
+      .replace(/\\\(/g, "(")
+      .replace(/\\\)/g, ")")
+      .replace(/\\:/g, ":")
+      .replace(/\\\r?\n/g, "\n");
+    const linkPattern = /\[([^\]]+)\]\((https:\/\/[^)\s]+)\)/g;
+    let lastIndex = 0;
+    let match;
+    while ((match = linkPattern.exec(text)) !== null) {
+      container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+      try {
+        const url = new URL(match[2]);
+        if (url.protocol !== "https:") throw new Error("Protocolo não permitido");
+        const link = document.createElement("a");
+        link.href = url.href;
+        link.textContent = match[1];
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        container.appendChild(link);
+      } catch {
+        container.appendChild(document.createTextNode(match[0]));
+      }
+      lastIndex = linkPattern.lastIndex;
+    }
+    container.appendChild(document.createTextNode(text.slice(lastIndex)));
+  }
+
   function addMessage(list, role, text, lookupLink) {
     const item = document.createElement("div");
     item.className = "assistant-message " + (role === "user" ? "assistant-message-user" : "assistant-message-bot");
     const p = document.createElement("p");
-    p.textContent = text;
+    appendFormattedText(p, text);
     item.appendChild(p);
     if (lookupLink) {
       const link = document.createElement("a");
