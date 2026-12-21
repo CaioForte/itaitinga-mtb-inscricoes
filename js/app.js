@@ -986,7 +986,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             ${(data.atletas || []).map((atleta,index)=>`
               <div class="lookup-athlete">
                 <div class="lookup-athlete-heading">
-                  <span class="lookup-athlete-index">${data.dupla ? "ATLETA "+(index+1) : "PARTICIPANTE"}</span>
+                  <span class="lookup-athlete-index">${data.dupla ? "ATLETA "+(data.isAtleta2?2:1) : "PARTICIPANTE"}</span>
                   <strong>${escapeHTML(atleta.nome).toLocaleUpperCase("pt-BR")}</strong>
                 </div>
                 <div class="lookup-athlete-meta">
