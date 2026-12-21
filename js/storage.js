@@ -11,13 +11,12 @@
       let response, result;
       try {
         let etapa = performance.now();
-        const turnstileToken = await window.MTBProtection.getToken("turnstileRegistration");
         tokenMs = performance.now() - etapa;
         etapa = performance.now();
         response = await fetch(cfg.API_BASE_URL.replace(/\/$/,"") + "/public/registrations", {
           method:"POST",
           headers:{"Content-Type":"application/json","Accept":"application/json"},
-          body:JSON.stringify({...payload,turnstileToken})
+          body:JSON.stringify(payload)
         });
         fetchMs = performance.now() - etapa;
         etapa = performance.now();
