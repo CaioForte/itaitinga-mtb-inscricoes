@@ -43,7 +43,7 @@ test("portal usa endpoints públicos para dados, inscrição e consulta", async 
   assert.ok(app.includes('url.protocol === "https:"'), "Validação de HTTPS do checkout não encontrada");
 });
 
-test("storage envia inscrição somente pelo endpoint público, inclui Turnstile e mapeia a resposta", async () => {
+test("storage envia inscrição somente pelo endpoint público, sem Turnstile, e mapeia a resposta", async () => {
   const source = await read("../js/storage.js");
   const calls = [];
   const context = {
@@ -51,10 +51,6 @@ test("storage envia inscrição somente pelo endpoint público, inclui Turnstile
     console: { info: () => {} },
     window: {
       MTB_CONFIG: { API_BASE_URL: "https://api-teste.example/" },
-      MTBProtection: { getToken: async id => {
-        assert.equal(id, "turnstileRegistration");
-        return "token-turnstile-teste";
-      }}
     },
     fetch: async (url, options) => {
       calls.push({ url, options });
@@ -84,7 +80,7 @@ test("storage envia inscrição somente pelo endpoint público, inclui Turnstile
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, "https://api-teste.example/public/registrations");
   assert.equal(calls[0].options.method, "POST");
-  assert.deepEqual(JSON.parse(calls[0].options.body), {...payload, turnstileToken: "token-turnstile-teste"});
+  assert.deepEqual(JSON.parse(calls[0].options.body), payload);
   assert.equal(result.protocol, "TESTE-001");
   assert.equal(result.amount, 120);
   assert.equal(result.status, "PENDENTE");
@@ -98,7 +94,6 @@ test("storage rejeita respostas de erro sem considerar a inscrição criada", as
     console: { info: () => {} },
     window: {
       MTB_CONFIG: { API_BASE_URL: "https://api-teste.example" },
-      MTBProtection: { getToken: async () => "token-turnstile-teste" }
     },
     fetch: async () => ({
       ok: false,
@@ -114,7 +109,7 @@ test("storage rejeita respostas de erro sem considerar a inscrição criada", as
   );
 });
 
-test("consulta de inscrição envia CPF, evento e token Turnstile para a API pública", async () => {
+test("consulta de inscrição envia CPF e evento sem depender do Turnstile", async () => {
   const app = await read("../js/app.js");
   assert.match(app, /registration-lookup/);
   assert.match(app, /const tokenConsulta = await window\.MTBProtection\.getToken\("turnstileLookup"\)/);
