@@ -2331,7 +2331,6 @@ body {
 .assistant-full-chat .assistant-form { padding: 18px; }
 .assistant-full-chat .assistant-form input { padding: 15px; }
 .assistant-page-note { margin-top: 14px; color: #9ba397; font-size: .82rem; line-height: 1.5; }
-.assistant-turnstile { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
 @media (max-width: 600px) {
   .assistant-fab { right: 14px; bottom: 14px; padding: 12px 15px; }
   .assistant-widget-backdrop { padding: 0; align-items: stretch; }
