@@ -98,8 +98,11 @@
     const ctx = canvas.getContext("2d");
     ctx.scale(ratio, ratio);
     const pad = { left: 42, right: 12, top: 12, bottom: 25 };
-    const values = elevationSamples.map(point => point.elevation);
-    let min = Math.min(...values), max = Math.max(...values);
+    let min = Infinity, max = -Infinity;
+    for (const point of elevationSamples) {
+      if (point.elevation < min) min = point.elevation;
+      if (point.elevation > max) max = point.elevation;
+    }
     if (max - min < 1) { min -= 1; max += 1; }
     const maxDistance = Math.max(.1, elevationSamples[elevationSamples.length - 1].distanceKm);
     const x = d => pad.left + (d / maxDistance) * (width - pad.left - pad.right);
