@@ -184,3 +184,10 @@ test("acessibilidade do avatar e do modal do regulamento", async () => {
   assert.match(app, /event\.key!=="Tab"/);
   assert.match(app, /modalOpener\.focus\(\)/);
 });
+
+test("estilos respeitam a preferência por movimento reduzido", async () => {
+  const styles = await read("../css/styles.css");
+  assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(styles, /animation-duration: 0\.01ms/);
+  assert.match(styles, /transition-duration: 0\.01ms/);
+});
