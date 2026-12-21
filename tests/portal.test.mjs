@@ -47,6 +47,9 @@ test("storage envia inscrição somente pelo endpoint público, sem Turnstile, e
   const source = await read("../js/storage.js");
   const calls = [];
   const context = {
+    AbortController,
+    setTimeout,
+    clearTimeout,
     performance: { now: () => 100 },
     console: { info: () => {} },
     window: {
@@ -90,6 +93,9 @@ test("storage envia inscrição somente pelo endpoint público, sem Turnstile, e
 test("storage rejeita respostas de erro sem considerar a inscrição criada", async () => {
   const source = await read("../js/storage.js");
   const context = {
+    AbortController,
+    setTimeout,
+    clearTimeout,
     performance: { now: () => 100 },
     console: { info: () => {} },
     window: {
