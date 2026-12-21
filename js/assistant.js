@@ -5,6 +5,23 @@
   const eventId = String(cfg.EVENT_ID || "MTB2026");
   const history = [];
 
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 30000) {
+    const controller = new AbortController();
+    let timedOut = false;
+    const timeoutId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } catch (error) {
+      if (timedOut) throw new Error("A assistente demorou para responder. Tente novamente em instantes.");
+      throw error;
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
   function appendFormattedText(container, value) {
     // A IA pode devolver Markdown com parênteses e dois-pontos escapados.
     // Normaliza apenas esses caracteres antes de procurar links HTTPS.
@@ -90,7 +107,7 @@
       button.disabled = true;
       button.textContent = "Enviando...";
       try {
-        const response = await fetch(apiBase + "/public/assistant", {
+        const response = await fetchWithTimeout(apiBase + "/public/assistant", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
           body: JSON.stringify({
