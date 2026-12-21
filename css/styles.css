@@ -2339,3 +2339,15 @@ body {
   .assistant-full-chat { height: calc(100vh - 280px); min-height: 390px; }
   .assistant-full-chat .assistant-messages { padding: 16px; }
 }
+
+/* Respeita a preferência do sistema por movimento reduzido. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
