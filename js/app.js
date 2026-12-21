@@ -866,6 +866,10 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     goToStep(1);
   });
 
+  $("lookupInput").addEventListener("input", event => {
+    event.target.value = maskCPF(event.target.value);
+  });
+
   $("lookupForm").addEventListener("submit",async e => {
     e.preventDefault();
     const form=$("lookupForm");
