@@ -4,6 +4,22 @@
  */
 (function () {
   const cfg = window.MTB_CONFIG;
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 30000) {
+    const controller = new AbortController();
+    let timedOut = false;
+    const timeoutId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } catch (error) {
+      if (timedOut) throw new Error("O envio demorou para responder. Verifique sua conexão e tente novamente.");
+      throw error;
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
   window.MTBStorage = {
     async createRegistration(payload) {
       const inicio = performance.now();
@@ -11,7 +27,7 @@
       let response, result;
       try {
         let etapa = performance.now();
-        response = await fetch(cfg.API_BASE_URL.replace(/\/$/,"") + "/public/registrations", {
+        response = await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"") + "/public/registrations", {
           method:"POST",
           headers:{"Content-Type":"application/json","Accept":"application/json"},
           body:JSON.stringify(payload)
