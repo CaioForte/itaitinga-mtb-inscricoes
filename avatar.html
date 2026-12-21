@@ -41,12 +41,15 @@
         <div class="avatar-form-panel">
           <div class="avatar-fields">
             <div class="field field-full">
+              <label class="avatar-field-label" for="avatarName">Nome do atleta</label>
               <input id="avatarName" type="text" maxlength="42" placeholder="Digite seu nome" autocomplete="name">
             </div>
             <div class="field field-full">
+              <label class="avatar-field-label" for="avatarTeam">Equipe / assessoria (opcional)</label>
               <input id="avatarTeam" type="text" maxlength="38" placeholder="Nome da equipe (opcional)">
             </div>
             <div class="field field-full">
+              <label class="avatar-field-label" for="avatarCategory">Categoria</label>
               <select id="avatarCategory">
                 <option value="">Carregando categorias...</option>
               </select>
@@ -60,7 +63,7 @@
             <small class="avatar-zoom-hint"><span>AFASTAR −</span><span>APROXIMAR +</span></small><small>Arraste a foto dentro da moldura para ajustar o enquadramento.</small>
           </div>
 
-          <input id="avatarPhoto" class="avatar-file-input" type="file" accept="image/jpeg,image/png,image/webp">
+          <input id="avatarPhoto" class="avatar-file-input" type="file" aria-label="Selecionar foto do atleta" accept="image/jpeg,image/png,image/webp">
           <div class="avatar-action-buttons">
             <button type="button" class="btn btn-primary btn-lg avatar-create-button" id="btnCreateAvatar">INSERIR FOTO</button>
             <button type="button" class="btn btn-secondary" id="btnDownloadAvatar" disabled>BAIXAR AVATAR</button>
