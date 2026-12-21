@@ -3,10 +3,7 @@
   const cfg = window.MTB_CONFIG || {};
   const apiBase = String(cfg.API_BASE_URL || "").replace(/\/$/, "");
   const eventId = String(cfg.EVENT_ID || "MTB2026");
-  const siteKey = "0x4AAAAAAG0r0t1Deg7bPoxH";
   const history = [];
-  let widgetTokenPromise = null;
-  let turnstileId = null;
 
   function appendFormattedText(container, value) {
     // A IA pode devolver Markdown com parênteses e dois-pontos escapados.
@@ -66,56 +63,6 @@
       /\b(?:minha|minhas|meu|meus)\b.{0,30}\b(inscri[cç][aã]o|pagamento|cadastro|protocolo)\b.{0,35}\b(?:est[aá]|foi|est[aá]o|est[aá]ria|confirmad[oa]|aprovad[oa]|pag[oa]|recebid[oa]|baixad[oa]|n[uú]mero|quando)\b/i.test(value);
   }
 
-  function getTurnstileToken() {
-    if (!window.turnstile) return Promise.reject(new Error("A verificação de segurança não carregou. Atualize a página e tente novamente."));
-    let container = document.getElementById("assistantTurnstile");
-    if (!container) {
-      container = document.createElement("div");
-      container.id = "assistantTurnstile";
-      container.className = "assistant-turnstile";
-      document.body.appendChild(container);
-    }
-    if (turnstileId === null) {
-      turnstileId = window.turnstile.render(container, {
-        sitekey: siteKey,
-        action: "public_api",
-        execution: "execute",
-        appearance: "interaction-only",
-        callback(token) {
-          if (widgetTokenPromise) {
-            const pending = widgetTokenPromise;
-            widgetTokenPromise = null;
-            pending.resolve(token);
-          }
-        },
-        "error-callback"() {
-          if (widgetTokenPromise) {
-            const pending = widgetTokenPromise;
-            widgetTokenPromise = null;
-            pending.reject(new Error("Não foi possível concluir a verificação de segurança."));
-          }
-        },
-        "expired-callback"() {
-          if (widgetTokenPromise) {
-            const pending = widgetTokenPromise;
-            widgetTokenPromise = null;
-            pending.reject(new Error("A verificação expirou. Tente novamente."));
-          }
-        }
-      });
-    }
-    return new Promise((resolve, reject) => {
-      widgetTokenPromise = { resolve, reject };
-      try {
-        window.turnstile.reset(turnstileId);
-        window.turnstile.execute(turnstileId);
-      } catch (error) {
-        widgetTokenPromise = null;
-        reject(new Error("Não foi possível iniciar a verificação de segurança."));
-      }
-    });
-  }
-
   function makeChat(root) {
     const list = root.querySelector("[data-assistant-messages]");
     const form = root.querySelector("[data-assistant-form]");
@@ -129,7 +76,7 @@
       input.value = "";
       addMessage(list, "user", message);
       if (needsLookup(message)) {
-        const reply = "Para proteger seus dados, a consulta individual não é feita pelo chat. Acesse o formulário oficial e consulte sua inscrição com o CPF e a verificação de segurança. Não envie CPF, documentos ou dados bancários nesta conversa.";
+        const reply = "Para proteger seus dados, a consulta individual não é feita pelo chat. Acesse o formulário oficial e consulte sua inscrição com o CPF. Não envie CPF, documentos ou dados bancários nesta conversa.";
         addMessage(list, "assistant", reply, true);
         history.push({ papel: "user", conteudo: "[pedido de consulta individual]" }, { papel: "assistant", conteudo: reply });
         return;
@@ -143,7 +90,6 @@
       button.disabled = true;
       button.textContent = "Enviando...";
       try {
-        const token = await getTurnstileToken();
         const response = await fetch(apiBase + "/public/assistant", {
           method: "POST",
           headers: { "Content-Type": "application/json", "Accept": "application/json" },
@@ -151,7 +97,6 @@
             evento: eventId,
             mensagem: message,
             historico: history.slice(-4),
-            turnstileToken: token
           })
         });
         const result = await response.json().catch(() => ({}));
