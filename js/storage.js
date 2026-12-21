@@ -7,12 +7,10 @@
   window.MTBStorage = {
     async createRegistration(payload) {
       const inicio = performance.now();
-      let tokenMs = 0, fetchMs = 0, parseMs = 0, status = "erro";
+      let fetchMs = 0, parseMs = 0, status = "erro";
       let response, result;
       try {
         let etapa = performance.now();
-        tokenMs = performance.now() - etapa;
-        etapa = performance.now();
         response = await fetch(cfg.API_BASE_URL.replace(/\/$/,"") + "/public/registrations", {
           method:"POST",
           headers:{"Content-Type":"application/json","Accept":"application/json"},
@@ -25,7 +23,6 @@
         status = String(response.status);
       } finally {
         console.info("[MTB diagnóstico] criação da inscrição", {
-          turnstile_ms:Number(tokenMs.toFixed(1)),
           api_fetch_ms:Number(fetchMs.toFixed(1)),
           json_ms:Number(parseMs.toFixed(1)),
           total_ms:Number((performance.now()-inicio).toFixed(1)),
