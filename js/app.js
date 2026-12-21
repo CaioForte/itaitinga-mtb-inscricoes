@@ -4,6 +4,7 @@
  */
 (async function () {
   const cfg = window.MTB_CONFIG;
+  const PRIVACY_POLICY_VERSION = "2026-12-17-v1";
   // Turnstile desativado temporariamente. Mantém compatibilidade com chamadas existentes.
   window.MTBProtection = { async getToken() { return ""; } };
 
