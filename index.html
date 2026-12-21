@@ -474,7 +474,11 @@
             placeholder="Código de acesso individual"
             aria-label="Código de acesso individual"
             autocomplete="off"
+            autocapitalize="off"
             spellcheck="false"
+            minlength="64"
+            maxlength="64"
+            pattern="[a-fA-F0-9]{64}"
             required
           />
           <button type="submit" class="btn btn-primary">Consultar</button>
