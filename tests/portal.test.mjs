@@ -112,8 +112,8 @@ test("storage rejeita respostas de erro sem considerar a inscrição criada", as
 test("consulta de inscrição envia CPF e evento sem depender do Turnstile", async () => {
   const app = await read("../js/app.js");
   assert.match(app, /registration-lookup/);
-  assert.match(app, /const tokenConsulta = await window\.MTBProtection\.getToken\("turnstileLookup"\)/);
-  assert.match(app, /JSON\.stringify\(\{evento:cfg\.EVENT_ID,cpf,turnstileToken:tokenConsulta\}\)/);
+  assert.match(app, /JSON\.stringify\(\{evento:cfg\.EVENT_ID,cpf\}\)/);
+  assert.doesNotMatch(app, /MTBProtection|turnstileToken/i);
 });
 
 test("política exige ciência separada do regulamento e registra a versão vigente", async () => {
