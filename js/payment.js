@@ -126,7 +126,6 @@
         }
 
         const data = result.dados;
-        const athletes = Array.isArray(data.atletas) ? data.atletas : [];
         const isPair = Boolean(data.dupla);
         const paidIndividual = String(data.pagamentoAtleta ?? data.pagamento ?? "").trim().toUpperCase() === "PAGO";
         const confirmedIndividual = String(data.statusInscricaoAtleta ?? data.statusInscricao ?? "").trim().toUpperCase() === "CONFIRMADO";
@@ -134,16 +133,18 @@
         const confirmedPair = String(data.statusInscricaoDupla ?? data.statusInscricao ?? "").trim().toUpperCase() === "CONFIRMADO";
 
         details.innerHTML = `
-          <h2>Dados da inscrição</h2>
-          ${athletes.map(item => `
-            <div class="payment-athlete">
-              <strong>${escapeHTML(item.nome)}</strong>
-              <span>Inscrição: ${escapeHTML(item.numeroInscricao)} • ${escapeHTML(item.pagamento || "PENDENTE")}</span>
-            </div>
-          `).join("")}
+          <h2>Situação da inscrição</h2>
+          <div class="payment-athlete">
+            <strong>Número da inscrição</strong>
+            <span>${escapeHTML(registrationNumber || "—")}</span>
+          </div>
           <div class="payment-athlete">
             <strong>Categoria</strong>
             <span>${escapeHTML(data.categoria || "—")}</span>
+          </div>
+          <div class="payment-athlete">
+            <strong>Pagamento</strong>
+            <span>${escapeHTML(paidIndividual ? "PAGO" : "PENDENTE")}</span>
           </div>
           ${isPair ? `
             <div class="payment-athlete">
