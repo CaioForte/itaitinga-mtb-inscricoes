@@ -142,3 +142,26 @@ test("política exige ciência separada do regulamento e registra a versão vige
   assert.match(app, /privacyPolicyAccepted:true,privacyPolicyVersion:PRIVACY_POLICY_VERSION/);
   assert.match(app, /privacyPolicyAccepted/);
 });
+
+
+test("timeout interrompe requisições lentas e as chamadas do IBGE usam 10 segundos", async () => {
+  const app = await read("../js/app.js");
+  const helperMatch = app.match(/async function fetchWithTimeout\\(url, options = \\{\\}, timeoutMs = 15000\\) \\{[\\s\\S]*?\\n  \\}/);
+  assert.ok(helperMatch, "Helper fetchWithTimeout não encontrado");
+  const context = {
+    AbortController,
+    setTimeout,
+    clearTimeout,
+    fetch: (_url, options) => new Promise((_resolve, reject) => {
+      options.signal.addEventListener("abort", () => {
+        const error = new Error("Aborted");
+        error.name = "AbortError";
+        reject(error);
+      }, { once: true });
+    })
+  };
+  const fetchWithTimeout = vm.runInNewContext("(" + helperMatch[0] + ")", context);
+  await assert.rejects(fetchWithTimeout("https://slow.example", {}, 5), /O serviço demorou para responder/);
+  assert.match(app, /servicodados\\.ibge\\.gov\\.br\\/api\\/v1\\/localidades\\/estados"\\s*,\\s*\\{\\}\\s*,\\s*10000\\)/);
+  assert.match(app, /servicodados\\.ibge\\.gov\\.br\\/api\\/v1\\/localidades\\/estados\\/.*?\\/municipios"\\s*,\\s*\\{\\}\\s*,\\s*10000\\)/);
+});
