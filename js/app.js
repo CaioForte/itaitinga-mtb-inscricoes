@@ -4,6 +4,25 @@
  */
 (async function () {
   const cfg = window.MTB_CONFIG;
+
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
+    const controller = new AbortController();
+    let timedOut = false;
+    const timeoutId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } catch (error) {
+      if (timedOut) {
+        throw new Error("O serviço demorou para responder. Verifique sua conexão e tente novamente.");
+      }
+      throw error;
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
   const PRIVACY_POLICY_VERSION = "2026-12-17-v1";
 
   const heroYear = document.getElementById("heroYear");
@@ -109,7 +128,7 @@
   let eventData = {};
   try {
     const eventUrl = cfg.API_BASE_URL.replace(/\/$/,"") + "/public/event?evento=" + encodeURIComponent(cfg.EVENT_ID);
-    const eventResponse = await fetch(eventUrl, {headers:{Accept:"application/json"}});
+    const eventResponse = await fetchWithTimeout(eventUrl, {headers:{Accept:"application/json"}});
     const eventResult = await eventResponse.json();
     if (!eventResponse.ok || !eventResult.sucesso || !eventResult.dados?.evento) {
       throw new Error(eventResult.mensagem || "Não foi possível carregar os dados do evento.");
@@ -212,7 +231,7 @@
     }
     try {
       const url = cfg.API_BASE_URL.replace(/\/$/,"") + "/public/routes?evento=" + encodeURIComponent(cfg.EVENT_ID);
-      const response = await fetch(url, {headers:{Accept:"application/json"}});
+      const response = await fetchWithTimeout(url, {headers:{Accept:"application/json"}});
       const result = await response.json();
       if (!response.ok || !result.sucesso || !Array.isArray(result.dados?.percursos)) {
         throw new Error(result.mensagem || "Não foi possível carregar os percursos.");
@@ -250,7 +269,7 @@
 
   async function carregarCategorias() {
     const url = cfg.API_BASE_URL.replace(/\/$/,"") + "/public/categories?evento=" + encodeURIComponent(cfg.EVENT_ID);
-    const response = await fetch(url, {headers:{Accept:"application/json"}});
+    const response = await fetchWithTimeout(url, {headers:{Accept:"application/json"}});
     const result = await response.json();
     if (!response.ok || !result.sucesso || !Array.isArray(result.dados?.categorias)) {
       throw new Error(result.mensagem || "Não foi possível carregar as categorias.");
@@ -327,7 +346,7 @@
     const fallback = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"].map(sigla => ({sigla,nome:sigla}));
     let estados;
     try {
-      const response = await fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados");
+      const response = await fetchWithTimeout("https://servicodados.ibge.gov.br/api/v1/localidades/estados", {}, 10000);
       if (!response.ok) throw new Error("Não foi possível carregar os estados.");
       estados = await response.json();
     } catch (error) {
@@ -354,7 +373,7 @@
       return;
     }
     try {
-      const r = await fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados/"+encodeURIComponent(uf)+"/municipios");
+      const r = await fetchWithTimeout("https://servicodados.ibge.gov.br/api/v1/localidades/estados/"+encodeURIComponent(uf)+"/municipios", {}, 10000);
       if (!r.ok) throw new Error("Falha ao consultar cidades.");
       const cities = await r.json();
       if (requestId !== cityRequestSequence[atleta]) return;
@@ -616,7 +635,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     feedback.textContent="Gerando seu link de pagamento...";
     area.appendChild(feedback);
     try {
-      const response=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-payment-option",{
+      const response=await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-payment-option",{
         method:"POST",
         headers:{"Content-Type":"application/json","Accept":"application/json"},
         body:JSON.stringify({evento:cfg.EVENT_ID,id:lastCreatedRecord?.raw?.id,opcao})
@@ -748,7 +767,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     let tokenMs = 0, fetchMs = 0, parseMs = 0, status = "erro", serverTiming = "";
     try {
       let etapa = performance.now();
-      const response = await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-check", {
+      const response = await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-check", {
         method:"POST",
         headers:{"Content-Type":"application/json","Accept":"application/json"},
         body:JSON.stringify({
@@ -885,7 +904,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     try {
       const inicioDiagnostico = performance.now();
       let etapaDiagnostico = inicioDiagnostico;
-      const response=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-lookup",{
+      const response=await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-lookup",{
         method:"POST",
         headers:{"Content-Type":"application/json","Accept":"application/json"},
         body:JSON.stringify({evento:cfg.EVENT_ID,cpf})
@@ -1000,7 +1019,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           const area=box.querySelector(".lookup-payment-options");
           const option=button.dataset.lookupPaymentOption;
           try{
-            const response=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-payment-option",{
+            const response=await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-payment-option",{
               method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
               body:JSON.stringify({evento:cfg.EVENT_ID,id:data.atletaConsultadoId,opcao:option})
             });
@@ -1025,7 +1044,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         const cidadeSelect=completionForm.querySelector('[name="cidade"]');
         const fallbackEstados=["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"].map(sigla=>({sigla,nome:sigla}));
         try{
-          const response=await fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados");
+          const response=await fetchWithTimeout("https://servicodados.ibge.gov.br/api/v1/localidades/estados");
           if(!response.ok)throw new Error("Falha ao carregar estados");
           const estados=await response.json();
           estados.sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
@@ -1041,7 +1060,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           cidadeSelect.innerHTML=uf?'<option value="">Carregando cidades...</option>':'<option value="">Selecione primeiro o estado</option>';
           if(!uf)return;
           try{
-            const response=await fetch("https://servicodados.ibge.gov.br/api/v1/localidades/estados/"+encodeURIComponent(uf)+"/municipios");
+            const response=await fetchWithTimeout("https://servicodados.ibge.gov.br/api/v1/localidades/estados/"+encodeURIComponent(uf)+"/municipios");
             if(!response.ok)throw new Error("Falha ao carregar cidades");
             const cidades=await response.json();
             if(requestId!==pairCityRequestId)return;
@@ -1070,7 +1089,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             docs.push({tipo:input.dataset.completeDocument,nome:file.name,mimeType:file.type,arquivoBase64:await lerArquivo(file)});
           }
           const atleta={nome:fd.get("nome"),dataNascimento:fd.get("dataNascimento"),sexo:fd.get("sexo"),telefone:fd.get("telefone"),email:fd.get("email"),estado:fd.get("estado"),cidade:fd.get("cidade"),pcd:fd.get("pcd"),equipe:fd.get("equipe"),documentos:docs};
-          const resp=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-complete",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({evento:cfg.EVENT_ID,cpf,atleta,privacyPolicyAccepted:true,privacyPolicyVersion:PRIVACY_POLICY_VERSION})});
+          const resp=await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-complete",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({evento:cfg.EVENT_ID,cpf,atleta,privacyPolicyAccepted:true,privacyPolicyVersion:PRIVACY_POLICY_VERSION})},30000);
           const json=await resp.json().catch(()=>({}));
           if(!resp.ok||!json.sucesso)throw new Error(json.mensagem||"Não foi possível concluir o cadastro.");
           box.innerHTML=`<div class="result-card">${escapeHTML(json.mensagem||"Cadastro concluído com sucesso.")} Atualizando a consulta...</div>`;
