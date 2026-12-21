@@ -669,13 +669,31 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     $("regStatusBadge").textContent = "AGUARDANDO PAGAMENTO";
     const isPair=Boolean(record.raw?.dupla);
     const half=Math.floor(Math.round(Number(record.amount||0)*100)/2)/100;
+    const atletasComCodigo=Array.isArray(record.raw?.atletas)?record.raw.atletas:[];
+    const codigosHtml=atletasComCodigo.map((atleta,index)=>atleta.codigoAcesso?`
+      <div class="lookup-payment-notice" style="overflow-wrap:anywhere">
+        <strong>${isPair?"Código individual do Atleta "+(index+1):"Seu código individual de acesso"}</strong>
+        <p>${isPair&&index===1?"Compartilhe este código somente com o Atleta 2.":"Guarde este código. Ele será solicitado junto com seu CPF para consultar a inscrição."}</p>
+        <code>${escapeHTML(atleta.codigoAcesso)}</code>
+        <button type="button" class="btn btn-secondary btn-sm" data-copy-access-code="${escapeHTML(atleta.codigoAcesso)}">Copiar código</button>
+      </div>`:"").join("");
     $("paymentSummary").innerHTML = `
       <div><strong>Protocolo:</strong> ${escapeHTML(record.protocol)}</div>
       <div><strong>Categoria:</strong> ${escapeHTML(record.categoryName)}</div>
       <div><strong>Valor total:</strong> ${escapeHTML(dinheiro(record.amount))}</div>
       <div><strong>Atleta 1:</strong> ${escapeHTML(record.athlete1Name)}</div>
       ${record.athlete2Name ? `<div><strong>Atleta 2:</strong> ${escapeHTML(record.athlete2Name)}</div>` : ""}
-      <div><strong>Situação:</strong> ${isPair ? "Escolha como deseja realizar o pagamento da dupla." : "Aguardando pagamento via InfinitePay"}</div>`;
+      <div><strong>Situação:</strong> ${isPair ? "Escolha como deseja realizar o pagamento da dupla." : "Aguardando pagamento via InfinitePay"}</div>
+      ${codigosHtml}
+      <p class="lookup-hint">Os códigos são exibidos nesta etapa. Salve-os antes de sair desta página.</p>`;
+    $("paymentSummary").querySelectorAll("[data-copy-access-code]").forEach(button=>button.addEventListener("click",async()=>{
+      try {
+        await navigator.clipboard.writeText(button.dataset.copyAccessCode||"");
+        button.textContent="Código copiado";
+      } catch {
+        button.textContent="Selecione e copie o código acima";
+      }
+    }));
     if(isPair){
       $("paymentActionsArea").innerHTML=`
         <div class="pair-payment-options">
@@ -1012,7 +1030,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
               `<div class="lookup-payment-notice">${data.inscricoesEncerradas ? "O período de inscrições foi encerrado." : data.opcaoPagamentoSelecionada ? "O pagamento integral da dupla será realizado pelo Atleta 1. Você não precisa efetuar outro pagamento." : "Aguardando o Atleta 1 escolher a forma de pagamento da dupla."}</div>`) :
             data.dupla && statusPagamento==="PAGO" && !data.duplaCompleta ?
               `<div class="lookup-payment-notice">${data.pagamentoIndividual ? "Sua parte está paga. A confirmação da dupla depende do pagamento e da conclusão do cadastro do Atleta 2." : "Pagamento integral confirmado. A dupla ficará totalmente confirmada assim que o Atleta 2 concluir o cadastro e enviar os documentos."}</div>` :
-            data.dupla && statusPagamento==="PENDENTE" && (!checkoutUrl || data.opcaoPagamentoAlteravel) && !data.inscricoesEncerradas ?
+            data.dupla && !data.isAtleta2 && statusPagamento==="PENDENTE" && (!checkoutUrl || data.opcaoPagamentoAlteravel) && !data.inscricoesEncerradas ?
               `<div class="lookup-payment-box lookup-payment-options"><div><strong>Escolha como pagar a dupla</strong><span>Atleta 1: selecione pagar o valor integral ou somente sua parte.</span></div><button type="button" class="lookup-pay-button" data-lookup-payment-option="INTEGRAL">Pagar dupla integralmente — ${escapeHTML(dinheiro(data.valorTotalDupla))}</button><button type="button" class="lookup-pay-button" data-lookup-payment-option="PARTE">Pagar apenas minha parte — ${escapeHTML(dinheiro(Math.floor(Math.round(Number(data.valorTotalDupla||0)*100)/2)/100))}</button></div>` :
             statusPagamento==="PENDENTE" ? (data.inscricoesEncerradas ?
               `<div class="lookup-payment-notice">O período de inscrições foi encerrado. O pagamento não está mais disponível pelo portal.</div>` : checkoutUrl ?
