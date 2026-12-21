@@ -37,6 +37,23 @@
     return new Promise(resolve => setTimeout(resolve, ms));
   }
 
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+    const controller = new AbortController();
+    let timedOut = false;
+    const timeoutId = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } catch (error) {
+      if (timedOut) throw new Error("O registro do retorno do pagamento demorou para responder.");
+      throw error;
+    } finally {
+      clearTimeout(timeoutId);
+    }
+  }
+
   async function registrarRetornoCheckout() {
     const orderNsu = String(params.get("order_nsu") || "").trim();
     const transactionNsu = String(params.get("transaction_nsu") || "").trim();
@@ -44,7 +61,7 @@
     if (!reference || !orderNsu || !transactionNsu || !slug) return;
 
     try {
-      await fetch(API_BASE_URL.replace(/\/$/, "") + "/public/registration-payment-return", {
+      await fetchWithTimeout(API_BASE_URL.replace(/\/$/, "") + "/public/registration-payment-return", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({
