@@ -169,3 +169,18 @@ test("timeout interrompe requisições lentas e as chamadas do IBGE usam 10 segu
   assert.ok(app.includes('fetchWithTimeout("https://servicodados.ibge.gov.br/api/v1/localidades/estados", {}, 10000)'), "Estados do IBGE devem usar 10 segundos");
   assert.ok(app.includes('fetchWithTimeout("https://servicodados.ibge.gov.br/api/v1/localidades/estados/"+encodeURIComponent(uf)+"/municipios", {}, 10000)'), "Municípios do IBGE devem usar 10 segundos");
 });
+
+test("acessibilidade do avatar e do modal do regulamento", async () => {
+  const avatar = await read("../avatar.html");
+  const index = await read("../index.html");
+  const app = await read("../js/app.js");
+  assert.match(avatar, /label[^>]+for="avatarName"/);
+  assert.match(avatar, /label[^>]+for="avatarTeam"/);
+  assert.match(avatar, /label[^>]+for="avatarCategory"/);
+  assert.match(avatar, /aria-label="Selecionar foto do atleta"/);
+  assert.match(index, /id="regModal"[^>]*aria-modal="true"/);
+  assert.match(app, /modalClose\.focus\(\)/);
+  assert.match(app, /event\.key==="Escape"/);
+  assert.match(app, /event\.key!=="Tab"/);
+  assert.match(app, /modalOpener\.focus\(\)/);
+});
