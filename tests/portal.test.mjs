@@ -122,6 +122,19 @@ test("consulta de inscrição envia CPF e evento sem depender do Turnstile", asy
   assert.doesNotMatch(app, /MTBProtection|turnstileToken/i);
 });
 
+test("mapa GPX usa o endpoint público e mantém o botão de download", async () => {
+  const app = await read("../js/app.js");
+  const page = await read("../percurso.html");
+  const script = await read("../js/percurso.js");
+  assert.ok(app.includes("./percurso.html?id="), "Link para o mapa do percurso não encontrado");
+  assert.ok(app.includes("Baixar arquivo GPX ↓"), "Botão original de download não encontrado");
+  assert.ok(page.includes("./js/percurso.js"), "Script do mapa não está carregado na página");
+  assert.ok(script.includes("/public/routes/"), "Consulta dos percursos não encontrada");
+  assert.ok(script.includes('"/gpx?evento="'), "Leitura do GPX pelo endpoint público não encontrada");
+  assert.ok(script.includes("DOMParser"), "Leitura XML do GPX não encontrada");
+  assert.ok(script.includes("L.polyline"), "Desenho da rota no mapa não encontrado");
+});
+
 test("política exige ciência separada do regulamento e registra a versão vigente", async () => {
   const app = await read("../js/app.js");
   assert.match(app, /acceptPrivacyPolicy/);
