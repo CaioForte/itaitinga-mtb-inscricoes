@@ -184,6 +184,7 @@
   let routeOrder = new Map();
   let selectedCategory = null;
   let lastCreatedRecord = null;
+  let lookupAccessCode = "";
 
   const $ = id => document.getElementById(id);
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
@@ -639,7 +640,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       const response=await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-payment-option",{
         method:"POST",
         headers:{"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify({evento:cfg.EVENT_ID,id:lastCreatedRecord?.raw?.id,opcao})
+        body:JSON.stringify({evento:cfg.EVENT_ID,cpf:lastCreatedRecord?.raw?.atletas?.[0]?.cpf,codigoAcesso:lastCreatedRecord?.raw?.atletas?.[0]?.codigoAcesso,opcao})
       });
       const result=await response.json().catch(()=>({}));
       if(!response.ok||!result.sucesso||!result.dados?.checkoutUrl) throw new Error(result.mensagem||"Não foi possível gerar o link de pagamento.");
@@ -648,7 +649,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       const individual=opcao==="PARTE";
       area.innerHTML=`
         <p class="lookup-payment-notice">${individual
-          ? "Sua parte foi selecionada. O Atleta 2 deverá consultar a inscrição pelo CPF e pagar a parte dele."
+          ? "Sua parte foi selecionada. Compartilhe com o Atleta 2 o código individual dele exibido após a inscrição, para que possa consultar e concluir o cadastro."
           : "Pagamento integral selecionado. O Atleta 2 não precisará realizar outro pagamento."}</p>
         <button type="button" class="btn btn-primary btn-lg" id="btnProceedInfinitePay">${individual?"Pagar minha parte":"Pagar a dupla integralmente"} — ${escapeHTML(dinheiro(result.dados.valor))}</button>`;
       $("btnProceedInfinitePay").addEventListener("click",()=>{
@@ -890,10 +891,16 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     const box=$("lookupResult");
     const button=form.querySelector('button[type="submit"]');
     const cpf=String(input.value || "").replace(/\D/g,"");
+    const codigoAcesso=String($("lookupAccessCode")?.value||"").trim();
+    lookupAccessCode=codigoAcesso;
 
     box.innerHTML="";
     if (!validarCPF(cpf)) {
       box.innerHTML='<div class="result-card">Informe um CPF válido para consultar a inscrição.</div>';
+      return;
+    }
+    if (!/^[a-f0-9]{64}$/i.test(codigoAcesso)) {
+      box.innerHTML='<div class="result-card">Informe também o código de acesso individual recebido ao concluir a inscrição.</div>';
       return;
     }
 
@@ -908,7 +915,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       const response=await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-lookup",{
         method:"POST",
         headers:{"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify({evento:cfg.EVENT_ID,cpf})
+        body:JSON.stringify({evento:cfg.EVENT_ID,cpf,codigoAcesso})
       });
       const apiConsultaMs = performance.now() - etapaDiagnostico;
       etapaDiagnostico = performance.now();
@@ -934,7 +941,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         statusInscricao==="CANCELADO" ? "Inscrição cancelada" : (data.statusInscricao || "Não informado");
 
       const checkoutUrl=statusPagamento==="PENDENTE" && data.periodoInscricaoAberto !== false && checkoutInfinitePayValido(data.checkoutUrl) ? data.checkoutUrl : "";
-      const atleta2=data.dupla?(data.atletas||[]).find(a=>String(a.numeroInscricao||"").endsWith("-2")):null;
+      const atleta2=data.dupla&&data.isAtleta2?(data.atletas||[])[0]:null;
       const docsHtml=(data.documentosObrigatorios||[]).map(type=>`
         <label class="field field-full">
           <span>${escapeHTML(docLabels[type]||type)} *</span>
@@ -956,7 +963,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             <span class="lookup-status-label">Situação da inscrição</span>
             <strong>${escapeHTML(inscricaoLabel)}</strong>
           </div>
-          <h4 class="lookup-section-title">${data.dupla ? "Atletas da dupla" : "Dados do atleta"}</h4>
+          <h4 class="lookup-section-title">${data.dupla ? "Dados do atleta consultado" : "Dados do atleta"}</h4>
           <div class="lookup-athletes">
             ${(data.atletas || []).map((atleta,index)=>`
               <div class="lookup-athlete">
@@ -1022,7 +1029,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           try{
             const response=await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-payment-option",{
               method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
-              body:JSON.stringify({evento:cfg.EVENT_ID,id:data.atletaConsultadoId,opcao:option})
+              body:JSON.stringify({evento:cfg.EVENT_ID,cpf,codigoAcesso,opcao:option})
             });
             const result=await response.json().catch(()=>({}));
             if(!response.ok||!result.sucesso||!result.dados?.checkoutUrl)throw new Error(result.mensagem||"Não foi possível gerar o link de pagamento.");
@@ -1090,7 +1097,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             docs.push({tipo:input.dataset.completeDocument,nome:file.name,mimeType:file.type,arquivoBase64:await lerArquivo(file)});
           }
           const atleta={nome:fd.get("nome"),dataNascimento:fd.get("dataNascimento"),sexo:fd.get("sexo"),telefone:fd.get("telefone"),email:fd.get("email"),estado:fd.get("estado"),cidade:fd.get("cidade"),pcd:fd.get("pcd"),equipe:fd.get("equipe"),documentos:docs};
-          const resp=await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-complete",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({evento:cfg.EVENT_ID,cpf,atleta,privacyPolicyAccepted:true,privacyPolicyVersion:PRIVACY_POLICY_VERSION})},30000);
+          const resp=await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-complete",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({evento:cfg.EVENT_ID,cpf,codigoAcesso,atleta,privacyPolicyAccepted:true,privacyPolicyVersion:PRIVACY_POLICY_VERSION})},30000);
           const json=await resp.json().catch(()=>({}));
           if(!resp.ok||!json.sucesso)throw new Error(json.mensagem||"Não foi possível concluir o cadastro.");
           box.innerHTML=`<div class="result-card">${escapeHTML(json.mensagem||"Cadastro concluído com sucesso.")} Atualizando a consulta...</div>`;
