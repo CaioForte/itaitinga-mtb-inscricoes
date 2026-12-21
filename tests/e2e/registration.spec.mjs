@@ -528,7 +528,7 @@ test("inscrição em dupla valida os dois CPFs e envia os dois atletas", async (
       statusInscricao: "PENDENTE",
       checkoutUrl: "https://checkout.infinitepay.io/teste-dupla-nao-real",
       orderNsu: "ORDER-DUPLA-TESTE",
-      atletas: [{ nome: "Atleta Responsável" }, { nome: "Atleta Parceiro" }],
+      atletas: [{ nome: "Atleta Responsável", cpf: cpfValido, codigoAcesso: "a".repeat(64) }, { nome: "Atleta Parceiro", codigoAcesso: "b".repeat(64) }],
       dupla: true
     }
   });
@@ -609,7 +609,7 @@ test("pagamento integral da dupla gera checkout e informa o valor", async ({ pag
       valor: 240,
       statusInscricao: "PENDENTE",
       orderNsu: "ORDER-DUPLA-PAGAMENTO",
-      atletas: [{ nome: "Atleta Responsável" }, { nome: "Atleta Parceiro" }],
+      atletas: [{ nome: "Atleta Responsável", cpf: cpfValido, codigoAcesso: "a".repeat(64) }, { nome: "Atleta Parceiro", codigoAcesso: "b".repeat(64) }],
       dupla: true
     }
   });
@@ -643,7 +643,7 @@ test("impede solicitações duplicadas no pagamento da dupla após o cadastro", 
       valor: 240,
       statusInscricao: "PENDENTE",
       orderNsu: "ORDER-DUPLA-SEM-DUPLICIDADE",
-      atletas: [{ nome: "Atleta Responsável" }, { nome: "Atleta Parceiro" }],
+      atletas: [{ nome: "Atleta Responsável", cpf: cpfValido, codigoAcesso: "a".repeat(64) }, { nome: "Atleta Parceiro", codigoAcesso: "b".repeat(64) }],
       dupla: true
     }
   });
@@ -682,7 +682,7 @@ test("pagamento dividido da dupla permite tentar novamente após falha no checko
       valor: 240,
       statusInscricao: "PENDENTE",
       orderNsu: "ORDER-DUPLA-PARTE",
-      atletas: [{ nome: "Atleta Responsável" }, { nome: "Atleta Parceiro" }],
+      atletas: [{ nome: "Atleta Responsável", cpf: cpfValido, codigoAcesso: "a".repeat(64) }, { nome: "Atleta Parceiro", codigoAcesso: "b".repeat(64) }],
       dupla: true
     }
   });
@@ -719,7 +719,7 @@ test("bloqueia checkout externo retornado ao escolher pagamento da dupla", async
       categoria: "Dupla Teste",
       valor: 240,
       statusInscricao: "PENDENTE",
-      atletas: [{ nome: "Atleta Responsável" }, { nome: "Atleta Parceiro" }],
+      atletas: [{ nome: "Atleta Responsável", cpf: cpfValido, codigoAcesso: "a".repeat(64) }, { nome: "Atleta Parceiro", codigoAcesso: "b".repeat(64) }],
       dupla: true
     }
   });
@@ -1219,7 +1219,7 @@ test("rejeita checkout externo ou com domínio parecido com o da InfinitePay", a
       valor: 240,
       statusInscricao: "PENDENTE",
       orderNsu: "ORDER-DUPLA-CHECKOUT-INVALIDO",
-      atletas: [{ nome: "Atleta Responsável" }, { nome: "Atleta Parceiro" }],
+      atletas: [{ nome: "Atleta Responsável", cpf: cpfValido, codigoAcesso: "a".repeat(64) }, { nome: "Atleta Parceiro", codigoAcesso: "b".repeat(64) }],
       dupla: true
     }
   });
@@ -1249,7 +1249,7 @@ test("rejeita checkout HTTP mesmo quando o domínio é da InfinitePay", async ({
       valor: 240,
       statusInscricao: "PENDENTE",
       orderNsu: "ORDER-CHECKOUT-HTTP",
-      atletas: [{ nome: "Atleta Responsável" }, { nome: "Atleta Parceiro" }],
+      atletas: [{ nome: "Atleta Responsável", cpf: cpfValido, codigoAcesso: "a".repeat(64) }, { nome: "Atleta Parceiro", codigoAcesso: "b".repeat(64) }],
       dupla: true
     }
   });
