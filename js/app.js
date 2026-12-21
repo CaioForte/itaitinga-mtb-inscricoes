@@ -884,6 +884,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
 
     try {
       const inicioDiagnostico = performance.now();
+      let etapaDiagnostico = inicioDiagnostico;
       const response=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-lookup",{
         method:"POST",
         headers:{"Content-Type":"application/json","Accept":"application/json"},
