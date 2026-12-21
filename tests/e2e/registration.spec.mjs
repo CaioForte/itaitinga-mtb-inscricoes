@@ -4,25 +4,6 @@ const API = "https://itaitinga-mtb-api.itaitingamtbrace.workers.dev";
 const cpfValido = "529.982.247-25";
 
 async function mockApi(page, options = {}) {
-  // Turnstile é simulado somente no navegador de testes; a proteção real permanece ativa no site.
-  await page.addInitScript(() => {
-    let nextWidgetId = 1;
-    const widgets = new Map();
-    window.turnstile = {
-      render(_container, config) {
-        const id = nextWidgetId++;
-        widgets.set(id, config);
-        return id;
-      },
-      reset() {},
-      execute(id) {
-        const config = widgets.get(id);
-        queueMicrotask(() => config?.callback?.("playwright-turnstile-test-token"));
-      }
-    };
-  });
-  await page.route("https://challenges.cloudflare.com/**", route => route.abort());
-
   const registrations = [];
   await page.route(API + "/**", async route => {
     const url = new URL(route.request().url());
@@ -294,7 +275,7 @@ test("cards exibem todas as categorias, mas o seletor exige nascimento e sexo", 
   await expect(page.locator("#categoriesGrid")).toContainText("Idade mínima:");
   await expect(page.locator("#categoriesGrid")).toContainText("Idade máxima:");
   await expect(page.locator("#categoriesGrid button")).toHaveCount(0);
-  await preencherDadosDemograficosAtleta1(page);
+  await preencherDadosDemograficosAtleta1(page, "2000-05-15", "Masculino");
   await expect(page.locator("#categorySelect option[value='categoria-teste']")).toHaveCount(1);
   await expect(page.locator("#categorySelect option[value='categoria-incompativel']")).toHaveCount(0);
   await expect(page.locator("#categorySelect")).toBeEnabled();
@@ -793,7 +774,7 @@ test("oculta categorias cuja composição não corresponde ao sexo informado", a
   await page.goto("/");
   await preencherDadosDemograficosAtleta1(page, "1990-05-15", "Masculino");
   await expect(page.locator('#categorySelect option[value="categoria-feminina"]')).toHaveCount(0);
-  await expect(page.locator("#categoriesGrid")).toContainText("Não há categorias compatíveis");
+  await expect(page.locator("#categoriesGrid")).toContainText("Categoria Feminina");
   expect(registrations).toHaveLength(0);
 });
 
