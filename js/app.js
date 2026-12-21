@@ -257,6 +257,7 @@
             </div>
             ${p.descricao ? '<p>' + escapeHTML(p.descricao) + '</p>' : ''}
             ${mapaUrl ? '<a class="btn btn-secondary btn-sm" href="' + escapeHTML(mapaUrl) + '" target="_blank" rel="noopener noreferrer">Ver mapa do percurso ↗</a>' : ''}
+            ${p.possuiGpx ? '<a class="btn btn-secondary btn-sm" href="./percurso.html?id=' + encodeURIComponent(p.id) + '">Ver percurso no mapa ↗</a>' : ''}
             ${p.possuiGpx ? '<a class="btn btn-primary btn-sm" href="' + escapeHTML(cfg.API_BASE_URL.replace(/\/$/,"") + "/public/routes/" + encodeURIComponent(p.id) + "/gpx?evento=" + encodeURIComponent(cfg.EVENT_ID)) + '">Baixar arquivo GPX ↓</a>' : ''}
           </div>
         </article>`;
