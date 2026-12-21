@@ -115,10 +115,15 @@ test("storage rejeita respostas de erro sem considerar a inscrição criada", as
   );
 });
 
-test("consulta de inscrição envia CPF e evento sem depender do Turnstile", async () => {
+test("consulta e ações da inscrição exigem o código individual sem depender do Turnstile", async () => {
   const app = await read("../js/app.js");
+  const html = await read("../index.html");
   assert.match(app, /registration-lookup/);
-  assert.match(app, /JSON\.stringify\(\{evento:cfg\.EVENT_ID,cpf\}\)/);
+  assert.match(app, /JSON\.stringify\(\{evento:cfg\.EVENT_ID,cpf,codigoAcesso\}\)/);
+  assert.match(app, /registration-payment-option/);
+  assert.match(app, /registration-complete/);
+  assert.match(app, /codigoAcesso/);
+  assert.match(html, /id="lookupAccessCode"/);
   assert.doesNotMatch(app, /MTBProtection|turnstileToken/i);
 });
 
