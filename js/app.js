@@ -1045,7 +1045,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         const cidadeSelect=completionForm.querySelector('[name="cidade"]');
         const fallbackEstados=["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"].map(sigla=>({sigla,nome:sigla}));
         try{
-          const response=await fetchWithTimeout("https://servicodados.ibge.gov.br/api/v1/localidades/estados");
+          const response=await fetchWithTimeout("https://servicodados.ibge.gov.br/api/v1/localidades/estados", {}, 10000);
           if(!response.ok)throw new Error("Falha ao carregar estados");
           const estados=await response.json();
           estados.sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
@@ -1061,7 +1061,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           cidadeSelect.innerHTML=uf?'<option value="">Carregando cidades...</option>':'<option value="">Selecione primeiro o estado</option>';
           if(!uf)return;
           try{
-            const response=await fetchWithTimeout("https://servicodados.ibge.gov.br/api/v1/localidades/estados/"+encodeURIComponent(uf)+"/municipios");
+            const response=await fetchWithTimeout("https://servicodados.ibge.gov.br/api/v1/localidades/estados/"+encodeURIComponent(uf)+"/municipios", {}, 10000);
             if(!response.ok)throw new Error("Falha ao carregar cidades");
             const cidades=await response.json();
             if(requestId!==pairCityRequestId)return;
