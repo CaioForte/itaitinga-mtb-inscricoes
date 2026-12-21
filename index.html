@@ -454,7 +454,7 @@
         <div class="section-header">
           <span class="eyebrow">ACOMPANHAMENTO</span>
           <h2 class="section-title">CONSULTA DE INSCRIÇÃO</h2>
-          <p class="section-subtitle">Informe o CPF do atleta para verificar a situação da inscrição e do pagamento.</p>
+          <p class="section-subtitle">Informe o CPF e o código de acesso individual para consultar a inscrição.</p>
         </div>
 
         <form class="lookup-form" id="lookupForm">
@@ -468,12 +468,21 @@
             autocomplete="off"
             required
           />
+          <input
+            type="password"
+            id="lookupAccessCode"
+            placeholder="Código de acesso individual"
+            aria-label="Código de acesso individual"
+            autocomplete="off"
+            spellcheck="false"
+            required
+          />
           <button type="submit" class="btn btn-primary">Consultar</button>
 
         </form>
 
         <div class="lookup-hint">
-Consulte a situação da sua inscrição utilizando o CPF informado no cadastro. Para duplas, serão exibidos os dois atletas.
+O código é exibido após a inscrição. Cada atleta usa o próprio código; o Atleta 1 deve compartilhar o código do Atleta 2 com seu parceiro.
         </div>
 
         <div id="lookupResult" class="lookup-result" aria-live="polite"></div>
