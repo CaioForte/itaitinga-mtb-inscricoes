@@ -5,8 +5,6 @@
 (async function () {
   const cfg = window.MTB_CONFIG;
   const PRIVACY_POLICY_VERSION = "2026-12-17-v1";
-  // Turnstile desativado temporariamente. Mantém compatibilidade com chamadas existentes.
-  window.MTBProtection = { async getToken() { return ""; } };
 
   const heroYear = document.getElementById("heroYear");
   const footerYear = document.getElementById("footerYear");
@@ -621,7 +619,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       const response=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-payment-option",{
         method:"POST",
         headers:{"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify({evento:cfg.EVENT_ID,id:lastCreatedRecord?.raw?.id,opcao,turnstileToken:await window.MTBProtection.getToken("turnstileRegistration")})
+        body:JSON.stringify({evento:cfg.EVENT_ID,id:lastCreatedRecord?.raw?.id,opcao})
       });
       const result=await response.json().catch(()=>({}));
       if(!response.ok||!result.sucesso||!result.dados?.checkoutUrl) throw new Error(result.mensagem||"Não foi possível gerar o link de pagamento.");
@@ -750,16 +748,12 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     let tokenMs = 0, fetchMs = 0, parseMs = 0, status = "erro", serverTiming = "";
     try {
       let etapa = performance.now();
-      const turnstileToken = await window.MTBProtection.getToken("turnstileRegistration");
-      tokenMs = performance.now() - etapa;
-      etapa = performance.now();
       const response = await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-check", {
         method:"POST",
         headers:{"Content-Type":"application/json","Accept":"application/json"},
         body:JSON.stringify({
           evento:cfg.EVENT_ID,
           cpfs:cpfs.map(cpf=>String(cpf).replace(/\D/g,"")),
-          turnstileToken
         })
       });
       fetchMs = performance.now() - etapa;
@@ -774,7 +768,6 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       return result.dados.resultados;
     } finally {
       console.info("[MTB diagnóstico] validação de CPF", {
-        turnstile_ms:Number(tokenMs.toFixed(1)),
         api_fetch_ms:Number(fetchMs.toFixed(1)),
         json_ms:Number(parseMs.toFixed(1)),
         total_ms:Number((performance.now()-inicio).toFixed(1)),
@@ -891,20 +884,15 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
 
     try {
       const inicioDiagnostico = performance.now();
-      let etapaDiagnostico = performance.now();
-      const tokenConsulta = await window.MTBProtection.getToken("turnstileLookup");
-      const turnstileConsultaMs = performance.now() - etapaDiagnostico;
-      etapaDiagnostico = performance.now();
       const response=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-lookup",{
         method:"POST",
         headers:{"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify({evento:cfg.EVENT_ID,cpf,turnstileToken:tokenConsulta})
+        body:JSON.stringify({evento:cfg.EVENT_ID,cpf})
       });
       const apiConsultaMs = performance.now() - etapaDiagnostico;
       etapaDiagnostico = performance.now();
       const result=await response.json();
       console.info("[MTB diagnóstico] consulta de inscrição", {
-        turnstile_ms:Number(turnstileConsultaMs.toFixed(1)),
         api_fetch_ms:Number(apiConsultaMs.toFixed(1)),
         json_ms:Number((performance.now()-etapaDiagnostico).toFixed(1)),
         total_ms:Number((performance.now()-inicioDiagnostico).toFixed(1)),
@@ -1013,7 +1001,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           try{
             const response=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-payment-option",{
               method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
-              body:JSON.stringify({evento:cfg.EVENT_ID,id:data.atletaConsultadoId,opcao:option,turnstileToken:await window.MTBProtection.getToken("turnstileLookup")})
+              body:JSON.stringify({evento:cfg.EVENT_ID,id:data.atletaConsultadoId,opcao:option})
             });
             const result=await response.json().catch(()=>({}));
             if(!response.ok||!result.sucesso||!result.dados?.checkoutUrl)throw new Error(result.mensagem||"Não foi possível gerar o link de pagamento.");
@@ -1081,7 +1069,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             docs.push({tipo:input.dataset.completeDocument,nome:file.name,mimeType:file.type,arquivoBase64:await lerArquivo(file)});
           }
           const atleta={nome:fd.get("nome"),dataNascimento:fd.get("dataNascimento"),sexo:fd.get("sexo"),telefone:fd.get("telefone"),email:fd.get("email"),estado:fd.get("estado"),cidade:fd.get("cidade"),pcd:fd.get("pcd"),equipe:fd.get("equipe"),documentos:docs};
-          const resp=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-complete",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({evento:cfg.EVENT_ID,cpf,atleta,privacyPolicyAccepted:true,privacyPolicyVersion:PRIVACY_POLICY_VERSION,turnstileToken:await window.MTBProtection.getToken("turnstileLookup")})});
+          const resp=await fetch(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-complete",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({evento:cfg.EVENT_ID,cpf,atleta,privacyPolicyAccepted:true,privacyPolicyVersion:PRIVACY_POLICY_VERSION})});
           const json=await resp.json().catch(()=>({}));
           if(!resp.ok||!json.sucesso)throw new Error(json.mensagem||"Não foi possível concluir o cadastro.");
           box.innerHTML=`<div class="result-card">${escapeHTML(json.mensagem||"Cadastro concluído com sucesso.")} Atualizando a consulta...</div>`;
