@@ -45,6 +45,7 @@ async function mockApi(page, options = {}) {
     if (path === "/public/registration-lookup" && route.request().method() === "POST") {
       if (options.lookupData) {
         const dados = { ...options.lookupData };
+        if (dados.dupla && dados.precisaCompletarCadastro && typeof dados.isAtleta2 !== "boolean") dados.isAtleta2 = true;
         if (dados.dupla && Array.isArray(dados.atletas)) {
           const sufixo = dados.isAtleta2 ? "-2" : "-1";
           const atletaAtual = dados.atletas.find(item => String(item.numeroInscricao || "").endsWith(sufixo));
@@ -790,7 +791,7 @@ test("oculta categorias cuja composição não corresponde ao sexo informado", a
   expect(registrations).toHaveLength(0);
 });
 
-test("consulta por CPF exibe a inscrição e os dois atletas da dupla", async ({ page }) => {
+test("consulta da dupla exibe somente os dados do atleta autenticado", async ({ page }) => {
   await mockApi(page, {
     lookupData: {
       categoria: "Dupla Teste",
@@ -810,8 +811,8 @@ test("consulta por CPF exibe a inscrição e os dois atletas da dupla", async ({
   await page.locator("#lookupForm button[type='submit']").click();
   await expect(page.locator("#lookupResult")).toContainText("Inscrição localizada");
   await expect(page.locator("#lookupResult")).toContainText("ATLETA RESPONSÁVEL");
-  await expect(page.locator("#lookupResult")).toContainText("ATLETA PARCEIRO");
-  await expect(page.locator("#lookupResult")).toContainText("100-2");
+  await expect(page.locator("#lookupResult")).not.toContainText("ATLETA PARCEIRO");
+  await expect(page.locator("#lookupResult")).not.toContainText("100-2");
 });
 
 test("bloqueia checkout inválido retornado na consulta da inscrição", async ({ page }) => {
@@ -999,6 +1000,7 @@ test("consulta por CPF inválido não chama a API", async ({ page }) => {
   });
   await page.goto("/");
   await page.locator("#lookupInput").fill("111.111.111-11");
+  await page.locator("#lookupAccessCode").fill("a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
   await expect(page.locator("#lookupResult")).toContainText("CPF válido");
   expect(lookupRequests).toBe(0);
