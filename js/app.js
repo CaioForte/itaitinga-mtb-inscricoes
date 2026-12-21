@@ -1139,6 +1139,15 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     if (event.matches) fecharMenuMobile();
   });
   const modal=$("regModal");
+  const modalClose=$("btnCloseModal");
+  let modalOpener=null;
+  const modalFocusableSelector='a[href],button:not([disabled]),iframe,[tabindex]:not([tabindex="-1"])';
+  function closeRegModal() {
+    if (!modal.classList.contains("open")) return;
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden","true");
+    if (modalOpener && typeof modalOpener.focus === "function") modalOpener.focus();
+  }
   $("btnViewReg").addEventListener("click",()=>{
     // Em celulares, abrir o PDF diretamente para usar o visualizador nativo do navegador.
     if (window.matchMedia("(max-width: 680px)").matches) {
@@ -1146,11 +1155,36 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       window.open(pdfUrl, "_blank", "noopener,noreferrer");
       return;
     }
+    modalOpener=document.activeElement;
     modal.classList.add("open");
     modal.setAttribute("aria-hidden","false");
+    modalClose.focus();
   });
-  $("btnCloseModal").addEventListener("click",()=>{modal.classList.remove("open");modal.setAttribute("aria-hidden","true");});
-  modal.addEventListener("click",e=>{if(e.target===modal){modal.classList.remove("open");modal.setAttribute("aria-hidden","true");}});
+  modalClose.addEventListener("click",closeRegModal);
+  modal.addEventListener("click",event=>{if(event.target===modal) closeRegModal();});
+  document.addEventListener("keydown",event=>{
+    if (!modal.classList.contains("open")) return;
+    if (event.key==="Escape") {
+      event.preventDefault();
+      closeRegModal();
+      return;
+    }
+    if (event.key!=="Tab") return;
+    const focusable=[...modal.querySelectorAll(modalFocusableSelector)].filter(element=>element.getClientRects().length>0);
+    if (!focusable.length) {
+      event.preventDefault();
+      modalClose.focus();
+      return;
+    }
+    const first=focusable[0], last=focusable[focusable.length-1];
+    if (event.shiftKey && (document.activeElement===first || !modal.contains(document.activeElement))) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && (document.activeElement===last || !modal.contains(document.activeElement))) {
+      event.preventDefault();
+      first.focus();
+    }
+  });
 })().catch(error => {
   console.error("Falha ao inicializar o portal público:",error);
   const hint=document.getElementById("categoryHint");
