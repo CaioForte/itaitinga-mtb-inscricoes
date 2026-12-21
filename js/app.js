@@ -8,6 +8,15 @@
   const PRIVACY_POLICY_VERSION = "2026-12-17-v1";
   const turnstileWidgets = new Map();
   const turnstilePending = new Map();
+  const TURNSTILE_TOKEN_TIMEOUT_MS = 15000;
+  function concluirTurnstile(containerId, resultado) {
+    const pending = turnstilePending.get(containerId);
+    if (!pending) return;
+    turnstilePending.delete(containerId);
+    clearTimeout(pending.timeoutId);
+    if (resultado instanceof Error) pending.reject(resultado);
+    else pending.resolve(resultado);
+  }
   window.MTBProtection = {
     getToken(containerId) {
       if (!window.turnstile) return Promise.reject(new Error("A verificação de segurança não carregou. Atualize a página e tente novamente."));
@@ -22,22 +31,16 @@
             execution: "execute",
             appearance: "interaction-only",
             callback(token) {
-              const pending = turnstilePending.get(containerId);
-              if (!pending) return;
-              turnstilePending.delete(containerId);
-              pending.resolve(token);
+              concluirTurnstile(containerId, token);
             },
             "error-callback"() {
-              const pending = turnstilePending.get(containerId);
-              if (!pending) return;
-              turnstilePending.delete(containerId);
-              pending.reject(new Error("Não foi possível concluir a verificação anti-robô. Tente novamente."));
+              concluirTurnstile(containerId, new Error("Não foi possível concluir a verificação anti-robô. Tente novamente."));
             },
             "expired-callback"() {
-              const pending = turnstilePending.get(containerId);
-              if (!pending) return;
-              turnstilePending.delete(containerId);
-              pending.reject(new Error("A verificação de segurança expirou. Tente novamente."));
+              concluirTurnstile(containerId, new Error("A verificação de segurança expirou. Tente novamente."));
+            },
+            "timeout-callback"() {
+              concluirTurnstile(containerId, new Error("A verificação de segurança demorou demais. Tente novamente."));
             }
           });
           turnstileWidgets.set(containerId, widgetId);
@@ -46,13 +49,22 @@
         }
       }
       return new Promise((resolve, reject) => {
-        turnstilePending.set(containerId, {resolve, reject});
+        const anterior = turnstilePending.get(containerId);
+        if (anterior) {
+          clearTimeout(anterior.timeoutId);
+          anterior.reject(new Error("Já existe uma verificação de segurança em andamento. Tente novamente."));
+        }
+        const pending = {resolve, reject, timeoutId: null};
+        pending.timeoutId = setTimeout(() => {
+          if (turnstilePending.get(containerId) !== pending) return;
+          concluirTurnstile(containerId, new Error("A verificação de segurança não respondeu em 15 segundos. Verifique sua conexão ou tente novamente."));
+        }, TURNSTILE_TOKEN_TIMEOUT_MS);
+        turnstilePending.set(containerId, pending);
         try {
           window.turnstile.reset(widgetId);
           window.turnstile.execute(widgetId);
         } catch (error) {
-          turnstilePending.delete(containerId);
-          reject(new Error("Não foi possível executar a verificação de segurança."));
+          concluirTurnstile(containerId, new Error("Não foi possível executar a verificação de segurança."));
         }
       });
     }
