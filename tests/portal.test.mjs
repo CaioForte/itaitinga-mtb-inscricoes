@@ -70,7 +70,7 @@ test("storage envia inscrição somente pelo endpoint público, sem Turnstile, e
             statusInscricao: "PENDENTE",
             checkoutUrl: "https://checkout.infinitepay.io/teste",
             orderNsu: "ORDER-TESTE",
-            atletas: [{ nome: "Atleta Teste" }]
+            atletas: [{ nome: "Atleta Teste", codigoAcesso: "a".repeat(64) }]
           }
         })
       };
@@ -88,6 +88,7 @@ test("storage envia inscrição somente pelo endpoint público, sem Turnstile, e
   assert.equal(result.amount, 120);
   assert.equal(result.status, "PENDENTE");
   assert.equal(result.checkoutUrl, "https://checkout.infinitepay.io/teste");
+  assert.equal(result.raw.atletas[0].codigoAcesso, "a".repeat(64));
 });
 
 test("storage rejeita respostas de erro sem considerar a inscrição criada", async () => {
