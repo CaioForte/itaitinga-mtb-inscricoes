@@ -26,7 +26,7 @@
     canvas.height = H;
     draw();
   };
-  frame.src = "./assets/docs/ModuraItaitingaMtbRace.png";
+  frame.src = "./assets/docs/ModuraItaitingaMtbRace.webp";
 
   function status(text) { message.textContent = text; }
   function fitRect() {
