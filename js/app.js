@@ -31,20 +31,35 @@
             execution: "execute",
             appearance: "interaction-only",
             callback(token) {
+              console.info("[MTB Turnstile] token recebido", {containerId, timestamp: new Date().toISOString()});
               concluirTurnstile(containerId, token);
             },
-            "error-callback"() {
-              concluirTurnstile(containerId, new Error("Não foi possível concluir a verificação anti-robô. Tente novamente."));
+            "before-interactive-callback"() {
+              console.info("[MTB Turnstile] etapa interativa iniciada", {containerId, timestamp: new Date().toISOString()});
+            },
+            "after-interactive-callback"() {
+              console.info("[MTB Turnstile] etapa interativa concluída", {containerId, timestamp: new Date().toISOString()});
+            },
+            "unsupported-callback"() {
+              console.error("[MTB Turnstile] navegador ou ambiente não suportado", {containerId, userAgent: navigator.userAgent});
+              concluirTurnstile(containerId, new Error("Este navegador ou ambiente não conseguiu executar a verificação de segurança. Tente outro navegador."));
+            },
+            "error-callback"(errorCode) {
+              console.error("[MTB Turnstile] erro retornado pelo widget", {containerId, errorCode: String(errorCode ?? "não informado"), timestamp: new Date().toISOString()});
+              concluirTurnstile(containerId, new Error("Não foi possível concluir a verificação anti-robô. Código: " + String(errorCode ?? "não informado")));
             },
             "expired-callback"() {
+              console.warn("[MTB Turnstile] token expirado", {containerId, timestamp: new Date().toISOString()});
               concluirTurnstile(containerId, new Error("A verificação de segurança expirou. Tente novamente."));
             },
             "timeout-callback"() {
+              console.warn("[MTB Turnstile] tempo limite interno do widget", {containerId, timestamp: new Date().toISOString()});
               concluirTurnstile(containerId, new Error("A verificação de segurança demorou demais. Tente novamente."));
             }
           });
           turnstileWidgets.set(containerId, widgetId);
         } catch (error) {
+          console.error("[MTB Turnstile] falha ao criar widget", {containerId, message: error?.message || String(error)});
           return Promise.reject(new Error("Não foi possível iniciar a verificação de segurança."));
         }
       }
@@ -61,9 +76,11 @@
         }, TURNSTILE_TOKEN_TIMEOUT_MS);
         turnstilePending.set(containerId, pending);
         try {
+          console.info("[MTB Turnstile] execução iniciada", {containerId, timestamp: new Date().toISOString()});
           window.turnstile.reset(widgetId);
           window.turnstile.execute(widgetId);
         } catch (error) {
+          console.error("[MTB Turnstile] falha ao executar widget", {containerId, message: error?.message || String(error)});
           concluirTurnstile(containerId, new Error("Não foi possível executar a verificação de segurança."));
         }
       });
