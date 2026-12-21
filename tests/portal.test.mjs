@@ -144,10 +144,14 @@ test("política exige ciência separada do regulamento e registra a versão vige
 });
 
 
+
 test("timeout interrompe requisições lentas e as chamadas do IBGE usam 10 segundos", async () => {
   const app = await read("../js/app.js");
-  const helperMatch = app.match(/async function fetchWithTimeout\\(url, options = \\{\\}, timeoutMs = 15000\\) \\{[\\s\\S]*?\\n  \\}/);
-  assert.ok(helperMatch, "Helper fetchWithTimeout não encontrado");
+  const helperStart = app.indexOf("  async function fetchWithTimeout(");
+  const helperEnd = app.indexOf("\n  }\n  const PRIVACY_POLICY_VERSION", helperStart);
+  assert.notEqual(helperStart, -1, "Helper fetchWithTimeout não encontrado");
+  assert.notEqual(helperEnd, -1, "Fim do helper fetchWithTimeout não encontrado");
+  const helperSource = app.slice(helperStart + 2, helperEnd + 4);
   const context = {
     AbortController,
     setTimeout,
@@ -160,8 +164,8 @@ test("timeout interrompe requisições lentas e as chamadas do IBGE usam 10 segu
       }, { once: true });
     })
   };
-  const fetchWithTimeout = vm.runInNewContext("(" + helperMatch[0] + ")", context);
+  const fetchWithTimeout = vm.runInNewContext("(" + helperSource + ")", context);
   await assert.rejects(fetchWithTimeout("https://slow.example", {}, 5), /O serviço demorou para responder/);
-  assert.match(app, /servicodados\\.ibge\\.gov\\.br\\/api\\/v1\\/localidades\\/estados"\\s*,\\s*\\{\\}\\s*,\\s*10000\\)/);
-  assert.match(app, /servicodados\\.ibge\\.gov\\.br\\/api\\/v1\\/localidades\\/estados\\/.*?\\/municipios"\\s*,\\s*\\{\\}\\s*,\\s*10000\\)/);
+  assert.ok(app.includes('fetchWithTimeout("https://servicodados.ibge.gov.br/api/v1/localidades/estados", {}, 10000)'), "Estados do IBGE devem usar 10 segundos");
+  assert.ok(app.includes('fetchWithTimeout("https://servicodados.ibge.gov.br/api/v1/localidades/estados/"+encodeURIComponent(uf)+"/municipios", {}, 10000)'), "Municípios do IBGE devem usar 10 segundos");
 });
