@@ -1178,7 +1178,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             docs.push({tipo:input.dataset.completeDocument,nome:file.name,mimeType:file.type,arquivoBase64:await lerArquivo(file)});
           }
           const atleta={nome:fd.get("nome"),dataNascimento:fd.get("dataNascimento"),sexo:fd.get("sexo"),telefone:fd.get("telefone"),email:fd.get("email"),estado:fd.get("estado"),cidade:fd.get("cidade"),pcd:fd.get("pcd"),equipe:fd.get("equipe"),documentos:docs};
-          const resp=await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-complete",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({evento:cfg.EVENT_ID,cpf,codigoAcesso,atleta,privacyPolicyAccepted:true,privacyPolicyVersion:PRIVACY_POLICY_VERSION})},30000);
+          const resp=await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-complete",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({evento:cfg.EVENT_ID,cpf,atleta,privacyPolicyAccepted:true,privacyPolicyVersion:PRIVACY_POLICY_VERSION})},30000);
           const json=await resp.json().catch(()=>({}));
           if(!resp.ok||!json.sucesso)throw new Error(json.mensagem||"Não foi possível concluir o cadastro.");
           box.innerHTML=`<div class="result-card">${escapeHTML(json.mensagem||"Cadastro concluído com sucesso.")} Atualizando a consulta...</div>`;
