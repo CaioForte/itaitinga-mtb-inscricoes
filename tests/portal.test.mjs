@@ -211,7 +211,7 @@ test("validação da inscrição e da conclusão da dupla apresenta mensagens es
     "Informe um e-mail válido para o Atleta 2",
     "Anexe o documento obrigatório "
   ]) {
-    assert.ok(app.includes(message), \`Mensagem de validação ausente: \${message}\`);
+    assert.ok(app.includes(message), `Mensagem de validação ausente: ${message}`);
   }
   assert.match(app, /function mostrarErroCampo/);
   assert.match(app, /aria-describedby/);

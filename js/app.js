@@ -1181,7 +1181,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           const resp=await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-complete",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({evento:cfg.EVENT_ID,cpf,codigoAcesso,atleta,privacyPolicyAccepted:true,privacyPolicyVersion:PRIVACY_POLICY_VERSION})},30000);
           const json=await resp.json().catch(()=>({}));
           if(!resp.ok||!json.sucesso)throw new Error(json.mensagem||"Não foi possível concluir o cadastro.");
-          box.innerHTML=\`<div class="result-card">\${escapeHTML(json.mensagem||"Cadastro concluído com sucesso.")} Atualizando a consulta...</div>\`;
+          box.innerHTML=`<div class="result-card">${escapeHTML(json.mensagem||"Cadastro concluído com sucesso.")} Atualizando a consulta...</div>`;
           $("lookupForm").requestSubmit();
         }catch(err){errorBox.textContent=err.message||"Não foi possível concluir o cadastro.";}
         finally{submit.disabled=false;submit.textContent="Concluir meu cadastro";}
