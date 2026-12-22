@@ -918,6 +918,8 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
 
   $("lookupInput").addEventListener("input", event => {
     event.target.value = maskCPF(event.target.value);
+    $("lookupAccessCode").value = "";
+    lookupAccessCode = "";
   });
 
   $("lookupForm").addEventListener("submit",async e => {
