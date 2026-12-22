@@ -937,11 +937,6 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       box.innerHTML='<div class="result-card">Informe um CPF válido para consultar a inscrição.</div>';
       return;
     }
-    if (!/^[a-f0-9]{64}$/i.test(codigoAcesso)) {
-      box.innerHTML='<div class="result-card">Informe também o código de acesso individual recebido ao concluir a inscrição.</div>';
-      return;
-    }
-
     button.disabled=true;
     const originalText=button.textContent;
     button.textContent="Consultando...";
@@ -953,7 +948,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       const response=await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-lookup",{
         method:"POST",
         headers:{"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify({evento:cfg.EVENT_ID,cpf,codigoAcesso})
+        body:JSON.stringify({evento:cfg.EVENT_ID,cpf,...(codigoAcesso?{codigoAcesso}:{})})
       });
       const apiConsultaMs = performance.now() - etapaDiagnostico;
       etapaDiagnostico = performance.now();
@@ -970,6 +965,27 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       }
 
       const data=result.dados;
+      if(data.autenticacaoNecessaria){
+        const pagamentoResumo=String(data.pagamento||"").toUpperCase()==="PAGO"?"Pagamento confirmado":String(data.pagamento||"").toUpperCase()==="PENDENTE"?"Aguardando pagamento":(data.pagamento||"Não informado");
+        const inscricaoResumo=String(data.statusInscricao||"").toUpperCase()==="CONFIRMADO"?"Inscrição confirmada":"Inscrição pendente";
+        box.innerHTML=`<article class="result-card lookup-card">
+          <div class="result-header lookup-result-header"><div><span class="lookup-eyebrow">ITAITINGA MTB RACE</span><strong class="lookup-title">Inscrição localizada</strong><div class="lookup-hint">${escapeHTML(data.categoria||"Categoria não informada")}</div></div></div>
+          <p><strong>${escapeHTML(inscricaoResumo)}</strong> · ${escapeHTML(pagamentoResumo)}</p>
+          <p class="lookup-hint">Consulta básica concluída pelo CPF. O código individual só será solicitado se você precisar concluir o cadastro ou acessar ações de pagamento.</p>
+          <button type="button" class="btn btn-primary" id="btnLookupSensitive">Acessar ações protegidas</button>
+        </article>`;
+        $("btnLookupSensitive").addEventListener("click",()=>{
+          const code=window.prompt("Informe o código individual de acesso (64 caracteres) para continuar:");
+          if(code===null)return;
+          if(!/^[a-f0-9]{64}$/i.test(String(code).trim())){
+            box.insertAdjacentHTML("beforeend",'<p class="lookup-payment-notice">Código inválido. Informe os 64 caracteres do código individual.</p>');
+            return;
+          }
+          $("lookupAccessCode").value=String(code).trim();
+          $("lookupForm").requestSubmit();
+        });
+        return;
+      }
       const statusPagamento=String(data.pagamento || "").toUpperCase();
       const statusInscricao=String(data.statusInscricao || "").toUpperCase();
       const pagamentoLabel=statusPagamento==="PAGO" ? "Pagamento confirmado" :
