@@ -2351,3 +2351,24 @@ body {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+/* Mensagens de validação junto ao campo correspondente */
+.field-error-message {
+  display: block;
+  margin-top: .15rem;
+  color: var(--danger);
+  font-size: .8rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.field input.is-invalid,
+.field select.is-invalid,
+.field input[type="file"].is-invalid {
+  border: 2px solid var(--danger) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 18%, transparent);
+}
+.field:has(.is-invalid) > label,
+.field:has(.is-invalid) > span {
+  color: var(--danger);
+}

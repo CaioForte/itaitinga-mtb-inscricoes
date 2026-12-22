@@ -197,3 +197,24 @@ test("estilos respeitam a preferência por movimento reduzido", async () => {
   assert.match(styles, /animation-duration: 0\.01ms/);
   assert.match(styles, /transition-duration: 0\.01ms/);
 });
+
+
+test("validação da inscrição e da conclusão da dupla apresenta mensagens específicas por campo", async () => {
+  const app = await read("../js/app.js");
+  const css = await read("../css/styles.css");
+  for (const message of [
+    "Informe o nome completo do atleta",
+    "O e-mail do atleta",
+    "O telefone do atleta",
+    "Anexe o documento obrigatório",
+    "Preencha o nome completo do Atleta 2",
+    "Informe um e-mail válido para o Atleta 2",
+    "Anexe o documento obrigatório "
+  ]) {
+    assert.ok(app.includes(message), \`Mensagem de validação ausente: \${message}\`);
+  }
+  assert.match(app, /function mostrarErroCampo/);
+  assert.match(app, /aria-describedby/);
+  assert.match(css, /\.field-error-message/);
+  assert.match(app, /file\.size>5\*1024\*1024/);
+});

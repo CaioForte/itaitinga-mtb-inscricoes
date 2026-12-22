@@ -502,6 +502,30 @@
     return idade;
   }
 
+  function limparErroCampo(target) {
+    if (!target) return;
+    const field = target.closest(".field");
+    field?.querySelector(":scope > .field-error-message")?.remove();
+    target.classList.remove("is-invalid");
+    target.removeAttribute("aria-invalid");
+    target.removeAttribute("aria-describedby");
+  }
+
+  function mostrarErroCampo(target, message) {
+    if (!target) return;
+    limparErroCampo(target);
+    const field = target.closest(".field");
+    if (!field) return;
+    const hint = document.createElement("small");
+    hint.className = "field-error-message";
+    hint.textContent = message;
+    hint.id = (target.id || target.name || "campo") + "-error";
+    field.appendChild(hint);
+    target.classList.add("is-invalid");
+    target.setAttribute("aria-invalid", "true");
+    target.setAttribute("aria-describedby", hint.id);
+  }
+
   function validarAtleta(a,n) {
     const prefix = "a" + n;
     const checks = [
@@ -568,10 +592,7 @@
   }
 
   function limparErrosValidacao() {
-    document.querySelectorAll("#step1 .is-invalid").forEach(el => {
-      el.classList.remove("is-invalid");
-      el.removeAttribute("aria-invalid");
-    });
+    document.querySelectorAll("#step1 .is-invalid").forEach(limparErroCampo);
   }
 
   function mostrarErroValidacao(error) {
@@ -580,8 +601,7 @@
     box.textContent=error.message;
     const target=error.fieldId ? $(error.fieldId) : error.element;
     if (target) {
-      target.classList.add("is-invalid");
-      target.setAttribute("aria-invalid","true");
+      mostrarErroCampo(target,error.message);
       target.scrollIntoView({behavior:"smooth",block:"center"});
       setTimeout(()=>target.focus({preventScroll:true}),250);
     } else {
@@ -754,8 +774,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
   }));
   $("registrationForm").querySelectorAll("#step1 input, #step1 select").forEach(el => {
     const clear=() => {
-      el.classList.remove("is-invalid");
-      el.removeAttribute("aria-invalid");
+      limparErroCampo(el);
       $("step1Error").textContent="";
     };
     el.addEventListener("input",clear);
@@ -763,8 +782,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
   });
   $("registrationDocuments").addEventListener("change",e => {
     if (e.target.matches('input[type="file"]')) {
-      e.target.classList.remove("is-invalid");
-      e.target.removeAttribute("aria-invalid");
+      limparErroCampo(e.target);
       $("step1Error").textContent="";
     }
   });
@@ -1103,25 +1121,78 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       completionForm?.addEventListener("submit",async ev=>{
         ev.preventDefault();
         const submit=completionForm.querySelector('button[type="submit"]'),errorBox=completionForm.querySelector("#pairCompletionError");
-        submit.disabled=true;submit.textContent="ENVIANDO CADASTRO...";errorBox.textContent="";
+        const fd=new FormData(completionForm),docs=[];
+        errorBox.textContent="";
+        completionForm.querySelectorAll(".is-invalid").forEach(limparErroCampo);
+        const requiredFields=[
+          ["nome","Preencha o nome completo do Atleta 2."],
+          ["dataNascimento","Informe a data de nascimento do Atleta 2."],
+          ["sexo","Selecione o sexo do Atleta 2."],
+          ["telefone","Informe o telefone/WhatsApp do Atleta 2."],
+          ["email","Informe o e-mail do Atleta 2."],
+          ["estado","Selecione o estado do Atleta 2."],
+          ["cidade","Selecione a cidade do Atleta 2."]
+        ];
+        for(const [name,message] of requiredFields){
+          const target=completionForm.elements.namedItem(name);
+          if(!String(fd.get(name)||"").trim()){
+            errorBox.textContent=message;mostrarErroCampo(target,message);
+            target?.scrollIntoView({behavior:"smooth",block:"center"});target?.focus({preventScroll:true});return;
+          }
+        }
+        const email=String(fd.get("email")||"").trim();
+        if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+          const target=completionForm.elements.namedItem("email"),message="Informe um e-mail válido para o Atleta 2.";
+          errorBox.textContent=message;mostrarErroCampo(target,message);target.focus();return;
+        }
+        const telefone=String(fd.get("telefone")||"").replace(/\D/g,"");
+        if(telefone.length<10){
+          const target=completionForm.elements.namedItem("telefone"),message="O telefone está incompleto. Informe o DDD e o número.";
+          errorBox.textContent=message;mostrarErroCampo(target,message);target.focus();return;
+        }
+        const nascimento=String(fd.get("dataNascimento")||"");
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(nascimento)||calcularIdade(nascimento)===null){
+          const target=completionForm.elements.namedItem("dataNascimento"),message="Informe uma data de nascimento válida.";
+          errorBox.textContent=message;mostrarErroCampo(target,message);target.focus();return;
+        }
+        if(!fd.get("privacyPolicyAccepted")){
+          errorBox.textContent="Leia a Política de Privacidade e confirme sua ciência para concluir seu cadastro.";
+          completionForm.querySelector('[name="privacyPolicyAccepted"]')?.focus();return;
+        }
+        for(const input of completionForm.querySelectorAll("[data-complete-document]")){
+          const file=input.files?.[0];
+          if(!file){
+            const message="Anexe o documento obrigatório "+(docLabels[input.dataset.completeDocument]||input.dataset.completeDocument)+" do Atleta 2.";
+            errorBox.textContent=message;mostrarErroCampo(input,message);input.scrollIntoView({behavior:"smooth",block:"center"});input.focus();return;
+          }
+          const allowed=["application/pdf","image/jpeg","image/png","image/webp"];
+          if(file.size>5*1024*1024||!allowed.includes(file.type)){
+            const message="O documento "+(docLabels[input.dataset.completeDocument]||input.dataset.completeDocument)+" deve ser PDF, JPG, PNG ou WEBP e ter até 5 MB.";
+            errorBox.textContent=message;mostrarErroCampo(input,message);input.scrollIntoView({behavior:"smooth",block:"center"});input.focus();return;
+          }
+        }
+        submit.disabled=true;submit.textContent="ENVIANDO CADASTRO...";
         try{
-          const fd=new FormData(completionForm),docs=[];
-          if(!fd.get("privacyPolicyAccepted"))throw new Error("Leia a Política de Privacidade e confirme sua ciência para concluir seu cadastro.");
           for(const input of completionForm.querySelectorAll("[data-complete-document]")){
-            const file=input.files?.[0];
-            if(!file)throw new Error("Anexe todos os documentos obrigatórios.");
-            const allowed=["application/pdf","image/jpeg","image/png","image/webp"];
-            if(file.size>5*1024*1024||!allowed.includes(file.type))throw new Error("Cada documento deve ser PDF, JPG, PNG ou WEBP e ter até 5 MB.");
+            const file=input.files[0];
             docs.push({tipo:input.dataset.completeDocument,nome:file.name,mimeType:file.type,arquivoBase64:await lerArquivo(file)});
           }
           const atleta={nome:fd.get("nome"),dataNascimento:fd.get("dataNascimento"),sexo:fd.get("sexo"),telefone:fd.get("telefone"),email:fd.get("email"),estado:fd.get("estado"),cidade:fd.get("cidade"),pcd:fd.get("pcd"),equipe:fd.get("equipe"),documentos:docs};
           const resp=await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-complete",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({evento:cfg.EVENT_ID,cpf,codigoAcesso,atleta,privacyPolicyAccepted:true,privacyPolicyVersion:PRIVACY_POLICY_VERSION})},30000);
           const json=await resp.json().catch(()=>({}));
           if(!resp.ok||!json.sucesso)throw new Error(json.mensagem||"Não foi possível concluir o cadastro.");
-          box.innerHTML=`<div class="result-card">${escapeHTML(json.mensagem||"Cadastro concluído com sucesso.")} Atualizando a consulta...</div>`;
+          box.innerHTML=\`<div class="result-card">\${escapeHTML(json.mensagem||"Cadastro concluído com sucesso.")} Atualizando a consulta...</div>\`;
           $("lookupForm").requestSubmit();
         }catch(err){errorBox.textContent=err.message||"Não foi possível concluir o cadastro.";}
         finally{submit.disabled=false;submit.textContent="Concluir meu cadastro";}
+      });
+      completionForm?.addEventListener("input",ev=>{
+        const target=ev.target;
+        if(target.matches("input,select"))limparErroCampo(target);
+        completionForm.querySelector("#pairCompletionError").textContent="";
+      });
+      completionForm?.addEventListener("change",ev=>{
+        if(ev.target.matches("input,select"))limparErroCampo(ev.target);
       });
     } catch (error) {
       const message=error instanceof SyntaxError
