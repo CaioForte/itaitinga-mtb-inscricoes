@@ -454,7 +454,7 @@
         <div class="section-header">
           <span class="eyebrow">ACOMPANHAMENTO</span>
           <h2 class="section-title">CONSULTA DE INSCRIÇÃO</h2>
-          <p class="section-subtitle">Informe o CPF e o código de acesso individual para consultar a inscrição.</p>
+          <p class="section-subtitle">Informe o CPF para consultar a situação da inscrição. O código individual será solicitado somente para ações protegidas.</p>
         </div>
 
         <form class="lookup-form" id="lookupForm">
@@ -468,25 +468,13 @@
             autocomplete="off"
             required
           />
-          <input
-            type="password"
-            id="lookupAccessCode"
-            placeholder="Cole o código de 64 caracteres"
-            aria-label="Código de acesso individual"
-            autocomplete="off"
-            autocapitalize="off"
-            spellcheck="false"
-            minlength="64"
-            maxlength="64"
-            pattern="[a-fA-F0-9]{64}"
-            required
-          />
+          <input type="hidden" id="lookupAccessCode" value="" />
           <button type="submit" class="btn btn-primary">Consultar</button>
 
         </form>
 
         <div class="lookup-hint">
-A consulta mostra somente os dados do atleta autenticado. Cada atleta usa seu próprio código; o Atleta 1 deve compartilhar o código do Atleta 2 com o parceiro.
+A consulta pelo CPF exibe apenas a situação básica. O código individual continua obrigatório para concluir cadastro ou acessar ações de pagamento.
         </div>
 
         <div id="lookupResult" class="lookup-result" aria-live="polite"></div>
