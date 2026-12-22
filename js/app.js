@@ -689,31 +689,14 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     $("regStatusBadge").textContent = "AGUARDANDO PAGAMENTO";
     const isPair=Boolean(record.raw?.dupla);
     const half=Math.floor(Math.round(Number(record.amount||0)*100)/2)/100;
-    const atletasComCodigo=Array.isArray(record.raw?.atletas)?record.raw.atletas:[];
-    const codigosHtml=atletasComCodigo.map((atleta,index)=>atleta.codigoAcesso?`
-      <div class="lookup-payment-notice" style="overflow-wrap:anywhere">
-        <strong>${isPair?"Código individual do Atleta "+(index+1):"Seu código individual de acesso"}</strong>
-        <p>${isPair&&index===1?"Compartilhe este código somente com o Atleta 2.":"Guarde este código. Ele será solicitado junto com seu CPF para consultar a inscrição."}</p>
-        <code>${escapeHTML(atleta.codigoAcesso)}</code>
-        <button type="button" class="btn btn-secondary btn-sm" data-copy-access-code="${escapeHTML(atleta.codigoAcesso)}">Copiar código</button>
-      </div>`:"").join("");
+
     $("paymentSummary").innerHTML = `
       <div><strong>Protocolo:</strong> ${escapeHTML(record.protocol)}</div>
       <div><strong>Categoria:</strong> ${escapeHTML(record.categoryName)}</div>
       <div><strong>Valor total:</strong> ${escapeHTML(dinheiro(record.amount))}</div>
       <div><strong>Atleta 1:</strong> ${escapeHTML(record.athlete1Name)}</div>
       ${record.athlete2Name ? `<div><strong>Atleta 2:</strong> ${escapeHTML(record.athlete2Name)}</div>` : ""}
-      <div><strong>Situação:</strong> ${isPair ? "Escolha como deseja realizar o pagamento da dupla." : "Aguardando pagamento via InfinitePay"}</div>
-      ${codigosHtml}
-      <p class="lookup-hint">Os códigos são exibidos nesta etapa. Salve-os antes de sair desta página.</p>`;
-    $("paymentSummary").querySelectorAll("[data-copy-access-code]").forEach(button=>button.addEventListener("click",async()=>{
-      try {
-        await navigator.clipboard.writeText(button.dataset.copyAccessCode||"");
-        button.textContent="Código copiado";
-      } catch {
-        button.textContent="Selecione e copie o código acima";
-      }
-    }));
+      <div><strong>Situação:</strong> ${isPair ? "Escolha como deseja realizar o pagamento da dupla." : "Aguardando pagamento via InfinitePay"}</div>`;
     if(isPair){
       $("paymentActionsArea").innerHTML=`
         <div class="pair-payment-options">
