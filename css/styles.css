@@ -2390,3 +2390,49 @@ body {
   letter-spacing:.035em;
   line-height:1.35;
 }
+
+
+/* Ajuste responsivo do formulário de complemento da dupla */
+.pair-completion-form,
+.pair-completion-form * {
+  box-sizing: border-box;
+}
+.pair-completion-form {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.pair-completion-form .fields-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+}
+.pair-completion-form .field,
+.pair-completion-form .field-full {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.pair-completion-form .field input,
+.pair-completion-form .field select {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.pair-completion-form .privacy-agree,
+.pair-completion-form .form-error,
+.pair-completion-form > button {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 680px) {
+  .pair-completion-form {
+    padding: .85rem;
+  }
+  .pair-completion-form .fields-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
