@@ -2372,3 +2372,21 @@ body {
 .field:has(.is-invalid) > span {
   color: var(--danger);
 }
+
+/* Destaque da categoria no card de consulta básica */
+.lookup-category-highlight{
+  display:inline-flex;
+  align-items:center;
+  width:fit-content;
+  max-width:100%;
+  margin-top:.65rem;
+  padding:.4rem .75rem;
+  border:1px solid var(--accent-orange-border,rgba(255,138,36,.32));
+  border-radius:999px;
+  background:var(--accent-orange-soft,rgba(255,138,36,.12));
+  color:var(--accent-orange,#ff8a24);
+  font-size:.82rem;
+  font-weight:800;
+  letter-spacing:.035em;
+  line-height:1.35;
+}
