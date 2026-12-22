@@ -971,19 +971,8 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         box.innerHTML=`<article class="result-card lookup-card">
           <div class="result-header lookup-result-header"><div><span class="lookup-eyebrow">ITAITINGA MTB RACE</span><strong class="lookup-title">Inscrição localizada</strong><div class="lookup-hint">${escapeHTML(data.categoria||"Categoria não informada")}</div></div></div>
           <p><strong>${escapeHTML(inscricaoResumo)}</strong> · ${escapeHTML(pagamentoResumo)}</p>
-          <p class="lookup-hint">Consulta básica concluída pelo CPF. O código individual só será solicitado se você precisar concluir o cadastro ou acessar ações de pagamento.</p>
-          <button type="button" class="btn btn-primary" id="btnLookupSensitive">Acessar ações protegidas</button>
+          <p class="lookup-hint">Consulta básica realizada pelo CPF.</p>
         </article>`;
-        $("btnLookupSensitive").addEventListener("click",()=>{
-          const code=window.prompt("Informe o código individual de acesso (64 caracteres) para continuar:");
-          if(code===null)return;
-          if(!/^[a-f0-9]{64}$/i.test(String(code).trim())){
-            box.insertAdjacentHTML("beforeend",'<p class="lookup-payment-notice">Código inválido. Informe os 64 caracteres do código individual.</p>');
-            return;
-          }
-          $("lookupAccessCode").value=String(code).trim();
-          $("lookupForm").requestSubmit();
-        });
         return;
       }
       const statusPagamento=String(data.pagamento || "").toUpperCase();
