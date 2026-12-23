@@ -528,7 +528,7 @@
 
   function limparErroCampo(target) {
     if (!target) return;
-    const field = target.closest(".field");
+    const field = target.closest(".field, .registration-document-item, .checkbox-agree");
     const hint = field?.querySelector(":scope > .field-error-message");
     const hintId = hint?.id;
     hint?.remove();
@@ -545,7 +545,7 @@
   function mostrarErroCampo(target, message) {
     if (!target) return;
     limparErroCampo(target);
-    const field = target.closest(".field");
+    const field = target.closest(".field, .registration-document-item, .checkbox-agree");
     if (!field) return;
     const hint = document.createElement("small");
     hint.className = "field-error-message";
