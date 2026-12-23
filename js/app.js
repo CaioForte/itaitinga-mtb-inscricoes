@@ -989,7 +989,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           <div class="result-header lookup-result-header"><div><span class="lookup-eyebrow">ITAITINGA MTB RACE</span><strong class="lookup-title">Inscrição localizada</strong><div class="lookup-category-highlight">${escapeHTML(data.categoria||"Categoria não informada")}</div>${data.percurso ? `<div class="lookup-hint"><strong>Percurso:</strong> ${escapeHTML(data.percurso)}</div>` : ""}</div></div>
           <p><strong>${escapeHTML(pagamentoResumo)}</strong></p>
           <p><strong>Placa:</strong> ${escapeHTML(data.numeroPlaca||"A definir")}</p>
-          ${checkoutBasico ? `<div class="lookup-payment-box"><div><strong>Pagamento pendente</strong><span>Finalize o pagamento pelo checkout seguro da InfinitePay.</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutBasico)}" target="_blank" rel="noopener noreferrer">Pagar inscrição <span aria-hidden="true">↗</span></a></div>` : ""}
+          ${checkoutBasico ? `<div class="lookup-payment-box"><div><strong>Pagamento pendente</strong><span>Finalize o pagamento pelo checkout seguro da InfinitePay.</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutBasico)}" target="_blank" rel="noopener noreferrer">Pagar inscrição <span aria-hidden="true">↗</span></a></div>` : !data.dupla && String(data.pagamento||"").toUpperCase()==="PENDENTE" && data.periodoInscricaoAberto!==false ? `<p class="lookup-payment-notice">O link de pagamento ainda não está disponível. Consulte novamente em alguns instantes para tentar recuperar o checkout.</p>` : ""}
           <p class="lookup-hint">Consulta básica realizada pelo CPF.</p>
         </article>`;
         return;
