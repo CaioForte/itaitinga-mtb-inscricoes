@@ -343,8 +343,8 @@ test("consulta possui rótulo visível e anuncia conclusão do Atleta 2", async 
   assert.ok(html.includes('aria-describedby="lookupHint"'));
   assert.ok(html.includes('id="lookupStatus" class="lookup-status" role="status" aria-live="polite"'));
   assert.ok(css.includes(".lookup-status {"));
-  assert.ok(app.includes('$("lookupStatus").textContent=completionMessage'));
-  assert.ok(app.includes('class="result-card" role="status">${escapeHTML(completionMessage)}'));
+  assert.ok(app.includes('class="result-card">${escapeHTML(completionMessage)} Atualizando a consulta...'));
+  assert.doesNotMatch(app, /role="status">Buscando inscrição|role="status"><strong>Pagamento selecionado|role="status">\$\{escapeHTML\(completionMessage\)/);
 });
 
 
