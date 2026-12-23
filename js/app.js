@@ -264,7 +264,7 @@
       const percursos = result.dados.percursos;
       routeOrder = new Map(percursos.map((percurso, index) => [String(percurso.id), index]));
       if (!percursos.length) {
-        box.innerHTML = '<p class="routes-loading">Os percursos serão divulgados em breve.</p>';
+        box.innerHTML = '<p class="routes-loading" role="status">Os percursos serão divulgados em breve.</p>';
         return;
       }
       box.innerHTML = percursos.map(p => {
