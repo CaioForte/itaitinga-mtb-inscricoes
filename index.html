@@ -458,15 +458,16 @@
           <p class="section-subtitle">Informe o CPF para consultar a situação da inscrição e, quando disponível, concluir o cadastro do Atleta 2.</p>
         </div>
 
+        <label class="lookup-label" for="lookupInput">CPF do atleta</label>
         <form class="lookup-form" id="lookupForm">
           <input
             type="text"
             id="lookupInput"
             placeholder="Digite o CPF (000.000.000-00)"
-            aria-label="CPF do atleta"
             inputmode="numeric"
             maxlength="14"
             autocomplete="off"
+            aria-describedby="lookupHint"
             required
           />
           <input type="hidden" id="lookupAccessCode" value="" />
@@ -474,11 +475,12 @@
 
         </form>
 
-        <div class="lookup-hint">
+        <div class="lookup-hint" id="lookupHint">
 O complemento do cadastro do Atleta 2 é feito pelo CPF, após a confirmação do pagamento do Atleta 1. As opções de pagamento do Atleta 1 continuam protegidas.
         </div>
 
         <div id="lookupResult" class="lookup-result" aria-live="polite" aria-busy="false"></div>
+        <div id="lookupStatus" class="lookup-status" role="status" aria-live="polite" aria-atomic="true"></div>
       </div>
     </section>
 
@@ -525,7 +527,7 @@ O complemento do cadastro do Atleta 2 é feito pelo CPF, após a confirmação d
 
   <script src="./js/config.js"></script>
   <script src="./js/storage.js?v=20261221-cache-audit-1"></script>
-  <script src="./js/app.js?v=20261223-lookup-a11y-1"></script>
+  <script src="./js/app.js?v=20261223-lookup-a11y-2"></script>
   <script src="./js/assistant.js?v=20261223-accessible-chat-1"></script>
 </body>
 </html>
