@@ -185,6 +185,10 @@ test("acessibilidade do avatar e do modal do regulamento", async () => {
   assert.match(avatar, /label[^>]+for="avatarCategory"/);
   assert.match(avatar, /aria-label="Selecionar foto do atleta"/);
   assert.match(index, /id="regModal"[^>]*aria-modal="true"/);
+  assert.match(index, /class="stepper" role="group" aria-label="Etapas da inscrição"/);
+  assert.match(index, /data-step="1" aria-current="step"/);
+  assert.match(app, /setAttribute\("aria-current","step"\)/);
+  assert.match(app, /removeAttribute\("aria-current"\)/);
   assert.match(app, /modalClose\.focus\(\)/);
   assert.match(app, /event\.key==="Escape"/);
   assert.match(app, /event\.key!=="Tab"/);
