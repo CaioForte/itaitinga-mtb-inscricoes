@@ -1119,7 +1119,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
                 <label class="field"><span>E-mail *</span><input name="email" type="email" autocomplete="email" required></label>
                 <label class="field"><span>Estado (UF) *</span><select name="estado" autocomplete="address-level1" required aria-busy="true"><option value="">Carregando estados...</option></select></label>
                 <label class="field"><span>Cidade *</span><select name="cidade" autocomplete="address-level2" required disabled aria-busy="false"><option value="">Selecione primeiro o estado</option></select></label>
-                <label class="field"><span>PCD *</span><select name="pcd"><option value="NAO">Não</option><option value="SIM">Sim</option></select></label>
+                <label class="field"><span>PCD *</span><select name="pcd" required><option value="NAO">Não</option><option value="SIM">Sim</option></select></label>
                 <label class="field field-full"><span>Equipe / Assessoria</span><input name="equipe"></label>
                 ${docsHtml}
               </div>
