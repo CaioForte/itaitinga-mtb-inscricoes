@@ -242,7 +242,7 @@
         </div>
 
         <div class="form-card">
-          <form id="registrationForm" novalidate>
+          <form id="registrationForm" novalidate aria-busy="false">
             <!-- Etapa 1: Lista de Categorias + Dados dos Atletas -->
             <div class="form-step active" id="step1">
               <div class="category-load-error" id="categoryLoadError" role="alert" aria-live="assertive" hidden>
@@ -429,11 +429,11 @@
                 Sua pré-inscrição foi registrada com protocolo <strong id="regProtocol">—</strong>. A confirmação oficial da vaga ocorrerá após a validação do pagamento pela <strong>InfinitePay</strong>.
               </p>
 
-              <div class="payment-summary" id="paymentSummary">
+              <div class="payment-summary" id="paymentSummary" role="region" aria-label="Resumo do pagamento" aria-live="polite" aria-atomic="true">
                 <!-- Resumo do protocolo -->
               </div>
 
-              <div class="payment-actions" id="paymentActionsArea">
+              <div class="payment-actions" id="paymentActionsArea" aria-live="polite" aria-busy="false">
                 <button type="button" class="btn btn-primary btn-lg" id="btnProceedInfinitePay">
                   Prosseguir para Pagamento (InfinitePay)
                 </button>
@@ -525,7 +525,7 @@ O complemento do cadastro do Atleta 2 é feito pelo CPF, após a confirmação d
 
   <script src="./js/config.js"></script>
   <script src="./js/storage.js?v=20261221-cache-audit-1"></script>
-  <script src="./js/app.js?v=20261223-review-a11y-1"></script>
+  <script src="./js/app.js?v=20261223-payment-a11y-1"></script>
   <script src="./js/assistant.js?v=20261223-accessible-chat-1"></script>
 </body>
 </html>
