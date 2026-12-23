@@ -23,12 +23,15 @@
     .btn-primary{background:var(--accent);border-color:var(--accent);color:#17200f}.btn-secondary{background:#202923;color:var(--text)}
     .notice{padding:18px;border:1px solid rgba(255,190,90,.35);border-radius:12px;background:rgba(255,190,90,.08);color:#f5d9ad}
     .leaflet-container{font:inherit}.leaflet-control-attribution{font-size:10px}
+    .skip-link{position:fixed;top:12px;left:12px;z-index:10000;transform:translateY(-160%);padding:12px 16px;border-radius:9px;background:#d7ff83;color:#111713;font-weight:800;text-decoration:none;box-shadow:0 4px 18px rgba(0,0,0,.35)}
+    .skip-link:focus{transform:translateY(0);outline:3px solid #fff;outline-offset:3px}
     @media(max-width:650px){.page{width:min(100% - 22px,1120px);padding-top:18px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{padding:13px}#routeMap{height:55vh;min-height:320px}.top{margin-bottom:22px}}
     @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
   </style>
 </head>
 <body>
-  <main class="page">
+  <a class="skip-link" href="#main-content">Pular para o conteúdo principal</a>
+  <main class="page" id="main-content">
     <nav class="top" aria-label="Navegação">
       <a class="brand" href="./index.html#percursos">ITAITINGA MTB RACE</a>
       <a class="back" href="./index.html#percursos">← Voltar aos percursos</a>
