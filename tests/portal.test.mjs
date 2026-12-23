@@ -255,3 +255,15 @@ test("hierarquia dos títulos e controle do menu são acessíveis", async () => 
   const css = await read("../css/styles.css");
   assert.match(css, /\.xcm-highlight \.xcm-highlight-title/);
 });
+
+test("mudanças de etapa transferem o foco para o início da etapa ativa", async () => {
+  const app = await read("../js/app.js");
+  const html = await read("../index.html");
+  assert.match(app, /const focusTarget = step === 1[\s\S]*?athlete1Legend[\s\S]*?#step2 \.step-title[\s\S]*?#step3 \.payment-title/);
+  assert.match(app, /requestAnimationFrame\(\(\) => focusTarget\?\.focus\(\{preventScroll:true\}\)\)/);
+  assert.match(html, /id="athlete1Legend" tabindex="-1"/);
+  assert.match(html, /class="step-title" tabindex="-1"/);
+  assert.match(html, /class="payment-title" tabindex="-1"/);
+  assert.match(app, /\$\("acceptTerms"\)\.focus\(\)/);
+  assert.match(app, /\$\("acceptPrivacyPolicy"\)\.focus\(\)/);
+});
