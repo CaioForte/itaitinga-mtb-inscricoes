@@ -529,10 +529,17 @@
   function limparErroCampo(target) {
     if (!target) return;
     const field = target.closest(".field");
-    field?.querySelector(":scope > .field-error-message")?.remove();
+    const hint = field?.querySelector(":scope > .field-error-message");
+    const hintId = hint?.id;
+    hint?.remove();
     target.classList.remove("is-invalid");
     target.removeAttribute("aria-invalid");
-    target.removeAttribute("aria-describedby");
+    if (hintId) {
+      const describedBy = (target.getAttribute("aria-describedby") || "")
+        .split(/\\s+/).filter(id => id && id !== hintId);
+      if (describedBy.length) target.setAttribute("aria-describedby", describedBy.join(" "));
+      else target.removeAttribute("aria-describedby");
+    }
   }
 
   function mostrarErroCampo(target, message) {
@@ -547,7 +554,16 @@
     field.appendChild(hint);
     target.classList.add("is-invalid");
     target.setAttribute("aria-invalid", "true");
-    target.setAttribute("aria-describedby", hint.id);
+    const describedBy = (target.getAttribute("aria-describedby") || "")
+      .split(/\\s+/).filter(Boolean);
+    if (!describedBy.includes(hint.id)) describedBy.push(hint.id);
+    target.setAttribute("aria-describedby", describedBy.join(" "));
+  }
+
+  function focarResumoErro(box) {
+    if (!box) return;
+    box.scrollIntoView({behavior:"smooth",block:"center"});
+    requestAnimationFrame(() => box.focus({preventScroll:true}));
   }
 
   function validarAtleta(a,n) {
@@ -629,7 +645,7 @@
       target.scrollIntoView({behavior:"smooth",block:"center"});
       setTimeout(()=>target.focus({preventScroll:true}),250);
     } else {
-      box.scrollIntoView({behavior:"smooth",block:"center"});
+      focarResumoErro(box);
     }
   }
 
@@ -859,8 +875,9 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     const mensagem = atletaNumero
       ? `O CPF ${cpfFormatado} do atleta ${atletaNumero} já possui cadastro neste evento. Utilize a opção "Consultar Inscrição" para verificar a situação.`
       : `O CPF ${cpfFormatado} já possui cadastro neste evento. Utilize a opção "Consultar Inscrição" para verificar a situação.`;
-    $("step1Error").textContent = mensagem;
-    $("step1Error").scrollIntoView({behavior:"smooth",block:"center"});
+    const errorBox = $("step1Error");
+    errorBox.textContent = mensagem;
+    focarResumoErro(errorBox);
   }
 
   $("btnToStep2").addEventListener("click",async () => {
@@ -890,7 +907,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       requestAnimationFrame(() => scrollToRegistration());
     } catch(err) {
       errorBox.textContent=err.message || "Não foi possível validar os dados. Tente novamente.";
-      errorBox.scrollIntoView({behavior:"smooth",block:"center"});
+      focarResumoErro(errorBox);
     } finally {
       button.disabled=false;
       button.innerHTML=original;
@@ -935,7 +952,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       error.textContent = falhaDeConexao
         ? "Não foi possível confirmar se a inscrição foi concluída. Antes de tentar novamente, consulte seu CPF na opção Consultar Inscrição. Se não localizar o cadastro, aguarde alguns instantes e tente novamente."
         : mensagem || "Não foi possível registrar a inscrição.";
-      error.scrollIntoView({behavior:"smooth",block:"center"});
+      focarResumoErro(error);
     } finally {
       button.disabled=false;
       button.textContent="Confirmar Inscrição";
