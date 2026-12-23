@@ -296,6 +296,17 @@ test("editor de avatar oferece ajuste de enquadramento pelo teclado", async () =
 test("perfil de elevação possui resumo textual acessível", async () => {
   const html = await read("../percurso.html");
   const script = await read("../js/percurso.js");
-  assert.match(html, /id="elevationSummary" aria-live="polite"/);
+  assert.match(html, /id="elevationSummary"[^>]*aria-live="polite"/);
   assert.match(script, /Perfil de elevação: altitude mínima de/);
+});
+
+test("percurso oferece descrição textual baseada nos dados GPX", async () => {
+  const html = await read("../percurso.html");
+  const script = await read("../js/percurso.js");
+  assert.match(html, /id="routeTextHeading"/);
+  assert.match(html, /id="routeTextSummary"[^>]*aria-live="polite"/);
+  assert.match(script, /function updateRouteTextSummary\(segments, stats\)/);
+  assert.match(script, /Início do traçado: latitude e longitude/);
+  assert.match(script, /Fim do traçado: latitude e longitude/);
+  assert.match(script, /stats\.pointCount/);
 });
