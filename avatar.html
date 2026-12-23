@@ -60,8 +60,8 @@
 
           <div class="avatar-adjustments">
             <label for="avatarZoom">Ajustar zoom</label>
-            <input id="avatarZoom" type="range" aria-controls="avatarCanvas" min="0.5" max="1.5" step="0.01" value="1" disabled>
-            <small class="avatar-zoom-hint"><span>AFASTAR −</span><span>APROXIMAR +</span></small><small>Arraste a foto dentro da moldura para ajustar o enquadramento.</small>
+            <input id="avatarZoom" type="range" aria-controls="avatarCanvas" aria-describedby="avatarZoomHelp" aria-valuetext="100% de zoom" min="0.5" max="1.5" step="0.01" value="1" disabled>
+            <small class="avatar-zoom-hint"><span>AFASTAR −</span><span>APROXIMAR +</span></small><small id="avatarZoomHelp">Ajuste entre 50% e 150%. Arraste a foto dentro da moldura para ajustar o enquadramento.</small>
           </div>
 
           <input id="avatarPhoto" class="avatar-file-input" type="file" aria-label="Selecionar foto do atleta" accept="image/jpeg,image/png,image/webp">
