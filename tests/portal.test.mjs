@@ -231,6 +231,8 @@ test("validação da inscrição e da conclusão da dupla apresenta mensagens es
   assert.match(app, /target\.closest\("\.field, \.registration-document-item, \.checkbox-agree"\)/);
   assert.match(css, /\.field-error-message/);
   assert.match(app, /file\.size>5\*1024\*1024/);
+  assert.match(app, /data-complete-document=.*aria-describedby="\$\{helpId\}"/);
+  assert.match(app, /Arquivo obrigatório\. PDF, JPG, PNG ou WEBP — até 5 MB\./);
 });
 
 
