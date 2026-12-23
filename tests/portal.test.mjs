@@ -448,3 +448,9 @@ test("formulário de conclusão do Atleta 2 possui nome e descrição acessívei
   assert.ok(app.includes('<h4 id="pairCompletionTitle" class="lookup-section-title">Complete seu cadastro — Atleta 2</h4>'));
   assert.ok(app.includes('<p id="pairCompletionDescription">O Atleta 1 já realizou o cadastro inicial.'));
 });
+
+
+test("resumo de erro da conclusão do Atleta 2 pode receber foco", async () => {
+  const app = await read("../js/app.js");
+  assert.ok(app.includes('<div class="form-error" id="pairCompletionError" role="alert" tabindex="-1"></div>'));
+});
