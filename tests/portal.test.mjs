@@ -231,3 +231,14 @@ test("validação da inscrição e da conclusão da dupla apresenta mensagens es
   assert.match(css, /\.field-error-message/);
   assert.match(app, /file\.size>5\*1024\*1024/);
 });
+
+
+test("todas as páginas principais oferecem atalho para o conteúdo principal", async () => {
+  for (const page of ["index.html", "assistente.html", "pagamento.html", "avatar.html", "percurso.html"]) {
+    const html = await read(`../${page}`);
+    assert.match(html, /class="skip-link" href="#main-content"/, `Atalho de teclado ausente em ${page}`);
+    assert.match(html, /id="main-content"/, `Destino do atalho ausente em ${page}`);
+  }
+  const css = await read("../css/styles.css");
+  assert.match(css, /\.skip-link:focus\s*\{/);
+});
