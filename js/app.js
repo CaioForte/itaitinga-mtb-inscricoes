@@ -1123,7 +1123,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
                 <input type="checkbox" name="privacyPolicyAccepted" required>
                 <span>Li e estou ciente da <a href="./privacidade.html" target="_blank" rel="noopener noreferrer">Política de Privacidade</a> e de como meus dados serão tratados.</span>
               </label>
-              <div class="form-error" id="pairCompletionError" role="alert"></div>
+              <div class="form-error" id="pairCompletionError" role="alert" tabindex="-1"></div>
               <button type="submit" class="btn btn-primary">Concluir meu cadastro</button>
             </form>` : ""}
           ${data.dupla && data.isAtleta2 ? (data.aguardandoPagamentoAtleta1 ? "" : statusPagamento==="PAGO" ?
