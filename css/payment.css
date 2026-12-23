@@ -151,7 +151,8 @@
 .payment-athlete span {
   color: var(--text-secondary);
   text-align: right;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .payment-checkout {
   display: flex;
