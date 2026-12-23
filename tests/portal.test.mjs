@@ -234,6 +234,13 @@ test("validação da inscrição e da conclusão da dupla apresenta mensagens es
 });
 
 
+test("conclusão da dupla associa o aceite da privacidade ao erro e foca falhas do envio", async () => {
+  const app = await read("../js/app.js");
+  assert.match(app, /privacyPolicyAccepted/);
+  assert.match(app, /mostrarErroCampo\(target,message\)/);
+  assert.match(app, /focarResumoErro\(errorBox\)/);
+});
+
 test("erros do formulário preservam descrições e recebem foco acessível", async () => {
   const app = await read("../js/app.js");
   const html = await read("../index.html");
