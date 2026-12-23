@@ -29,7 +29,8 @@
   const footerYear = document.getElementById("footerYear");
   let registrationOpensAt = null;
   let registrationClosesAt = null;
-  let registrationPeriodOpen = true;
+  let eventAvailabilityVerified = false;
+  let registrationPeriodOpen = false;
   const formatarData = value => {
     if (!value) return "";
     const parts = String(value).slice(0,10).split("-");
@@ -84,12 +85,22 @@
     }
     const formError = document.getElementById("step1Error");
     if (disabled && formError) {
-      formError.textContent = registrationOpensAt && Date.now() < registrationOpensAt
-        ? "As inscrições ainda não foram abertas."
-        : "O período de inscrições foi encerrado.";
+      formError.textContent = !eventAvailabilityVerified
+        ? "Não foi possível confirmar a disponibilidade das inscrições. Tente novamente em instantes."
+        : registrationOpensAt && Date.now() < registrationOpensAt
+          ? "As inscrições ainda não foram abertas."
+          : "O período de inscrições foi encerrado.";
     }
   }
   function updateRegistrationCountdown() {
+    if (!eventAvailabilityVerified) {
+      registrationPeriodOpen = false;
+      aplicarDisponibilidadeInscricao();
+      if (countdown.heading) countdown.heading.textContent = "DISPONIBILIDADE INDISPONÍVEL";
+      if (countdown.units) countdown.units.hidden = true;
+      if (countdown.date) countdown.date.textContent = "Não foi possível consultar o evento.";
+      return false;
+    }
     const now = Date.now();
     const aguardandoAbertura = registrationOpensAt !== null && now < registrationOpensAt;
     const encerrado = registrationClosesAt !== null && now > registrationClosesAt;
@@ -134,6 +145,7 @@
       throw new Error(eventResult.mensagem || "Não foi possível carregar os dados do evento.");
     }
     eventData = eventResult.dados.evento;
+    eventAvailabilityVerified = true;
     const eventDate = formatarData(eventData.event_date);
     const eventYear = eventData.event_date ? String(eventData.event_date).slice(0,4) : "";
     if (heroYear) heroYear.textContent = eventYear;
@@ -164,9 +176,21 @@
     registrationClosesAt = parseDataHoraEvento(eventData.registration_end_date, true);
   } catch (eventError) {
     console.error("Falha ao carregar dados do evento:", eventError);
+    eventAvailabilityVerified = false;
+    registrationPeriodOpen = false;
     if (heroYear) heroYear.textContent = "";
     const eventDateValue = document.getElementById("eventDateValue");
     if (eventDateValue) eventDateValue.textContent = "Indisponível";
+    const retryBox = document.getElementById("categoryLoadError");
+    if (retryBox) {
+      retryBox.hidden = false;
+      retryBox.querySelector("strong")?.replaceChildren("Não foi possível confirmar a disponibilidade do evento.");
+      const paragraph = retryBox.querySelector("p");
+      if (paragraph) paragraph.textContent = "As inscrições foram bloqueadas por segurança. Verifique sua conexão e tente novamente.";
+    }
+    if (countdown.heading) countdown.heading.textContent = "DISPONIBILIDADE INDISPONÍVEL";
+    if (countdown.units) countdown.units.hidden = true;
+    if (countdown.date) countdown.date.textContent = "Tente novamente para consultar o evento.";
   }
 
   if (countdown.heading) {
@@ -725,6 +749,10 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
   const retryCategoriesButton = $("btnRetryCategories");
 
   async function tentarCarregarCategorias() {
+    if (!eventAvailabilityVerified) {
+      window.location.reload();
+      return;
+    }
     retryCategoriesButton.disabled = true;
     retryCategoriesButton.textContent = "Carregando...";
     categoryLoadError.hidden = true;
@@ -886,7 +914,12 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       renderPaymentStep(record);
       goToStep(3);
     } catch (err) {
-      error.textContent=err.message || "Não foi possível registrar a inscrição.";
+      const mensagem = String(err?.message || "");
+      const falhaDeConexao = err instanceof TypeError || /demorou para responder|demorou para responder|Failed to fetch|NetworkError/i.test(mensagem);
+      error.textContent = falhaDeConexao
+        ? "Não foi possível confirmar se a inscrição foi concluída. Antes de tentar novamente, consulte seu CPF na opção Consultar Inscrição. Se não localizar o cadastro, aguarde alguns instantes e tente novamente."
+        : mensagem || "Não foi possível registrar a inscrição.";
+      error.scrollIntoView({behavior:"smooth",block:"center"});
     } finally {
       button.disabled=false;
       button.textContent="Confirmar Inscrição";
