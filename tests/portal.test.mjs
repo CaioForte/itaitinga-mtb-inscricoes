@@ -568,3 +568,15 @@ test("campos pessoais oferecem tokens de preenchimento automático adequados", a
     assert.ok(app.includes(token), `Token ausente na conclusão da dupla: ${token}`);
   }
 });
+
+test("modal do regulamento identifica o diálogo e mantém o foco acessível", async () => {
+  const html = await read("../index.html");
+  const app = await read("../js/app.js");
+  assert.match(html, /id="regModal"[^>]*role="dialog" aria-modal="true" aria-labelledby="modalTitle"/);
+  assert.match(html, /id="modalTitle">Regulamento Oficial/);
+  assert.match(app, /modal\.setAttribute\("aria-hidden","false"\)/);
+  assert.match(app, /modalClose\.focus\(\)/);
+  assert.match(app, /event\.key==="Escape"[\s\S]*?closeRegModal\(\)/);
+  assert.match(app, /event\.shiftKey && \(document\.activeElement===first \|\| !modal\.contains\(document\.activeElement\)\)/);
+  assert.match(app, /modalOpener\.focus\(\)/);
+});
