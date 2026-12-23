@@ -482,3 +482,13 @@ test("confirmação anuncia detalhes da inscrição e carregamento do pagamento"
   assert.match(payment, /details\.setAttribute\("aria-busy", "false"\)/);
   assert.match(payment, /details\.hidden = false;[\s\S]*?details\.setAttribute\("aria-busy", "false"\)/);
 });
+
+
+test("nova consulta de pagamento preserva o foco no botão e anuncia processamento", async () => {
+  const payment = await read("../js/payment.js");
+  assert.match(payment, /const retryWasVisible = !retryButton\.hidden/);
+  assert.match(payment, /if \(retryWasVisible\) \{[\s\S]*?retryButton\.textContent = "CONSULTANDO\.\.\."/);
+  assert.match(payment, /retryButton\.setAttribute\("aria-busy", "true"\)/);
+  assert.match(payment, /retryButton\.textContent = "CONSULTAR NOVAMENTE"/);
+  assert.match(payment, /retryButton\.removeAttribute\("aria-busy"\)/);
+});
