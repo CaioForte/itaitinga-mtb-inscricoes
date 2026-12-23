@@ -1042,7 +1042,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         <article class="result-card lookup-card">
           <div class="result-header lookup-result-header">
             <div>
-              <span class="lookup-eyebrow">ITATINGA MTB RACE</span>
+              <span class="lookup-eyebrow">ITAITINGA MTB RACE</span>
               <strong class="lookup-title">Inscrição localizada</strong>
               <div class="lookup-category-highlight">${escapeHTML(data.categoria || "Categoria não informada")}</div>${data.percurso ? `<div class="lookup-hint"><strong>Percurso:</strong> ${escapeHTML(data.percurso)}</div>` : ""}
             </div>
