@@ -267,3 +267,15 @@ test("mudanças de etapa transferem o foco para o início da etapa ativa", async
   assert.match(app, /\$\("acceptTerms"\)\.focus\(\)/);
   assert.match(app, /\$\("acceptPrivacyPolicy"\)\.focus\(\)/);
 });
+
+
+test("chat flutuante mantém foco no diálogo e permite fechar pelo teclado", async () => {
+  const assistant = await read("../js/assistant.js");
+  assert.match(assistant, /role="log" aria-live="polite" aria-relevant="additions"/);
+  assert.match(assistant, /backdrop\.addEventListener\("keydown"/);
+  assert.match(assistant, /event\.key === "Escape"/);
+  assert.match(assistant, /event\.shiftKey && document\.activeElement === first/);
+  assert.match(assistant, /!event\.shiftKey && document\.activeElement === last/);
+  assert.match(assistant, /button\.focus\(\)/);
+  assert.match(assistant, /setAttribute\("aria-expanded", "false"\)/);
+});
