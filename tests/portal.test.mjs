@@ -527,3 +527,14 @@ test("mapa e gráfico identificam o percurso e anunciam os valores do perfil", a
   assert.match(script, /canvas\.setAttribute\("aria-label", "Gráfico do perfil de elevação: mínimo de "/);
   assert.match(script, /distância de " \+ formatNumber\(maxDistance, 2\)/);
 });
+
+
+test("controle de zoom do avatar anuncia percentual e possui instrução associada", async () => {
+  const html = await read("../avatar.html");
+  const script = await read("../js/avatar.js");
+  assert.match(html, /id="avatarZoom"[^>]*aria-describedby="avatarZoomHelp"[^>]*aria-valuetext="100% de zoom"/);
+  assert.match(html, /id="avatarZoomHelp">Ajuste entre 50% e 150%/);
+  assert.match(script, /function updateZoomValue\(\)/);
+  assert.match(script, /setAttribute\("aria-valuetext", percent \+ "% de zoom"\)/);
+  assert.match(script, /zoom=Number\(zoomInput\.value\);updateZoomValue\(\);/);
+});
