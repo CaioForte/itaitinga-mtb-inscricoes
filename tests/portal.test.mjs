@@ -341,8 +341,8 @@ test("consulta possui rótulo visível e anuncia conclusão do Atleta 2", async 
   assert.ok(html.includes('label class="lookup-label" for="lookupInput">CPF do atleta'));
   assert.ok(html.includes('id="lookupInput"'));
   assert.ok(html.includes('aria-describedby="lookupHint"'));
-  assert.ok(html.includes('id="lookupStatus" class="lookup-status" role="status" aria-live="polite"'));
-  assert.ok(css.includes(".lookup-status {"));
+  assert.ok(html.includes('id="lookupResult" class="lookup-result" role="region" aria-label="Resultado da consulta de inscrição" aria-live="polite" aria-busy="false"'));
+  assert.doesNotMatch(html, /id="lookupStatus"/);
   assert.ok(app.includes('class="result-card">${escapeHTML(completionMessage)} Atualizando a consulta...'));
   assert.doesNotMatch(app, /role="status">Buscando inscrição|role="status"><strong>Pagamento selecionado|role="status">\$\{escapeHTML\(completionMessage\)/);
 });
@@ -351,7 +351,7 @@ test("consulta possui rótulo visível e anuncia conclusão do Atleta 2", async 
 test("consulta e conclusão anunciam estados de carregamento acessíveis", async () => {
   const app = await read("../js/app.js");
   const html = await read("../index.html");
-  assert.match(html, /id="lookupResult" class="lookup-result" aria-live="polite" aria-busy="false"/);
+  assert.match(html, /id="lookupResult" class="lookup-result" role="region" aria-label="Resultado da consulta de inscrição" aria-live="polite" aria-busy="false"/);
   assert.match(app, /box\.setAttribute\("aria-busy","true"\)/);
   assert.match(app, /box\.setAttribute\("aria-busy","false"\)/);
   assert.match(app, /completionForm\.setAttribute\("aria-busy","true"\)/);
@@ -374,7 +374,7 @@ test("consulta e conclusão anunciam estados de carregamento acessíveis", async
   assert.match(app, /input\.setAttribute\("aria-describedby","lookupHint"\)/);
   assert.match(app, /querySelector\("#lookupError"\)\?\.remove\(\)/);
   assert.match(app, /input\.focus\(\)/);
-  assert.match(app, /result-card" role="status">Buscando inscrição/);
+  assert.match(app, /result-card">Buscando inscrição/);
   assert.match(app, /class="result-card" role="alert">\$\{escapeHTML\(message\)\}/);
   assert.match(app, /routes-loading" role="status">Os percursos serão divulgados em breve/);
   assert.match(app, /const errorBox=document.getElementById\("categoryLoadError"\);[\s\S]*?errorBox.hidden=false/);
