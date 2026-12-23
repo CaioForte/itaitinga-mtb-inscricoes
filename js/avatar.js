@@ -178,6 +178,17 @@
   ["avatarName","avatarTeam","avatarCategory"].forEach(id=>$(id).addEventListener("input",draw));
   $("avatarCategory").addEventListener("change",draw);
   zoomInput.addEventListener("input",()=>{zoom=Number(zoomInput.value);draw();});
+  canvas.addEventListener("keydown", event => {
+    if (!photo || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    const step = event.shiftKey ? 40 : 12;
+    if (event.key === "ArrowLeft") offsetX -= step;
+    if (event.key === "ArrowRight") offsetX += step;
+    if (event.key === "ArrowUp") offsetY -= step;
+    if (event.key === "ArrowDown") offsetY += step;
+    draw();
+    status("Enquadramento ajustado pelo teclado. Use as setas para continuar ajustando a foto.");
+  });
   canvas.addEventListener("pointerdown",e=>{if(!photo)return;dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener("pointermove",e=>{
     if(!dragging)return;
