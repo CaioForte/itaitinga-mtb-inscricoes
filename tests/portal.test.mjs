@@ -354,7 +354,11 @@ test("consulta e conclusão anunciam estados de carregamento acessíveis", async
   assert.match(app, /estadoSelect\.setAttribute\("aria-busy","false"\)/);
   assert.match(app, /cidadeSelect\.setAttribute\("aria-busy",uf\?"true":"false"\)/);
   assert.match(app, /cidadeSelect\.setAttribute\("aria-busy","false"\)/);
-  assert.match(app, /role="alert">Informe um CPF válido para consultar a inscrição/);
+  assert.match(app, /id="lookupError" role="alert">Informe um CPF válido para consultar a inscrição/);
+  assert.match(app, /input\.setAttribute\("aria-invalid","true"\)/);
+  assert.match(app, /input\.setAttribute\("aria-describedby","lookupError"\)/);
+  assert.match(app, /input\.focus\(\)/);
+  assert.match(app, /result-card" role="status">Buscando inscrição/);
   assert.match(app, /class="result-card" role="alert">\$\{escapeHTML\(message\)\}/);
   assert.match(app, /routes-loading" role="status">Os percursos serão divulgados em breve/);
   assert.match(app, /const errorBox=document.getElementById\("categoryLoadError"\);[\s\S]*?errorBox.hidden=false/);
