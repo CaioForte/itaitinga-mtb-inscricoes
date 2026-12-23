@@ -1077,8 +1077,8 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
                 <label class="field"><span>Sexo *</span><select name="sexo" required><option value="">Selecione</option><option value="Masculino">Masculino</option><option value="Feminino">Feminino</option></select></label>
                 <label class="field"><span>Telefone / WhatsApp *</span><input name="telefone" type="tel" required></label>
                 <label class="field"><span>E-mail *</span><input name="email" type="email" required></label>
-                <label class="field"><span>Estado (UF) *</span><select name="estado" required><option value="">Carregando estados...</option></select></label>
-                <label class="field"><span>Cidade *</span><select name="cidade" required disabled><option value="">Selecione primeiro o estado</option></select></label>
+                <label class="field"><span>Estado (UF) *</span><select name="estado" required aria-busy="true"><option value="">Carregando estados...</option></select></label>
+                <label class="field"><span>Cidade *</span><select name="cidade" required disabled aria-busy="false"><option value="">Selecione primeiro o estado</option></select></label>
                 <label class="field"><span>PCD *</span><select name="pcd"><option value="NAO">Não</option><option value="SIM">Sim</option></select></label>
                 <label class="field field-full"><span>Equipe / Assessoria</span><input name="equipe"></label>
                 ${docsHtml}
@@ -1153,11 +1153,13 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         }catch(error){
           estadoSelect.innerHTML='<option value="">Selecione o estado</option>'+fallbackEstados.map(e=>'<option value="'+e.sigla+'">'+e.sigla+'</option>').join("");
         }
+        estadoSelect.setAttribute("aria-busy","false");
         let pairCityRequestId=0;
         estadoSelect.addEventListener("change",async()=>{
           const uf=estadoSelect.value;
           const requestId=++pairCityRequestId;
           cidadeSelect.disabled=true;
+          cidadeSelect.setAttribute("aria-busy",uf?"true":"false");
           cidadeSelect.innerHTML=uf?'<option value="">Carregando cidades...</option>':'<option value="">Selecione primeiro o estado</option>';
           if(!uf)return;
           try{
@@ -1168,10 +1170,12 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             cidades.sort((a,b)=>a.nome.localeCompare(b.nome,"pt-BR"));
             cidadeSelect.innerHTML='<option value="">Selecione a cidade</option>'+cidades.map(c=>'<option value="'+escapeHTML(c.nome)+'">'+escapeHTML(c.nome)+'</option>').join("");
             cidadeSelect.disabled=false;
+            cidadeSelect.setAttribute("aria-busy","false");
           }catch(error){
             if(requestId!==pairCityRequestId)return;
             cidadeSelect.innerHTML='<option value="">Não foi possível carregar as cidades. Tente selecionar o estado novamente.</option>';
             cidadeSelect.disabled=true;
+            cidadeSelect.setAttribute("aria-busy","false");
           }
         });
       }
