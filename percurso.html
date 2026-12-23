@@ -52,6 +52,13 @@
       <div class="panel-head"><h2 id="mapHeading">Mapa do percurso</h2><p>Toque ou clique no mapa para explorar o trajeto.</p></div>
       <div id="routeMap" role="region" aria-label="Mapa interativo do percurso"></div>
     </section>
+    <section class="panel" aria-labelledby="routeTextHeading">
+      <div class="panel-head">
+        <h2 id="routeTextHeading">Descrição textual do trajeto</h2>
+        <p>Resumo dos dados geográficos do arquivo GPX, como alternativa à exploração visual do mapa.</p>
+      </div>
+      <p id="routeTextSummary" class="map-attribution" aria-live="polite">A descrição textual será exibida quando os dados do percurso forem carregados.</p>
+    </section>
     <section class="panel" id="elevationPanel" aria-labelledby="elevationHeading" hidden>
       <div class="panel-head"><h2 id="elevationHeading">Perfil de elevação</h2><p>Altitude registrada nos pontos do arquivo GPX.</p></div>
       <canvas id="elevationCanvas" role="img" aria-label="Gráfico do perfil de elevação do percurso"></canvas>
