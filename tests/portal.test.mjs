@@ -517,7 +517,7 @@ test("prévia do avatar anuncia quando a foto está carregada e relaciona o cont
   const script = await read("../js/avatar.js");
   assert.match(html, /id="avatarZoom" type="range" aria-controls="avatarCanvas"/);
   assert.match(html, /id="btnCreateAvatar" aria-controls="avatarPhoto"/);
-  assert.match(script, /canvas\.setAttribute\("aria-label", photo[\s\S]*?Foto carregada/);
+  assert.match(script, /canvas\.setAttribute\("aria-label", photo[\s\S]*?foto carregada/);
   assert.match(script, /Prévia do avatar vazia/);
 });
 
