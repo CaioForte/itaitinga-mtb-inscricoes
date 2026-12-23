@@ -85,6 +85,9 @@
     emptyState.hidden=Boolean(photo);
     canvas.parentElement.classList.toggle("avatar-no-photo",!photo);
     downloadButton.disabled=!photo;
+    canvas.setAttribute("aria-label", photo
+      ? "Prévia do avatar com foto carregada. Ajuste o enquadramento usando as setas do teclado ou arrastando a imagem."
+      : "Prévia do avatar vazia. Insira uma foto para começar a edição.");
   }
   function drawRacingName(item,baseline,scale) {
     const text=item.text;
