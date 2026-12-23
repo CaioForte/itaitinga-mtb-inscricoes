@@ -1060,7 +1060,7 @@ img {
   --border-strong: #46543f;
   --text-primary: #f7f8f5;
   --text-secondary: #b4bcae;
-  --text-muted: #7e8977;
+  --text-muted: #a0aa98;
   --accent: #b7e34b;
   --accent-hover: #c9f36a;
   --accent-text: #11170a;
@@ -2436,4 +2436,14 @@ body {
   .pair-completion-form .fields-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+
+/* Foco visível consistente para navegação por teclado. */
+:where(a, button, input, select, textarea, iframe, [tabindex]):focus-visible {
+  outline: 3px solid #d7ff83;
+  outline-offset: 3px;
+}
+:where(button, input, select, textarea):disabled:focus-visible {
+  outline-color: #a0aa98;
 }
