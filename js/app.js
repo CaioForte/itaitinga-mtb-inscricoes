@@ -997,7 +997,8 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
   $("lookupInput").addEventListener("input", event => {
     event.target.value = maskCPF(event.target.value);
     event.target.removeAttribute("aria-invalid");
-    event.target.removeAttribute("aria-describedby");
+    event.target.setAttribute("aria-describedby","lookupHint");
+    $("lookupResult").querySelector("#lookupError")?.remove();
     $("lookupAccessCode").value = "";
     lookupAccessCode = "";
   });
@@ -1016,12 +1017,12 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     if (!validarCPF(cpf)) {
       box.innerHTML='<div class="result-card" id="lookupError" role="alert">Informe um CPF válido para consultar a inscrição.</div>';
       input.setAttribute("aria-invalid","true");
-      input.setAttribute("aria-describedby","lookupError");
+      input.setAttribute("aria-describedby","lookupError lookupHint");
       input.focus();
       return;
     }
     input.removeAttribute("aria-invalid");
-    input.removeAttribute("aria-describedby");
+    input.setAttribute("aria-describedby","lookupHint");
     button.disabled=true;
     box.setAttribute("aria-busy","true");
     const originalText=button.textContent;
