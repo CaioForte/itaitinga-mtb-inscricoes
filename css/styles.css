@@ -2190,7 +2190,7 @@ body {
   font-weight: 800;
   letter-spacing: .16em;
 }
-.xcm-highlight h2 {
+.xcm-highlight .xcm-highlight-title {
   margin: 0;
   color: #fff;
   font-family: var(--font-display);
@@ -2199,13 +2199,13 @@ body {
   line-height: 1;
   letter-spacing: .04em;
 }
-.xcm-highlight h2 strong { color: var(--accent); }
+.xcm-highlight .xcm-highlight-title strong { color: var(--accent); }
 @media (max-width: 680px) {
   .xcm-highlight { padding: .9rem 0; }
   .xcm-highlight-inner { flex-direction: column; gap: .25rem; }
   .xcm-highlight-kicker,
   .xcm-highlight-caption { font-size: .58rem; letter-spacing: .14em; }
-  .xcm-highlight h2 { font-size: 2.25rem; }
+  .xcm-highlight .xcm-highlight-title { font-size: 2.25rem; }
 }
 
 

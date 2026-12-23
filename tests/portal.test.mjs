@@ -242,3 +242,16 @@ test("todas as páginas principais oferecem atalho para o conteúdo principal", 
   const css = await read("../css/styles.css");
   assert.match(css, /\.skip-link:focus\s*\{/);
 });
+
+
+test("hierarquia dos títulos e controle do menu são acessíveis", async () => {
+  const html = await read("../index.html");
+  assert.match(html, /id="menuToggle"[^>]*aria-controls="navLinks"/);
+  assert.match(html, /id="navLinks"/);
+  const firstHeading = html.search(/<h[1-6]\b/i);
+  const firstH1 = html.search(/<h1\b/i);
+  assert.ok(firstH1 >= 0 && firstHeading === firstH1, "O primeiro título da página deve ser o H1 principal");
+  assert.doesNotMatch(html, /<h2>XCM/);
+  const css = await read("../css/styles.css");
+  assert.match(css, /\.xcm-highlight \.xcm-highlight-title/);
+});
