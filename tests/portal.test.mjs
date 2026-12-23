@@ -498,3 +498,15 @@ test("detalhes da confirmação permitem quebra de textos longos em telas estrei
   const css = await read("../css/payment.css");
   assert.match(css, /\.payment-athlete span \{[\s\S]*?white-space: normal;[\s\S]*?overflow-wrap: anywhere;/);
 });
+
+
+test("chat associa o aviso de privacidade ao campo de mensagem", async () => {
+  const html = await read("../assistente.html");
+  const assistant = await read("../js/assistant.js");
+  assert.match(html, /data-assistant-input[^>]*aria-describedby="assistantPrivacyNote"/);
+  assert.match(html, /id="assistantPrivacyNote"/);
+  assert.match(html, /data-assistant-form aria-busy="false"/);
+  assert.match(assistant, /data-assistant-input[^>]*aria-describedby="assistantPrivacyHint"/);
+  assert.match(assistant, /id="assistantPrivacyHint">Não informe dados pessoais\.<\/span>/);
+  assert.match(assistant, /data-assistant-form aria-busy="false"/);
+});
