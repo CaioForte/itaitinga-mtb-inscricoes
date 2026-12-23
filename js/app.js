@@ -1206,8 +1206,10 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           errorBox.textContent=message;mostrarErroCampo(target,message);target.focus();return;
         }
         if(!fd.get("privacyPolicyAccepted")){
-          errorBox.textContent="Leia a Política de Privacidade e confirme sua ciência para concluir seu cadastro.";
-          completionForm.querySelector('[name="privacyPolicyAccepted"]')?.focus();return;
+          const target=completionForm.querySelector('[name="privacyPolicyAccepted"]');
+          const message="Leia a Política de Privacidade e confirme sua ciência para concluir seu cadastro.";
+          errorBox.textContent=message;mostrarErroCampo(target,message);
+          target?.scrollIntoView({behavior:"smooth",block:"center"});target?.focus({preventScroll:true});return;
         }
         for(const input of completionForm.querySelectorAll("[data-complete-document]")){
           const file=input.files?.[0];
@@ -1233,7 +1235,10 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           if(!resp.ok||!json.sucesso)throw new Error(json.mensagem||"Não foi possível concluir o cadastro.");
           box.innerHTML=`<div class="result-card">${escapeHTML(json.mensagem||"Cadastro concluído com sucesso.")} Atualizando a consulta...</div>`;
           $("lookupForm").requestSubmit();
-        }catch(err){errorBox.textContent=err.message||"Não foi possível concluir o cadastro.";}
+        }catch(err){
+          errorBox.textContent=err.message||"Não foi possível concluir o cadastro.";
+          focarResumoErro(errorBox);
+        }
         finally{submit.disabled=false;submit.textContent="Concluir meu cadastro";}
       });
       completionForm?.addEventListener("input",ev=>{
