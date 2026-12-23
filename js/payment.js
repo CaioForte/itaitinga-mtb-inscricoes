@@ -84,8 +84,10 @@
     retryButton.hidden = true;
     retryButton.disabled = true;
     details.hidden = true;
+    details.setAttribute("aria-busy", "true");
 
     if (!reference) {
+      details.setAttribute("aria-busy", "false");
       showFeedback(
         "Não foi possível identificar a referência segura desta inscrição. Se você acabou de realizar o pagamento, entre em contato com a organização para confirmar.",
         "is-error"
@@ -158,6 +160,7 @@
           ` : ""}
         `;
         details.hidden = false;
+        details.setAttribute("aria-busy", "false");
 
         if (isPair && paidIndividual) {
           if (paidPair && confirmedPair) {
@@ -216,6 +219,7 @@
           continue;
         }
 
+        details.setAttribute("aria-busy", "false");
         showFeedback(
           error.name === "AbortError"
             ? "A consulta está demorando mais que o esperado. Verifique sua conexão e tente novamente."
