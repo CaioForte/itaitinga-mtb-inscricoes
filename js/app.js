@@ -338,7 +338,7 @@
     }).join("") : '<p class="routes-loading">Nenhuma categoria disponível no momento.</p>';
 
     $("categorySelect").innerHTML = '<option value="">'+ (dadosAtletaPreenchidos ? 'Selecione a categoria...' : 'Informe nascimento e sexo para ver as categorias') + '</option>' +
-      disponiveis.map(cat => `<option value="${escapeHTML(cat.id)}">${escapeHTML(cat.name)} (${escapeHTML(dinheiro(cat.price))})</option>`).join("");
+      disponiveis.map(cat => `<option value="${escapeHTML(cat.id)}">${escapeHTML(cat.name)}${cat.routeName ? " - " + escapeHTML(cat.routeName) : ""} (${escapeHTML(dinheiro(cat.price))})</option>`).join("");
     if (selectedCategory && !disponiveis.some(cat => String(cat.id) === String(selectedCategory.id))) handleCategoryChange("");
     $("categorySelect").disabled = !dadosAtletaPreenchidos || !registrationPeriodOpen;
     aplicarDisponibilidadeInscricao();
@@ -639,7 +639,7 @@
         ${a.equipe ? `<div><span>Equipe:</span> ${escapeHTML(a.equipe)}</div>` : ""}
       </div></div>`;
     $("reviewContent").innerHTML = `
-      <div class="review-group"><h4>Categoria escolhida</h4><div><strong>${escapeHTML(data.categoryName)}</strong> — ${escapeHTML(dinheiro(selectedCategory.price))}</div></div>
+      <div class="review-group"><h4>Categoria escolhida</h4><div><strong>${escapeHTML(data.categoryName)}</strong>${selectedCategory.routeName ? " — Percurso: " + escapeHTML(selectedCategory.routeName) : ""} — ${escapeHTML(dinheiro(selectedCategory.price))}</div></div>
       ${card(one,data.isTeam ? "Atleta 1" : "Dados do atleta")}
 ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(two.nome)}</strong> — CPF ${escapeHTML(two.cpf)}</div><p>O Atleta 2 completará os demais dados e enviará seus documentos após o cadastro inicial.</p></div>` : ""}`;
   }
@@ -693,6 +693,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     $("paymentSummary").innerHTML = `
       <div><strong>Protocolo:</strong> ${escapeHTML(record.protocol)}</div>
       <div><strong>Categoria:</strong> ${escapeHTML(record.categoryName)}</div>
+      ${selectedCategory?.routeName ? `<div><strong>Percurso:</strong> ${escapeHTML(selectedCategory.routeName)}</div>` : ""}
       <div><strong>Valor total:</strong> ${escapeHTML(dinheiro(record.amount))}</div>
       <div><strong>Atleta 1:</strong> ${escapeHTML(record.athlete1Name)}</div>
       ${record.athlete2Name ? `<div><strong>Atleta 2:</strong> ${escapeHTML(record.athlete2Name)}</div>` : ""}
@@ -952,7 +953,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         const pagamentoResumo=String(data.pagamento||"").toUpperCase()==="PAGO"?"Pagamento confirmado":String(data.pagamento||"").toUpperCase()==="PENDENTE"?"Aguardando pagamento":(data.pagamento||"Não informado");
         const checkoutBasico=String(data.pagamento||"").toUpperCase()==="PENDENTE" && data.periodoInscricaoAberto!==false && checkoutInfinitePayValido(data.checkoutUrl) ? data.checkoutUrl : "";
         box.innerHTML=`<article class="result-card lookup-card">
-          <div class="result-header lookup-result-header"><div><span class="lookup-eyebrow">ITAITINGA MTB RACE</span><strong class="lookup-title">Inscrição localizada</strong><div class="lookup-category-highlight">${escapeHTML(data.categoria||"Categoria não informada")}</div></div></div>
+          <div class="result-header lookup-result-header"><div><span class="lookup-eyebrow">ITAITINGA MTB RACE</span><strong class="lookup-title">Inscrição localizada</strong><div class="lookup-category-highlight">${escapeHTML(data.categoria||"Categoria não informada")}</div>${data.percurso ? `<div class="lookup-hint"><strong>Percurso:</strong> ${escapeHTML(data.percurso)}</div>` : ""}</div></div>
           <p><strong>${escapeHTML(pagamentoResumo)}</strong></p>
           <p><strong>Placa:</strong> ${escapeHTML(data.numeroPlaca||"A definir")}</p>
           ${checkoutBasico ? `<div class="lookup-payment-box"><div><strong>Pagamento pendente</strong><span>Finalize o pagamento pelo checkout seguro da InfinitePay.</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutBasico)}" target="_blank" rel="noopener noreferrer">Pagar inscrição <span aria-hidden="true">↗</span></a></div>` : ""}
@@ -976,7 +977,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             <div>
               <span class="lookup-eyebrow">ITATINGA MTB RACE</span>
               <strong class="lookup-title">Inscrição localizada</strong>
-              <div class="lookup-hint">${escapeHTML(data.categoria || "Categoria não informada")}</div>
+              <div class="lookup-category-highlight">${escapeHTML(data.categoria || "Categoria não informada")}</div>${data.percurso ? `<div class="lookup-hint"><strong>Percurso:</strong> ${escapeHTML(data.percurso)}</div>` : ""}
             </div>
             <span class="status-pill ${statusPagamento==="PAGO" ? "status-paid" : statusPagamento==="PENDENTE" ? "status-waiting" : "status-other"}">
               <span class="status-dot"></span>${escapeHTML(pagamentoLabel)}
