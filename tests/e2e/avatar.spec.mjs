@@ -1280,7 +1280,7 @@ test("controles do avatar possuem rótulos acessíveis", async ({ page }) => {
   );
   await expect(page.locator("#avatarCanvas")).toHaveAttribute(
     "aria-label",
-    "Ajuste do enquadramento da foto do avatar"
+    "Prévia do avatar vazia. Insira uma foto para começar a edição."
   );
   await expect(page.locator("#avatarCanvas")).toHaveAttribute(
     "aria-describedby",
