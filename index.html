@@ -391,17 +391,17 @@
             <!-- Etapa 2: Revisão -->
             <div class="form-step" id="step2">
               <h3 class="step-title" tabindex="-1">Revise os dados antes de confirmar</h3>
-              <div class="review-box" id="reviewContent">
+              <div class="review-box" id="reviewContent" role="region" aria-label="Resumo da inscrição" aria-live="polite" aria-atomic="true">
                 <!-- Preenchido dinamicamente -->
               </div>
 
               <label class="checkbox-agree">
-                <input type="checkbox" id="acceptTerms" />
+                <input type="checkbox" id="acceptTerms" aria-describedby="step2Error" />
                 <span>Declaro que li e concordo com o <a href="#regulamento">Regulamento Oficial do Itaitinga MTB Race</a> e confirmo a veracidade dos dados informados.</span>
               </label>
 
               <label class="checkbox-agree privacy-agree">
-                <input type="checkbox" id="acceptPrivacyPolicy" />
+                <input type="checkbox" id="acceptPrivacyPolicy" aria-describedby="step2Error" />
                 <span>Li e estou ciente da <a href="./privacidade.html" target="_blank" rel="noopener noreferrer">Política de Privacidade</a> e de como meus dados serão tratados para administrar a inscrição e realizar o evento.</span>
               </label>
 
@@ -525,7 +525,7 @@ O complemento do cadastro do Atleta 2 é feito pelo CPF, após a confirmação d
 
   <script src="./js/config.js"></script>
   <script src="./js/storage.js?v=20261221-cache-audit-1"></script>
-  <script src="./js/app.js?v=20261223-validation-a11y-1"></script>
+  <script src="./js/app.js?v=20261223-review-a11y-1"></script>
   <script src="./js/assistant.js?v=20261223-accessible-chat-1"></script>
 </body>
 </html>
