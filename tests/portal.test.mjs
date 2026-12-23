@@ -454,3 +454,11 @@ test("resumo de erro da conclusão do Atleta 2 pode receber foco", async () => {
   const app = await read("../js/app.js");
   assert.ok(app.includes('<div class="form-error" id="pairCompletionError" role="alert" tabindex="-1"></div>'));
 });
+
+
+test("chat anuncia o estado de envio enquanto aguarda a resposta", async () => {
+  const assistant = await read("../js/assistant.js");
+  assert.match(assistant, /form\.setAttribute\("aria-busy", "true"\)/);
+  assert.match(assistant, /form\.setAttribute\("aria-busy", "false"\)/);
+  assert.match(assistant, /role="log" aria-live="polite"/);
+});
