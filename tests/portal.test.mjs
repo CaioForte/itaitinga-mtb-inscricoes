@@ -228,6 +228,7 @@ test("validação da inscrição e da conclusão da dupla apresenta mensagens es
   }
   assert.match(app, /function mostrarErroCampo/);
   assert.match(app, /aria-describedby/);
+  assert.match(app, /target\.closest\("\.field, \.registration-document-item, \.checkbox-agree"\)/);
   assert.match(css, /\.field-error-message/);
   assert.match(app, /file\.size>5\*1024\*1024/);
 });
