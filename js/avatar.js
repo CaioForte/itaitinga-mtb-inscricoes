@@ -29,6 +29,10 @@
   frame.src = "./assets/docs/ModuraItaitingaMtbRace.webp";
 
   function status(text) { message.textContent = text; }
+  function updateZoomValue() {
+    const percent = Math.round(Number(zoomInput.value) * 100);
+    zoomInput.setAttribute("aria-valuetext", percent + "% de zoom");
+  }
   function fitRect() {
     if (!photo) return null;
     const scale = Math.max(W / photo.naturalWidth, H / photo.naturalHeight) * zoom;
@@ -174,13 +178,13 @@
     if(objectUrl)URL.revokeObjectURL(objectUrl);
     objectUrl=URL.createObjectURL(file);
     const img=new Image();
-    img.onload=()=>{photo=img;zoom=1;offsetX=0;offsetY=0;zoomInput.value="1";zoomInput.disabled=false;status("Foto carregada. Arraste para ajustar o enquadramento.");draw();};
+    img.onload=()=>{photo=img;zoom=1;offsetX=0;offsetY=0;zoomInput.value="1";zoomInput.disabled=false;updateZoomValue();status("Foto carregada. Arraste para ajustar o enquadramento.");draw();};
     img.onerror=()=>status("Não foi possível abrir essa imagem.");
     img.src=objectUrl;
   });
   ["avatarName","avatarTeam","avatarCategory"].forEach(id=>$(id).addEventListener("input",draw));
   $("avatarCategory").addEventListener("change",draw);
-  zoomInput.addEventListener("input",()=>{zoom=Number(zoomInput.value);draw();});
+  zoomInput.addEventListener("input",()=>{zoom=Number(zoomInput.value);updateZoomValue();draw();});
   canvas.addEventListener("keydown", event => {
     if (!photo || !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) return;
     event.preventDefault();
