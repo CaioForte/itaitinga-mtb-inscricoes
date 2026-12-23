@@ -438,15 +438,19 @@
     }
     const dupla = Boolean(selectedCategory.isTeam);
     const group = (athlete,title) => `
-      <div class="registration-documents-box">
-        <h3>${title}</h3>
-        ${docs.map(type => `
-          <label class="registration-document-item">
-            <small>${escapeHTML(docLabels[type] || type)} *</small>
-            <input type="file" data-document-type="${escapeHTML(type)}" data-athlete="${athlete}"
-              accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required>
-            <span class="registration-document-help">PDF, JPG, PNG ou WEBP — até 5 MB</span>
-          </label>`).join("")}
+      <div class="registration-documents-box" role="group" aria-labelledby="registration-documents-title-${athlete}">
+        <h3 id="registration-documents-title-${athlete}">${title}</h3>
+        ${docs.map((type,index) => {
+          const inputId = `registration-document-${athlete}-${index+1}`;
+          const helpId = `registration-document-help-${athlete}-${index+1}`;
+          return `
+          <div class="registration-document-item">
+            <label for="${inputId}"><small>${escapeHTML(docLabels[type] || type)} *</small></label>
+            <input id="${inputId}" type="file" data-document-type="${escapeHTML(type)}" data-athlete="${athlete}"
+              aria-describedby="${helpId}" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required>
+            <span id="${helpId}" class="registration-document-help">Arquivo obrigatório. PDF, JPG, PNG ou WEBP — até 5 MB.</span>
+          </div>`;
+        }).join("")}
       </div>`;
     area.innerHTML = group(1,dupla ? "DOCUMENTOS DO ATLETA 1" : "DOCUMENTOS OBRIGATÓRIOS");
     area.hidden = false;
