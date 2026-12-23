@@ -545,3 +545,26 @@ test("contagem regressiva não interrompe leitores de tela a cada segundo", asyn
   assert.match(html, /id="registrationCountdown"/);
   assert.doesNotMatch(html, /id="registrationCountdown"[^>]*aria-live=/);
 });
+
+
+test("campos pessoais oferecem tokens de preenchimento automático adequados", async () => {
+  const html = await read("../index.html");
+  const app = await read("../js/app.js");
+  for (const token of [
+    'autocomplete="name"',
+    'autocomplete="bday"',
+    'autocomplete="tel"',
+    'autocomplete="email"',
+    'autocomplete="address-level1"',
+    'autocomplete="address-level2"',
+    'autocomplete="section-atleta2 name"',
+    'autocomplete="section-atleta2 bday"',
+    'autocomplete="section-atleta2 tel"',
+    'autocomplete="section-atleta2 email"',
+    'autocomplete="section-atleta2 address-level1"',
+    'autocomplete="section-atleta2 address-level2"'
+  ]) assert.ok(html.includes(token), `Token ausente no formulário: ${token}`);
+  for (const token of ['autocomplete="name"', 'autocomplete="bday"', 'autocomplete="tel"', 'autocomplete="email"', 'autocomplete="address-level1"', 'autocomplete="address-level2"']) {
+    assert.ok(app.includes(token), `Token ausente na conclusão da dupla: ${token}`);
+  }
+});
