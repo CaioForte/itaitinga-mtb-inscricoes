@@ -996,6 +996,8 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
 
   $("lookupInput").addEventListener("input", event => {
     event.target.value = maskCPF(event.target.value);
+    event.target.removeAttribute("aria-invalid");
+    event.target.removeAttribute("aria-describedby");
     $("lookupAccessCode").value = "";
     lookupAccessCode = "";
   });
@@ -1012,14 +1014,19 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
 
     box.innerHTML="";
     if (!validarCPF(cpf)) {
-      box.innerHTML='<div class="result-card" role="alert">Informe um CPF válido para consultar a inscrição.</div>';
+      box.innerHTML='<div class="result-card" id="lookupError" role="alert">Informe um CPF válido para consultar a inscrição.</div>';
+      input.setAttribute("aria-invalid","true");
+      input.setAttribute("aria-describedby","lookupError");
+      input.focus();
       return;
     }
+    input.removeAttribute("aria-invalid");
+    input.removeAttribute("aria-describedby");
     button.disabled=true;
     box.setAttribute("aria-busy","true");
     const originalText=button.textContent;
     button.textContent="Consultando...";
-    box.innerHTML='<div class="result-card">Buscando inscrição...</div>';
+    box.innerHTML='<div class="result-card" role="status">Buscando inscrição...</div>';
 
     try {
       const inicioDiagnostico = performance.now();
