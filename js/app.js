@@ -1355,6 +1355,12 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
   });
 })().catch(error => {
   console.error("Falha ao inicializar o portal público:",error);
-  const hint=document.getElementById("categoryHint");
-  if (hint) hint.textContent=error.message || "Não foi possível carregar o formulário. Atualize a página.";
+  const errorBox=document.getElementById("categoryLoadError");
+  if (errorBox) {
+    errorBox.hidden=false;
+    const heading=errorBox.querySelector("strong");
+    const paragraph=errorBox.querySelector("p");
+    if (heading) heading.textContent="Não foi possível inicializar o formulário.";
+    if (paragraph) paragraph.textContent="Atualize a página. Se o problema continuar, tente novamente mais tarde.";
+  }
 });
