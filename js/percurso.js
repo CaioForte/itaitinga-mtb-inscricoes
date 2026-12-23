@@ -153,6 +153,7 @@
     ctx.fillText(formatNumber(maxDistance, 1) + " km", Math.max(pad.left, width - 62), height - 5);
     const summary = $("elevationSummary");
     if (summary) summary.textContent = "Perfil de elevação: altitude mínima de " + Math.round(min).toLocaleString("pt-BR") + " metros, máxima de " + Math.round(max).toLocaleString("pt-BR") + " metros, ao longo de " + formatNumber(maxDistance, 2) + " quilômetros.";
+    canvas.setAttribute("aria-label", "Gráfico do perfil de elevação: mínimo de " + Math.round(min).toLocaleString("pt-BR") + " metros, máximo de " + Math.round(max).toLocaleString("pt-BR") + " metros, distância de " + formatNumber(maxDistance, 2) + " quilômetros.");
   }
   function renderMap(segments) {
     if (!window.L) throw new Error("Não foi possível carregar a biblioteca do mapa. Verifique sua conexão.");
@@ -189,6 +190,7 @@
       const route = (routesResult.dados?.percursos || []).find(item => String(item.id) === routeId);
       if (!route || !route.possuiGpx) throw new Error("Este percurso ainda não possui um arquivo GPX disponível.");
       $("routeName").textContent = route.nome || "Percurso oficial";
+      $("routeMap").setAttribute("aria-label", "Mapa interativo do percurso " + (route.nome || "oficial") + ". Consulte também a descrição textual do trajeto.");
       $("routeDescription").textContent = route.descricao || "Explore o trajeto e confira os dados calculados a partir do arquivo GPX.";
       document.title = (route.nome || "Percurso") + " | Itaitinga MTB Race";
       const gpxUrl = apiBase + "/public/routes/" + encodeURIComponent(routeId) + "/gpx?evento=" + encodeURIComponent(eventId);
