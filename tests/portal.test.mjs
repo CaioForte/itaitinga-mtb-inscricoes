@@ -344,4 +344,10 @@ test("consulta e conclusão anunciam estados de carregamento acessíveis", async
   assert.match(app, /completionForm\.setAttribute\("aria-busy","false"\)/);
   assert.match(app, /button\.textContent="Consultando\.\.\."/);
   assert.match(app, /submit\.textContent="ENVIANDO CADASTRO\.\.\."/);
+  assert.match(app, /button\.textContent="Gerando pagamento\.\.\."/);
+  assert.match(app, /area\.setAttribute\("aria-busy","true"\)/);
+  assert.match(app, /area\.setAttribute\("aria-busy","false"\)/);
+  assert.match(app, /feedback\.setAttribute\("role","alert"\)/);
+  assert.match(app, /<div role="status"><strong>Pagamento selecionado/);
+  assert.match(app, /class="pair-completion-form" aria-busy="false"/);
 });
