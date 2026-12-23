@@ -195,6 +195,13 @@ test("acessibilidade do avatar e do modal do regulamento", async () => {
   assert.match(app, /modalOpener\.focus\(\)/);
 });
 
+test("foco visível consistente e texto auxiliar com contraste reforçado", async () => {
+  const styles = await read("../css/styles.css");
+  assert.match(styles, /:where\\(a, button, input, select, textarea, iframe, \\[tabindex\\]\\):focus-visible/);
+  assert.match(styles, /outline: 3px solid #d7ff83/);
+  assert.match(styles, /--text-muted: #a0aa98/);
+});
+
 test("estilos respeitam a preferência por movimento reduzido", async () => {
   const styles = await read("../css/styles.css");
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/);
