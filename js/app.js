@@ -289,7 +289,7 @@
       }).join("");
     } catch (error) {
       console.error("Falha ao carregar percursos:", error);
-      box.innerHTML = '<p class="routes-loading">Não foi possível carregar os percursos no momento.</p>';
+      box.innerHTML = '<p class="routes-loading" role="status">Não foi possível carregar os percursos no momento.</p>';
     }
   }
 
@@ -359,7 +359,7 @@
             <strong>${escapeHTML(dinheiro(cat.price))}</strong></div>
         </div>
       </article>`;
-    }).join("") : '<p class="routes-loading">Nenhuma categoria disponível no momento.</p>';
+    }).join("") : '<p class="routes-loading" role="status">Nenhuma categoria disponível no momento.</p>';
 
     $("categorySelect").innerHTML = '<option value="">'+ (dadosAtletaPreenchidos ? 'Selecione a categoria...' : 'Informe nascimento e sexo para ver as categorias') + '</option>' +
       disponiveis.map(cat => `<option value="${escapeHTML(cat.id)}">${escapeHTML(cat.name)}${cat.routeName ? " - " + escapeHTML(cat.routeName) : ""} (${escapeHTML(dinheiro(cat.price))})</option>`).join("");
@@ -989,7 +989,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
 
     box.innerHTML="";
     if (!validarCPF(cpf)) {
-      box.innerHTML='<div class="result-card">Informe um CPF válido para consultar a inscrição.</div>';
+      box.innerHTML='<div class="result-card" role="alert">Informe um CPF válido para consultar a inscrição.</div>';
       return;
     }
     button.disabled=true;
@@ -1271,7 +1271,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         : error instanceof TypeError
           ? "Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente."
           : error.message || "Não foi possível consultar a inscrição. Tente novamente."; 
-      box.innerHTML=`<div class="result-card">${escapeHTML(message)}</div>`;
+      box.innerHTML=`<div class="result-card" role="alert">${escapeHTML(message)}</div>`;
     } finally {
       button.disabled=false;
       button.textContent=originalText;
