@@ -360,7 +360,8 @@ test("consulta e conclusão anunciam estados de carregamento acessíveis", async
   assert.match(app, /const errorBox=document\\.getElementById\\("categoryLoadError"\\);[\\s\\S]*?errorBox\\.hidden=false/);
   assert.match(app, /routes-loading" role="status">Não foi possível carregar os percursos/);
   assert.match(html, /id="categoriesGrid" aria-live="polite" aria-relevant="additions text"/);
-  assert.match(html, /id="routesGrid" class="routes-grid" aria-live="polite" aria-relevant="additions text"/);\n  assert.match(html, /routes-loading" role="status">Carregando percursos/);
+  assert.match(html, /id="routesGrid" class="routes-grid" aria-live="polite" aria-relevant="additions text"/);
+  assert.match(html, /routes-loading" role="status">Carregando percursos/);
   assert.match(app, /routes-loading" role="status">Nenhuma categoria disponível/);
   assert.match(app, /select\.setAttribute\("aria-busy","true"\);[\s\S]*?select\.innerHTML = '<option value="">Carregando cidades/);
   assert.match(app, /select\.setAttribute\("aria-busy","false"\);[\s\S]*?return;/);
