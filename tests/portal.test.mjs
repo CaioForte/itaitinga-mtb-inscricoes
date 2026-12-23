@@ -389,3 +389,9 @@ test("trocar categoria remove mensagens e estados de erro anteriores", async () 
   assert.match(app, /function handleCategoryChange\(id\) \{[\s\S]*?limparErrosValidacao\(\);[\s\S]*?\$\("step1Error"\)\.textContent = ""/);
   assert.match(app, /function limparErrosValidacao\(\) \{[\s\S]*?querySelectorAll\("#step1 \.is-invalid"\)\.forEach\(limparErroCampo\)/);
 });
+
+test("instruções do Atleta 2 são associadas ao grupo de identificação", async () => {
+  const html = await read("../index.html");
+  assert.match(html, /id="athlete2Fieldset" aria-describedby="athlete2Hint"/);
+  assert.match(html, /id="athlete2Hint" class="pair-athlete-hint hidden"/);
+});
