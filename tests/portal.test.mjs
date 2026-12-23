@@ -233,6 +233,19 @@ test("validação da inscrição e da conclusão da dupla apresenta mensagens es
 });
 
 
+test("erros do formulário preservam descrições e recebem foco acessível", async () => {
+  const app = await read("../js/app.js");
+  const html = await read("../index.html");
+  assert.match(app, /function focarResumoErro\(box\)/);
+  assert.match(app, /requestAnimationFrame\(\(\) => box\.focus\(\{preventScroll:true\}\)\)/);
+  assert.match(app, /describedBy\.filter\(id => id && id !== hintId\)/);
+  assert.match(app, /describedBy\.push\(hint\.id\)/);
+  assert.match(app, /focarResumoErro\(errorBox\)/);
+  assert.match(app, /focarResumoErro\(error\)/);
+  assert.match(html, /id="step1Error" role="alert" tabindex="-1"/);
+  assert.match(html, /id="step2Error" role="alert" tabindex="-1"/);
+});
+
 test("todas as páginas principais oferecem atalho para o conteúdo principal", async () => {
   for (const page of ["index.html", "assistente.html", "pagamento.html", "avatar.html", "percurso.html", "privacidade.html"]) {
     const html = await read(`../${page}`);
