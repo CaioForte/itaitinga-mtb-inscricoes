@@ -2447,3 +2447,13 @@ body {
 :where(button, input, select, textarea):disabled:focus-visible {
   outline-color: #a0aa98;
 }
+
+
+/* Garante foco visível nos campos que removem o outline no estado :focus. */
+.field input:focus-visible,
+.field select:focus-visible,
+.lookup-form input:focus-visible,
+.category-select-input:focus-visible {
+  outline: 3px solid #d7ff83;
+  outline-offset: 3px;
+}
