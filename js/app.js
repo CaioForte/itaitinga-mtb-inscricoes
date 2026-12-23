@@ -708,10 +708,12 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     const buttons=Array.from(area.querySelectorAll("[data-payment-option]"));
     if (buttons.some(button=>button.disabled)) return;
     buttons.forEach(button=>button.disabled=true);
+    area.setAttribute("aria-busy","true");
     area.querySelector("[data-payment-feedback]")?.remove();
     const feedback=document.createElement("p");
     feedback.className="form-error";
     feedback.dataset.paymentFeedback="true";
+    feedback.setAttribute("role","status");
     feedback.textContent="Gerando seu link de pagamento...";
     area.appendChild(feedback);
     try {
@@ -730,11 +732,14 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           ? "Sua parte foi selecionada. Compartilhe com o Atleta 2 o código individual dele exibido após a inscrição, para que possa consultar e concluir o cadastro."
           : "Pagamento integral selecionado. O Atleta 2 não precisará realizar outro pagamento."}</p>
         <button type="button" class="btn btn-primary btn-lg" id="btnProceedInfinitePay">${individual?"Pagar minha parte":"Pagar a dupla integralmente"} — ${escapeHTML(dinheiro(result.dados.valor))}</button>`;
+      area.setAttribute("aria-busy","false");
       $("btnProceedInfinitePay").addEventListener("click",()=>{
         if (!registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
         window.location.assign(checkoutUrl);
       });
     } catch(error) {
+      area.setAttribute("aria-busy","false");
+      feedback.setAttribute("role","alert");
       feedback.textContent=error.message||"Não foi possível gerar o link. Tente novamente.";
       buttons.forEach(button=>button.disabled=false);
     }
@@ -952,6 +957,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     scrollToRegistration();
     error.textContent="";
     const button=$("btnConfirmRegistration");
+    $("registrationForm").setAttribute("aria-busy","true");
     button.disabled=true;
     button.textContent="ENVIANDO INSCRIÇÃO...";
     try {
@@ -975,6 +981,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         : mensagem || "Não foi possível registrar a inscrição.";
       focarResumoErro(error);
     } finally {
+      $("registrationForm").setAttribute("aria-busy","false");
       button.disabled=false;
       button.textContent="Confirmar Inscrição";
     }
