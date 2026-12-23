@@ -173,7 +173,10 @@
     map.fitBounds(group.getBounds(), { padding: [24, 24] });
   }
   async function init() {
+    const routeMap = $("routeMap");
+    if (routeMap) routeMap.setAttribute("aria-busy", "true");
     if (!apiBase || !eventId || !routeId) {
+      if (routeMap) routeMap.setAttribute("aria-busy", "false");
       showError("Não foi possível identificar o percurso. Volte à página do evento e selecione um percurso válido.");
       $("routeName").textContent = "Percurso indisponível";
       return;
@@ -209,10 +212,12 @@
         window.addEventListener("resize", drawElevation, { passive: true });
       }
       renderMap(segments);
+      if (routeMap) routeMap.setAttribute("aria-busy", "false");
     } catch (error) {
       console.error("Falha ao montar mapa GPX:", error);
       showError(error.message || "Não foi possível montar o mapa deste percurso.");
       $("routeName").textContent = "Não foi possível carregar o percurso";
+      if (routeMap) routeMap.setAttribute("aria-busy", "false");
     }
   }
   init();
