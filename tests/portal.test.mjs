@@ -357,7 +357,7 @@ test("consulta e conclusão anunciam estados de carregamento acessíveis", async
   assert.match(app, /role="alert">Informe um CPF válido para consultar a inscrição/);
   assert.match(app, /class="result-card" role="alert">\$\{escapeHTML\(message\)\}/);
   assert.match(app, /routes-loading" role="status">Os percursos serão divulgados em breve/);
-  assert.match(app, /const errorBox=document\\.getElementById\\("categoryLoadError"\\);[\\s\\S]*?errorBox\\.hidden=false/);
+  assert.match(app, /const errorBox=document.getElementById\("categoryLoadError"\);[\s\S]*?errorBox.hidden=false/);
   assert.match(app, /routes-loading" role="status">Não foi possível carregar os percursos/);
   assert.match(html, /id="categoriesGrid" aria-live="polite" aria-relevant="additions text"/);
   assert.match(html, /id="routesGrid" class="routes-grid" aria-live="polite" aria-relevant="additions text"/);
@@ -382,4 +382,10 @@ test("documentos obrigatórios têm rótulos e instruções acessíveis", async 
   assert.match(html, /id="registrationDocuments" class="registration-documents" aria-live="polite" aria-relevant="additions text" hidden/);
   assert.match(app, /el\.required = dupla && reservado/);
   assert.match(app, /el\.disabled = !dupla \|\| !reservado/);
+});
+
+test("trocar categoria remove mensagens e estados de erro anteriores", async () => {
+  const app = await read("../js/app.js");
+  assert.match(app, /function handleCategoryChange\(id\) \{[\s\S]*?limparErrosValidacao\(\);[\s\S]*?\$\("step1Error"\)\.textContent = ""/);
+  assert.match(app, /function limparErrosValidacao\(\) \{[\s\S]*?querySelectorAll\("#step1 \.is-invalid"\)\.forEach\(limparErroCampo\)/);
 });
