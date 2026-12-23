@@ -642,6 +642,12 @@
       if (n===step) el.setAttribute("aria-current","step");
       else el.removeAttribute("aria-current");
     });
+    const focusTarget = step === 1
+      ? $("athlete1Legend")
+      : step === 2
+        ? document.querySelector("#step2 .step-title")
+        : document.querySelector("#step3 .payment-title");
+    requestAnimationFrame(() => focusTarget?.focus({preventScroll:true}));
   }
 
   function scrollToRegistration() {
@@ -895,8 +901,16 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     e.preventDefault();
     if (!registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
     const error=$("step2Error");
-    if (!$("acceptTerms").checked) {error.textContent="Você precisa concordar com o Regulamento Oficial.";return;}
-    if (!$("acceptPrivacyPolicy").checked) {error.textContent="Leia a Política de Privacidade e confirme sua ciência para continuar.";return;}
+    if (!$("acceptTerms").checked) {
+      error.textContent="Você precisa concordar com o Regulamento Oficial.";
+      $("acceptTerms").focus();
+      return;
+    }
+    if (!$("acceptPrivacyPolicy").checked) {
+      error.textContent="Leia a Política de Privacidade e confirme sua ciência para continuar.";
+      $("acceptPrivacyPolicy").focus();
+      return;
+    }
     scrollToRegistration();
     error.textContent="";
     const button=$("btnConfirmRegistration");
