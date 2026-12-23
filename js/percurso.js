@@ -128,6 +128,8 @@
     ctx.closePath(); ctx.fillStyle = "rgba(184,228,119,.13)"; ctx.fill();
     ctx.fillStyle = "#aeb8b0"; ctx.fillText("0 km", pad.left, height - 5);
     ctx.fillText(formatNumber(maxDistance, 1) + " km", Math.max(pad.left, width - 62), height - 5);
+    const summary = $("elevationSummary");
+    if (summary) summary.textContent = "Perfil de elevação: altitude mínima de " + Math.round(min).toLocaleString("pt-BR") + " metros, máxima de " + Math.round(max).toLocaleString("pt-BR") + " metros, ao longo de " + formatNumber(maxDistance, 2) + " quilômetros.";
   }
   function renderMap(segments) {
     if (!window.L) throw new Error("Não foi possível carregar a biblioteca do mapa. Verifique sua conexão.");
