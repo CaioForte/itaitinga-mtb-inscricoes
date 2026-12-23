@@ -143,13 +143,14 @@
     const backdrop = document.createElement("div");
     backdrop.className = "assistant-widget-backdrop";
     backdrop.hidden = true;
-    backdrop.innerHTML = '<section class="assistant-widget" role="dialog" aria-modal="true" aria-label="Assistente Itaitinga MTB Race"><header class="assistant-widget-head"><div><strong>Assistente Itaitinga MTB</strong><small>Atendimento virtual</small></div><button type="button" class="assistant-widget-close" aria-label="Fechar atendimento">×</button></header><div class="assistant-widget-body"><div class="assistant-messages" data-assistant-messages aria-live="polite"></div><form class="assistant-form" data-assistant-form><input data-assistant-input type="text" maxlength="1600" placeholder="Digite sua dúvida..." aria-label="Sua dúvida" required><button type="submit">Enviar</button></form></div><footer class="assistant-widget-foot"><span>Não informe dados pessoais.</span><a href="./assistente.html">Abrir página completa</a></footer></section>';
+    backdrop.innerHTML = '<section class="assistant-widget" role="dialog" aria-modal="true" aria-label="Assistente Itaitinga MTB Race"><header class="assistant-widget-head"><div><strong>Assistente Itaitinga MTB</strong><small>Atendimento virtual</small></div><button type="button" class="assistant-widget-close" aria-label="Fechar atendimento">×</button></header><div class="assistant-widget-body"><div class="assistant-messages" data-assistant-messages role="log" aria-live="polite" aria-relevant="additions"></div><form class="assistant-form" data-assistant-form><input data-assistant-input type="text" maxlength="1600" placeholder="Digite sua dúvida..." aria-label="Sua dúvida" required><button type="submit">Enviar</button></form></div><footer class="assistant-widget-foot"><span>Não informe dados pessoais.</span><a href="./assistente.html">Abrir página completa</a></footer></section>';
     document.body.append(button, backdrop);
     makeChat(backdrop);
     const close = () => {
       backdrop.hidden = true;
       button.hidden = false;
       button.setAttribute("aria-expanded", "false");
+      button.focus();
     };
     button.addEventListener("click", () => {
       backdrop.hidden = false;
@@ -159,6 +160,31 @@
     });
     backdrop.querySelector(".assistant-widget-close").addEventListener("click", close);
     backdrop.addEventListener("click", event => { if (event.target === backdrop) close(); });
+    backdrop.addEventListener("keydown", event => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const focusable = Array.from(backdrop.querySelectorAll(
+        'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+      )).filter(element => !element.hidden && element.getAttribute("aria-hidden") !== "true");
+      if (!focusable.length) {
+        event.preventDefault();
+        backdrop.querySelector(".assistant-widget-close")?.focus();
+        return;
+      }
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    });
   }
 
   document.addEventListener("DOMContentLoaded", () => {
