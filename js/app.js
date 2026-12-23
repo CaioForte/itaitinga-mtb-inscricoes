@@ -1027,7 +1027,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     box.setAttribute("aria-busy","true");
     const originalText=button.textContent;
     button.textContent="Consultando...";
-    box.innerHTML='<div class="result-card" role="status">Buscando inscrição...</div>';
+    box.innerHTML='<div class="result-card">Buscando inscrição...</div>';
 
     try {
       const inicioDiagnostico = performance.now();
@@ -1160,7 +1160,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             const result=await response.json().catch(()=>({}));
             if(!response.ok||!result.sucesso||!result.dados?.checkoutUrl)throw new Error(result.mensagem||"Não foi possível gerar o link de pagamento.");
             if(!checkoutInfinitePayValido(result.dados.checkoutUrl))throw new Error("A API retornou um link de pagamento inválido. Tente novamente ou entre em contato com a organização.");
-            area.innerHTML=`<div role="status"><strong>Pagamento selecionado</strong><span>${option==="PARTE"?"O Atleta 2 deverá pagar a própria parte pela consulta do CPF.":"O pagamento integral cobre os dois atletas."}</span></div><a class="lookup-pay-button" href="${escapeHTML(result.dados.checkoutUrl)}" target="_blank" rel="noopener noreferrer">${option==="PARTE"?"Pagar minha parte":"Pagar dupla integralmente"} <span aria-hidden="true">↗</span></a>`;
+            area.innerHTML=`<div><strong>Pagamento selecionado</strong><span>${option==="PARTE"?"O Atleta 2 deverá pagar a própria parte pela consulta do CPF.":"O pagamento integral cobre os dois atletas."}</span></div><a class="lookup-pay-button" href="${escapeHTML(result.dados.checkoutUrl)}" target="_blank" rel="noopener noreferrer">${option==="PARTE"?"Pagar minha parte":"Pagar dupla integralmente"} <span aria-hidden="true">↗</span></a>`;
             area.setAttribute("aria-busy","false");
           }catch(error){
             const feedback=document.createElement("p");
@@ -1281,8 +1281,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           const json=await resp.json().catch(()=>({}));
           if(!resp.ok||!json.sucesso)throw new Error(json.mensagem||"Não foi possível concluir o cadastro.");
           const completionMessage=json.mensagem||"Cadastro concluído com sucesso.";
-          $("lookupStatus").textContent=completionMessage+" Atualizando a consulta.";
-          box.innerHTML=`<div class="result-card" role="status">${escapeHTML(completionMessage)} Atualizando a consulta...</div>`;
+          box.innerHTML=`<div class="result-card">${escapeHTML(completionMessage)} Atualizando a consulta...</div>`;
           $("lookupForm").requestSubmit();
         }catch(err){
           errorBox.textContent=err.message||"Não foi possível concluir o cadastro.";
