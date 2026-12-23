@@ -510,3 +510,20 @@ test("chat associa o aviso de privacidade ao campo de mensagem", async () => {
   assert.match(assistant, /id="assistantPrivacyHint">Não informe dados pessoais\.<\/span>/);
   assert.match(assistant, /data-assistant-form aria-busy="false"/);
 });
+
+
+test("prévia do avatar anuncia quando a foto está carregada e relaciona o controle de zoom", async () => {
+  const html = await read("../avatar.html");
+  const script = await read("../js/avatar.js");
+  assert.match(html, /id="avatarZoom" type="range" aria-controls="avatarCanvas"/);
+  assert.match(html, /id="btnCreateAvatar" aria-controls="avatarPhoto"/);
+  assert.match(script, /canvas\.setAttribute\("aria-label", photo[\s\S]*?Foto carregada/);
+  assert.match(script, /Prévia do avatar vazia/);
+});
+
+test("mapa e gráfico identificam o percurso e anunciam os valores do perfil", async () => {
+  const script = await read("../js/percurso.js");
+  assert.match(script, /Mapa interativo do percurso " \+ \(route\.nome/);
+  assert.match(script, /canvas\.setAttribute\("aria-label", "Gráfico do perfil de elevação: mínimo de "/);
+  assert.match(script, /distância de " \+ formatNumber\(maxDistance, 2\)/);
+});
