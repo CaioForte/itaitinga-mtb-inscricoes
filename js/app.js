@@ -536,7 +536,7 @@
     target.removeAttribute("aria-invalid");
     if (hintId) {
       const describedBy = (target.getAttribute("aria-describedby") || "")
-        .split(/\\s+/).filter(id => id && id !== hintId);
+        .split(/\s+/).filter(id => id && id !== hintId);
       if (describedBy.length) target.setAttribute("aria-describedby", describedBy.join(" "));
       else target.removeAttribute("aria-describedby");
     }
@@ -555,7 +555,7 @@
     target.classList.add("is-invalid");
     target.setAttribute("aria-invalid", "true");
     const describedBy = (target.getAttribute("aria-describedby") || "")
-      .split(/\\s+/).filter(Boolean);
+      .split(/\s+/).filter(Boolean);
     if (!describedBy.includes(hint.id)) describedBy.push(hint.id);
     target.setAttribute("aria-describedby", describedBy.join(" "));
   }
