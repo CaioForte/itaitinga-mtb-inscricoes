@@ -279,3 +279,23 @@ test("chat flutuante mantém foco no diálogo e permite fechar pelo teclado", as
   assert.match(assistant, /button\.focus\(\)/);
   assert.match(assistant, /setAttribute\("aria-expanded", "false"\)/);
 });
+
+
+test("editor de avatar oferece ajuste de enquadramento pelo teclado", async () => {
+  const html = await read("../avatar.html");
+  const script = await read("../js/avatar.js");
+  assert.match(html, /role="group" tabindex="0" aria-label="Ajuste do enquadramento da foto do avatar"/);
+  assert.match(html, /id="avatarCanvasHelp"/);
+  assert.match(script, /canvas\.addEventListener\("keydown"/);
+  assert.match(script, /event\.key === "ArrowLeft"/);
+  assert.match(script, /event\.key === "ArrowRight"/);
+  assert.match(script, /event\.key === "ArrowUp"/);
+  assert.match(script, /event\.key === "ArrowDown"/);
+});
+
+test("perfil de elevação possui resumo textual acessível", async () => {
+  const html = await read("../percurso.html");
+  const script = await read("../js/percurso.js");
+  assert.match(html, /id="elevationSummary" aria-live="polite"/);
+  assert.match(script, /Perfil de elevação: altitude mínima de/);
+});
