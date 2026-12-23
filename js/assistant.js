@@ -105,6 +105,7 @@
       const button = form.querySelector("button[type=submit]");
       const oldText = button.textContent;
       button.disabled = true;
+      form.setAttribute("aria-busy", "true");
       button.textContent = "Enviando...";
       try {
         const response = await fetchWithTimeout(apiBase + "/public/assistant", {
@@ -126,6 +127,7 @@
         addMessage(list, "assistant", error?.message || "O atendimento está temporariamente indisponível. Tente novamente.");
       } finally {
         button.disabled = false;
+        form.setAttribute("aria-busy", "false");
         button.textContent = oldText;
         input.focus();
       }
