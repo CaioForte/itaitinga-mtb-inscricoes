@@ -237,7 +237,7 @@ test("todas as páginas principais oferecem atalho para o conteúdo principal", 
   for (const page of ["index.html", "assistente.html", "pagamento.html", "avatar.html", "percurso.html", "privacidade.html"]) {
     const html = await read(`../${page}`);
     assert.match(html, /class="skip-link" href="#main-content"/, `Atalho de teclado ausente em ${page}`);
-    assert.match(html, /id="main-content"/, `Destino do atalho ausente em ${page}`);
+    assert.match(html, /id="main-content" tabindex="-1"/, `Destino focável do atalho ausente em ${page}`);
   }
   const css = await read("../css/styles.css");
   assert.match(css, /\.skip-link:focus\s*\{/);
