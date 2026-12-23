@@ -120,7 +120,8 @@ test("consulta e ações da inscrição exigem o código individual sem depender
   const app = await read("../js/app.js");
   const html = await read("../index.html");
   assert.match(app, /registration-lookup/);
-  assert.match(app, /JSON\.stringify\(\{evento:cfg\.EVENT_ID,cpf,codigoAcesso\}\)/);
+  assert.match(app, /body:JSON\.stringify\(\{evento:cfg\.EVENT_ID,cpf\}\)/);
+  assert.match(app, /body:JSON\.stringify\(\{evento:cfg\.EVENT_ID,cpf,codigoAcesso,opcao:option\}\)/);
   assert.match(app, /registration-payment-option/);
   assert.match(app, /registration-complete/);
   assert.match(app, /codigoAcesso/);
@@ -197,7 +198,7 @@ test("acessibilidade do avatar e do modal do regulamento", async () => {
 
 test("foco visível consistente e texto auxiliar com contraste reforçado", async () => {
   const styles = await read("../css/styles.css");
-  assert.match(styles, /:where\\(a, button, input, select, textarea, iframe, \\[tabindex\\]\\):focus-visible/);
+  assert.match(styles, /:where\(a, button, input, select, textarea, iframe, \[tabindex\]\):focus-visible/);
   assert.match(styles, /outline: 3px solid #d7ff83/);
   assert.match(styles, /--text-muted: #a0aa98/);
 });
