@@ -458,6 +458,7 @@
 
   function handleCategoryChange(id) {
     if (!registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
+    limparErrosValidacao();
     selectedCategory = categories.find(c => String(c.id) === String(id)) || null;
     $("categorySelect").value = selectedCategory?.id || "";
     $("step1Error").textContent = "";
