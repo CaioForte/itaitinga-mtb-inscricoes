@@ -143,6 +143,10 @@
             <span>${escapeHTML(data.categoria || "—")}</span>
           </div>
           <div class="payment-athlete">
+            <strong>Percurso</strong>
+            <span>${escapeHTML(data.percurso || "Não informado")}</span>
+          </div>
+          <div class="payment-athlete">
             <strong>Pagamento</strong>
             <span>${escapeHTML(paidIndividual ? "PAGO" : "PENDENTE")}</span>
           </div>
