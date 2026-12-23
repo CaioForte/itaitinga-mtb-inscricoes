@@ -200,6 +200,7 @@ test("foco visível consistente e texto auxiliar com contraste reforçado", asyn
   const styles = await read("../css/styles.css");
   assert.match(styles, /:where\(a, button, input, select, textarea, iframe, \[tabindex\]\):focus-visible/);
   assert.match(styles, /outline: 3px solid #d7ff83/);
+  assert.match(styles, /\.field input:focus-visible,[\\s\\S]*?\.category-select-input:focus-visible/);
   assert.match(styles, /--text-muted: #a0aa98/);
 });
 
