@@ -988,6 +988,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       return;
     }
     button.disabled=true;
+    box.setAttribute("aria-busy","true");
     const originalText=button.textContent;
     button.textContent="Consultando...";
     box.innerHTML='<div class="result-card">Buscando inscrição...</div>';
@@ -1223,7 +1224,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             errorBox.textContent=message;mostrarErroCampo(input,message);input.scrollIntoView({behavior:"smooth",block:"center"});input.focus();return;
           }
         }
-        submit.disabled=true;submit.textContent="ENVIANDO CADASTRO...";
+        submit.disabled=true;completionForm.setAttribute("aria-busy","true");submit.textContent="ENVIANDO CADASTRO...";
         try{
           for(const input of completionForm.querySelectorAll("[data-complete-document]")){
             const file=input.files[0];
@@ -1239,7 +1240,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           errorBox.textContent=err.message||"Não foi possível concluir o cadastro.";
           focarResumoErro(errorBox);
         }
-        finally{submit.disabled=false;submit.textContent="Concluir meu cadastro";}
+        finally{submit.disabled=false;completionForm.setAttribute("aria-busy","false");submit.textContent="Concluir meu cadastro";}
       });
       completionForm?.addEventListener("input",ev=>{
         const target=ev.target;
@@ -1259,6 +1260,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     } finally {
       button.disabled=false;
       button.textContent=originalText;
+      box.setAttribute("aria-busy","false");
     }
   });
   const menuToggle=$("menuToggle");
