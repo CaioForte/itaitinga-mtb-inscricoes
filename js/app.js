@@ -639,6 +639,8 @@
       const n=Number(el.dataset.step);
       el.classList.toggle("active",n===step);
       el.classList.toggle("completed",n<step);
+      if (n===step) el.setAttribute("aria-current","step");
+      else el.removeAttribute("aria-current");
     });
   }
 
