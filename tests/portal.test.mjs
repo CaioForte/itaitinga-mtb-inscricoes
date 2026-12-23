@@ -238,7 +238,7 @@ test("erros do formulário preservam descrições e recebem foco acessível", as
   const html = await read("../index.html");
   assert.match(app, /function focarResumoErro\(box\)/);
   assert.match(app, /requestAnimationFrame\(\(\) => box\.focus\(\{preventScroll:true\}\)\)/);
-  assert.match(app, /\\.filter\\(id => id && id !== hintId\\)/);
+  assert.match(app, /\.filter\(id => id && id !== hintId\)/);
   assert.match(app, /describedBy\.push\(hint\.id\)/);
   assert.match(app, /focarResumoErro\(errorBox\)/);
   assert.match(app, /focarResumoErro\(error\)/);
