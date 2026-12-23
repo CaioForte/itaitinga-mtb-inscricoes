@@ -60,13 +60,13 @@
 
           <div class="avatar-adjustments">
             <label for="avatarZoom">Ajustar zoom</label>
-            <input id="avatarZoom" type="range" min="0.5" max="1.5" step="0.01" value="1" disabled>
+            <input id="avatarZoom" type="range" aria-controls="avatarCanvas" min="0.5" max="1.5" step="0.01" value="1" disabled>
             <small class="avatar-zoom-hint"><span>AFASTAR −</span><span>APROXIMAR +</span></small><small>Arraste a foto dentro da moldura para ajustar o enquadramento.</small>
           </div>
 
           <input id="avatarPhoto" class="avatar-file-input" type="file" aria-label="Selecionar foto do atleta" accept="image/jpeg,image/png,image/webp">
           <div class="avatar-action-buttons">
-            <button type="button" class="btn btn-primary btn-lg avatar-create-button" id="btnCreateAvatar">INSERIR FOTO</button>
+            <button type="button" class="btn btn-primary btn-lg avatar-create-button" id="btnCreateAvatar" aria-controls="avatarPhoto">INSERIR FOTO</button>
             <button type="button" class="btn btn-secondary" id="btnDownloadAvatar" disabled>BAIXAR AVATAR</button>
           </div>
           <p class="avatar-privacy">Sua foto é processada somente neste dispositivo. Ela não é enviada nem armazenada no servidor.</p>
@@ -89,6 +89,6 @@
     </div>
   </main>
   <script src="./js/config.js"></script>
-  <script src="./js/avatar.js?v=20261223-keyboard-access-1"></script>
+  <script src="./js/avatar.js?v=20261223-canvas-status-1"></script>
 </body>
 </html>
