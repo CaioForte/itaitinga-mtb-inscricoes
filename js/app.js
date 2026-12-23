@@ -737,7 +737,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     const checkoutUrl = checkoutInfinitePayValido(record.checkoutUrl) ? record.checkoutUrl : "";
     $("paymentActionsArea").innerHTML = checkoutUrl
       ? '<button type="button" class="btn btn-primary btn-lg" id="btnProceedInfinitePay">Prosseguir para pagamento (InfinitePay)</button>'
-      : '<p class="form-error">Inscrição registrada, mas não foi possível gerar um checkout válido. Entre em contato com a organização informando seu protocolo.</p>';
+      : '<p class="form-error">Inscrição registrada, mas o checkout ainda não está disponível. Consulte seu CPF na opção Consultar Inscrição para tentar recuperar o link. Se continuar indisponível, entre em contato com a organização informando seu protocolo.</p>';
     $("btnProceedInfinitePay")?.addEventListener("click",() => {
       if (!registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
       window.location.assign(checkoutUrl);
