@@ -492,3 +492,9 @@ test("nova consulta de pagamento preserva o foco no botão e anuncia processamen
   assert.match(payment, /retryButton\.textContent = "CONSULTAR NOVAMENTE"/);
   assert.match(payment, /retryButton\.removeAttribute\("aria-busy"\)/);
 });
+
+
+test("detalhes da confirmação permitem quebra de textos longos em telas estreitas", async () => {
+  const css = await read("../css/payment.css");
+  assert.match(css, /\.payment-athlete span \{[\s\S]*?white-space: normal;[\s\S]*?overflow-wrap: anywhere;/);
+});
