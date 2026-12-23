@@ -384,6 +384,7 @@
       const select = $(id);
       select.innerHTML = '<option value="">Selecione o estado</option>' +
         estados.map(e => `<option value="${escapeHTML(e.sigla)}">${escapeHTML(e.sigla)} - ${escapeHTML(e.nome)}</option>`).join("");
+      select.setAttribute("aria-busy","false");
     });
   }
 
@@ -393,9 +394,11 @@
     const select = $("a"+atleta+"Cidade");
     const requestId = ++cityRequestSequence[atleta];
     select.disabled = true;
+    select.setAttribute("aria-busy","true");
     select.innerHTML = '<option value="">Carregando cidades...</option>';
     if (!uf) {
       select.innerHTML = '<option value="">Selecione primeiro o estado</option>';
+      select.setAttribute("aria-busy","false");
       return;
     }
     try {
@@ -407,10 +410,12 @@
       select.innerHTML = '<option value="">Selecione a cidade</option>' +
         cities.map(c => `<option value="${escapeHTML(c.nome)}">${escapeHTML(c.nome)}</option>`).join("");
       select.disabled = false;
+      select.setAttribute("aria-busy","false");
     } catch (e) {
       if (requestId !== cityRequestSequence[atleta]) return;
       select.innerHTML = '<option value="">Não foi possível carregar as cidades</option>';
       select.disabled = true;
+      select.setAttribute("aria-busy","false");
       throw e;
     }
   }
