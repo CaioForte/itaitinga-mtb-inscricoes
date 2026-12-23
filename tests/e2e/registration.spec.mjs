@@ -1457,7 +1457,7 @@ test("rejeita documento inválido no complemento do cadastro da dupla", async ({
   });
   await form.locator('button[type="submit"]').click();
 
-  await expect(form.locator("#pairCompletionError")).toContainText("Cada documento deve ser PDF, JPG, PNG ou WEBP");
+  await expect(form.locator("#pairCompletionError")).toContainText("O documento RG deve ser PDF, JPG, PNG ou WEBP e ter até 5 MB.");
   expect(completionRequests).toBe(0);
 });
 
@@ -1505,7 +1505,7 @@ test("permite corrigir documento inválido no complemento do cadastro da dupla",
   });
   const submit = form.locator('button[type="submit"]');
   await submit.click();
-  await expect(form.locator("#pairCompletionError")).toContainText("Cada documento deve ser PDF, JPG, PNG ou WEBP");
+  await expect(form.locator("#pairCompletionError")).toContainText("O documento RG deve ser PDF, JPG, PNG ou WEBP e ter até 5 MB.");
   expect(completionPayloads).toHaveLength(0);
   await expect(submit).toBeEnabled();
 
@@ -1601,7 +1601,7 @@ test("rejeita documento maior que 5 MB no complemento do cadastro da dupla", asy
   });
   await form.locator('button[type="submit"]').click();
 
-  await expect(form.locator("#pairCompletionError")).toContainText("Cada documento deve ser PDF, JPG, PNG ou WEBP e ter até 5 MB");
+  await expect(form.locator("#pairCompletionError")).toContainText("O documento RG deve ser PDF, JPG, PNG ou WEBP e ter até 5 MB.");
   expect(completionRequests).toBe(0);
 });
 
