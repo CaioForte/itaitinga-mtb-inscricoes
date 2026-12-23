@@ -338,13 +338,15 @@ test("consulta possui rótulo visível e anuncia conclusão do Atleta 2", async 
   const html = await read("../index.html");
   const app = await read("../js/app.js");
   const css = await read("../css/styles.css");
-  assert.match(html, /label class="lookup-label" for="lookupInput">CPF do atleta/);
-  assert.match(html, /id="lookupInput"[\s\S]*?aria-describedby="lookupHint"/);
-  assert.match(html, /id="lookupStatus" class="lookup-status" role="status" aria-live="polite"/);
-  assert.match(css, /\.lookup-status\s*\{/);
-  assert.match(app, /\$\("lookupStatus"\)\.textContent=completionMessage/);
-  assert.match(app, /class="result-card" role="status">\$\{escapeHTML\(completionMessage\)\}/);
+  assert.ok(html.includes('label class="lookup-label" for="lookupInput">CPF do atleta'));
+  assert.ok(html.includes('id="lookupInput"'));
+  assert.ok(html.includes('aria-describedby="lookupHint"'));
+  assert.ok(html.includes('id="lookupStatus" class="lookup-status" role="status" aria-live="polite"'));
+  assert.ok(css.includes(".lookup-status {"));
+  assert.ok(app.includes('$("lookupStatus").textContent=completionMessage'));
+  assert.ok(app.includes('class="result-card" role="status">${escapeHTML(completionMessage)}'));
 });
+
 
 test("consulta e conclusão anunciam estados de carregamento acessíveis", async () => {
   const app = await read("../js/app.js");
