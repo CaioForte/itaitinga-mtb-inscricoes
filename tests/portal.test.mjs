@@ -357,6 +357,7 @@ test("consulta e conclusão anunciam estados de carregamento acessíveis", async
   assert.match(app, /role="alert">Informe um CPF válido para consultar a inscrição/);
   assert.match(app, /class="result-card" role="alert">\$\{escapeHTML\(message\)\}/);
   assert.match(app, /routes-loading" role="status">Os percursos serão divulgados em breve/);
+  assert.match(app, /const errorBox=document\\.getElementById\\("categoryLoadError"\\);[\\s\\S]*?errorBox\\.hidden=false/);
   assert.match(app, /routes-loading" role="status">Não foi possível carregar os percursos/);
   assert.match(html, /id="categoriesGrid" aria-live="polite" aria-relevant="additions text"/);
   assert.match(app, /routes-loading" role="status">Nenhuma categoria disponível/);
