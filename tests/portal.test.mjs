@@ -368,7 +368,9 @@ test("consulta e conclusão anunciam estados de carregamento acessíveis", async
   assert.match(app, /cidadeSelect\.setAttribute\("aria-busy","false"\)/);
   assert.match(app, /id="lookupError" role="alert">Informe um CPF válido para consultar a inscrição/);
   assert.match(app, /input\.setAttribute\("aria-invalid","true"\)/);
-  assert.match(app, /input\.setAttribute\("aria-describedby","lookupError"\)/);
+  assert.match(app, /input\.setAttribute\("aria-describedby","lookupError lookupHint"\)/);
+  assert.match(app, /input\.setAttribute\("aria-describedby","lookupHint"\)/);
+  assert.match(app, /querySelector\("#lookupError"\)\?\.remove\(\)/);
   assert.match(app, /input\.focus\(\)/);
   assert.match(app, /result-card" role="status">Buscando inscrição/);
   assert.match(app, /class="result-card" role="alert">\$\{escapeHTML\(message\)\}/);
