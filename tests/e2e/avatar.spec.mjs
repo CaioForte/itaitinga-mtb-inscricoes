@@ -1275,8 +1275,16 @@ test("controles do avatar possuem rótulos acessíveis", async ({ page }) => {
   await expect(page.getByRole("button", { name: "BAIXAR AVATAR" })).toBeDisabled();
   await expect(page.getByRole("status")).toContainText("Escolha uma foto para começar.");
   await expect(page.locator("#avatarCanvas")).toHaveAttribute(
+    "role",
+    "group"
+  );
+  await expect(page.locator("#avatarCanvas")).toHaveAttribute(
     "aria-label",
-    "Prévia do avatar do atleta"
+    "Ajuste do enquadramento da foto do avatar"
+  );
+  await expect(page.locator("#avatarCanvas")).toHaveAttribute(
+    "aria-describedby",
+    "avatarCanvasHelp"
   );
 });
 
