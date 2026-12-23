@@ -370,3 +370,16 @@ test("consulta e conclusão anunciam estados de carregamento acessíveis", async
   assert.match(html, /id="a1Cidade"[^>]*aria-busy="false"/);
   assert.match(html, /id="a2Cidade"[^>]*aria-busy="false"/);
 });
+
+test("documentos obrigatórios têm rótulos e instruções acessíveis", async () => {
+  const app = await read("../js/app.js");
+  const html = await read("../index.html");
+  assert.match(app, /role="group" aria-labelledby="registration-documents-title-\$\{athlete\}"/);
+  assert.match(app, /label for="\$\{inputId\}"/);
+  assert.match(app, /id="\$\{inputId\}" type="file"[\s\S]*?aria-describedby="\$\{helpId\}"/);
+  assert.match(app, /id="\$\{helpId\}" class="registration-document-help"/);
+  assert.match(app, /Arquivo obrigatório\. PDF, JPG, PNG ou WEBP — até 5 MB\./);
+  assert.match(html, /id="registrationDocuments" class="registration-documents" aria-live="polite" aria-relevant="additions text" hidden/);
+  assert.match(app, /el\.required = dupla && reservado/);
+  assert.match(app, /el\.disabled = !dupla \|\| !reservado/);
+});
