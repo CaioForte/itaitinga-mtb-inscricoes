@@ -395,3 +395,14 @@ test("instruções do Atleta 2 são associadas ao grupo de identificação", asy
   assert.match(html, /id="athlete2Fieldset" aria-describedby="athlete2Hint"/);
   assert.match(html, /id="athlete2Hint" class="pair-athlete-hint hidden"/);
 });
+
+test("etapa de revisão anuncia o resumo e associa erros às confirmações", async () => {
+  const html = await read("../index.html");
+  const app = await read("../js/app.js");
+  assert.match(html, /id="reviewContent" role="region" aria-label="Resumo da inscrição" aria-live="polite" aria-atomic="true"/);
+  assert.match(html, /id="acceptTerms" aria-describedby="step2Error"/);
+  assert.match(html, /id="acceptPrivacyPolicy" aria-describedby="step2Error"/);
+  assert.match(app, /checkbox\.setAttribute\("aria-invalid","true"\)/);
+  assert.match(app, /checkbox\.removeAttribute\("aria-invalid"\)/);
+  assert.match(app, /\$\("acceptPrivacyPolicy"\)\.setAttribute\("aria-invalid","true"\)/);
+});
