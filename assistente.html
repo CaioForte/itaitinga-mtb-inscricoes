@@ -21,14 +21,14 @@
     </div>
     <section class="assistant-full-chat" id="assistantFullChat" aria-label="Conversa com a assistente">
       <div class="assistant-messages" data-assistant-messages role="log" aria-live="polite" aria-relevant="additions"></div>
-      <form class="assistant-form" data-assistant-form>
-        <input data-assistant-input type="text" maxlength="1600" placeholder="Digite sua dúvida..." aria-label="Sua dúvida" required>
+      <form class="assistant-form" data-assistant-form aria-busy="false">
+        <input data-assistant-input type="text" maxlength="1600" placeholder="Digite sua dúvida..." aria-label="Sua dúvida" aria-describedby="assistantPrivacyNote" required>
         <button type="submit">Enviar</button>
       </form>
     </section>
-    <p class="assistant-page-note">Não envie CPF, documentos, senhas, telefones ou dados bancários pelo chat. Para consultar uma inscrição individual, utilize a opção “Consultar Inscrição” no portal. Para solicitações de privacidade, escreva para sac.itaitingamtbrace@gmail.com.</p>
+    <p class="assistant-page-note" id="assistantPrivacyNote">Não envie CPF, documentos, senhas, telefones ou dados bancários pelo chat. Para consultar uma inscrição individual, utilize a opção “Consultar Inscrição” no portal. Para solicitações de privacidade, escreva para sac.itaitingamtbrace@gmail.com.</p>
   </main>
   <script src="./js/config.js"></script>
-  <script src="./js/assistant.js?v=20261223-accessible-chat-2"></script>
+  <script src="./js/assistant.js?v=20261223-chat-privacy-help-1"></script>
 </body>
 </html>
