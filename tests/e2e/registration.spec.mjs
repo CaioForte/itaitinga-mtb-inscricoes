@@ -807,7 +807,7 @@ test("consulta da dupla exibe somente os dados do atleta autenticado", async ({ 
   });
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
   await expect(page.locator("#lookupResult")).toContainText("Inscrição localizada");
   await expect(page.locator("#lookupResult")).toContainText("ATLETA RESPONSÁVEL");
@@ -830,7 +830,7 @@ test("bloqueia checkout inválido retornado na consulta da inscrição", async (
   });
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const result = page.locator("#lookupResult");
@@ -857,7 +857,7 @@ test("não exibe checkout individual na consulta após o encerramento das inscri
   });
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const result = page.locator("#lookupResult");
@@ -893,7 +893,7 @@ test("bloqueia checkout externo ao escolher pagamento da dupla pela consulta", a
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const result = page.locator("#lookupResult");
@@ -925,7 +925,7 @@ test("consulta por CPF informa erro HTTP e permite tentar novamente", async ({ p
   });
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   await expect(page.locator("#lookupResult")).toContainText("Consulta temporariamente indisponível.");
@@ -954,7 +954,7 @@ test("consulta por CPF trata resposta JSON inválida e libera nova tentativa", a
   });
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   await expect(page.locator("#lookupResult")).toContainText("O servidor retornou uma resposta inválida. Tente novamente.");
@@ -981,7 +981,7 @@ test("consulta por CPF trata falha de rede e permite nova tentativa", async ({ p
   });
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   await expect(page.locator("#lookupResult")).toContainText("Não foi possível conectar ao servidor. Verifique sua conexão e tente novamente.");
@@ -1000,7 +1000,7 @@ test("consulta por CPF inválido não chama a API", async ({ page }) => {
   });
   await page.goto("/");
   await page.locator("#lookupInput").fill("111.111.111-11");
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
   await expect(page.locator("#lookupResult")).toContainText("CPF válido");
   expect(lookupRequests).toBe(0);
@@ -1375,7 +1375,7 @@ test("informa falha ao carregar cidades no complemento do cadastro da dupla", as
   await page.route("https://servicodados.ibge.gov.br/api/v1/localidades/estados/CE/municipios", route => route.abort());
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const completionForm = page.locator("#completePairAthleteForm");
@@ -1438,7 +1438,7 @@ test("rejeita documento inválido no complemento do cadastro da dupla", async ({
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const form = page.locator("#completePairAthleteForm");
@@ -1483,7 +1483,7 @@ test("permite corrigir documento inválido no complemento do cadastro da dupla",
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const form = page.locator("#completePairAthleteForm");
@@ -1543,7 +1543,7 @@ test("ignora resposta antiga do IBGE ao limpar estado no complemento do cadastro
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const completionForm = page.locator("#completePairAthleteForm");
@@ -1582,7 +1582,7 @@ test("rejeita documento maior que 5 MB no complemento do cadastro da dupla", asy
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const form = page.locator("#completePairAthleteForm");
@@ -1627,7 +1627,7 @@ test("aceita documento exatamente no limite de 5 MB no complemento da dupla", as
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const form = page.locator("#completePairAthleteForm");
@@ -1681,7 +1681,7 @@ test("permite tentar novamente ao falhar a conclusão do cadastro da dupla", asy
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const form = page.locator("#completePairAthleteForm");
@@ -1727,7 +1727,7 @@ test("impede concluir o cadastro da dupla sem anexar documento obrigatório", as
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const form = page.locator("#completePairAthleteForm");
@@ -1784,7 +1784,7 @@ test("atualiza a consulta após concluir com sucesso o cadastro da dupla", async
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const form = page.locator("#completePairAthleteForm");
@@ -1839,7 +1839,7 @@ test("trata resposta JSON inválida ao escolher pagamento da dupla pela consulta
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const result = page.locator("#lookupResult");
@@ -1893,7 +1893,7 @@ test("permite tentar novamente o pagamento da dupla pela consulta após erro HTT
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const result = page.locator("#lookupResult");
@@ -1942,7 +1942,7 @@ test("permite tentar novamente o pagamento da dupla pela consulta após falha de
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const result = page.locator("#lookupResult");
@@ -1991,7 +1991,7 @@ test("bloqueia solicitações duplicadas ao gerar o pagamento da dupla", async (
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const result = page.locator("#lookupResult");
@@ -2059,7 +2059,7 @@ for (const [description, checkoutUrl] of [
     });
     await page.goto("/");
     await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
     await page.locator("#lookupForm button[type='submit']").click();
 
     const result = page.locator("#lookupResult");
@@ -2146,7 +2146,7 @@ test("não exibe pagamento da parte do Atleta 2 após o encerramento das inscri�
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const result = page.locator("#lookupResult");
@@ -2177,7 +2177,7 @@ test("informa que a dupla aguarda concluir o cadastro do Atleta 2 após pagament
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const result = page.locator("#lookupResult");
@@ -2211,7 +2211,7 @@ test("Atleta 2 não recebe novo pedido de pagamento quando a dupla já foi paga 
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const result = page.locator("#lookupResult");
@@ -2247,7 +2247,7 @@ test("Atleta 2 não recebe nova cobrança quando sua parte da dupla já foi paga
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const result = page.locator("#lookupResult");
@@ -2282,7 +2282,7 @@ test("Atleta 1 não recebe nova cobrança quando sua parte da dupla já foi paga
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const result = page.locator("#lookupResult");
@@ -2318,7 +2318,7 @@ test("Atleta 2 continua podendo pagar sua parte após o Atleta 1 pagar individua
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const result = page.locator("#lookupResult");
@@ -2352,7 +2352,7 @@ test("Atleta 1 continua podendo pagar sua parte quando o pagamento da dupla é d
 
   await page.goto("/");
   await page.locator("#lookupInput").fill(cpfValido);
-  await page.locator("#lookupAccessCode").fill("a".repeat(64));
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
   await page.locator("#lookupForm button[type='submit']").click();
 
   const result = page.locator("#lookupResult");
