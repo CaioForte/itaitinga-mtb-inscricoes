@@ -406,3 +406,17 @@ test("etapa de revisão anuncia o resumo e associa erros às confirmações", as
   assert.match(app, /checkbox\.removeAttribute\("aria-invalid"\)/);
   assert.match(app, /\$\("acceptPrivacyPolicy"\)\.setAttribute\("aria-invalid","true"\)/);
 });
+
+test("envio e escolha de pagamento expõem estados de processamento acessíveis", async () => {
+  const html = await read("../index.html");
+  const app = await read("../js/app.js");
+  assert.match(html, /id="registrationForm" novalidate aria-busy="false"/);
+  assert.match(html, /id="paymentSummary" role="region" aria-label="Resumo do pagamento" aria-live="polite" aria-atomic="true"/);
+  assert.match(html, /id="paymentActionsArea" aria-live="polite" aria-busy="false"/);
+  assert.match(app, /\$\("registrationForm"\)\.setAttribute\("aria-busy","true"\)/);
+  assert.match(app, /\$\("registrationForm"\)\.setAttribute\("aria-busy","false"\)/);
+  assert.match(app, /area\.setAttribute\("aria-busy","true"\)/);
+  assert.match(app, /area\.setAttribute\("aria-busy","false"\)/);
+  assert.match(app, /feedback\.setAttribute\("role","status"\)/);
+  assert.match(app, /feedback\.setAttribute\("role","alert"\)/);
+});
