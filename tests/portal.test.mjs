@@ -305,6 +305,7 @@ test("percurso oferece descrição textual baseada nos dados GPX", async () => {
   const script = await read("../js/percurso.js");
   assert.match(html, /id="routeTextHeading"/);
   assert.match(html, /id="routeTextSummary"[^>]*aria-live="polite"/);
+  assert.match(html, /id="routeMap" role="region" tabindex="0"[^>]*aria-describedby="routeTextSummary"/);
   assert.match(script, /function updateRouteTextSummary\(segments, stats\)/);
   assert.match(script, /Início do traçado: latitude e longitude/);
   assert.match(script, /Fim do traçado: latitude e longitude/);
