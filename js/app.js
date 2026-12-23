@@ -1068,7 +1068,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           ${data.aguardandoPagamentoAtleta1 ? `
             <div class="lookup-payment-notice" role="alert"><strong>Atenção!</strong> O Atleta 1 ainda não realizou o primeiro pagamento. Ele precisa efetuar o pagamento para definir se será integral ou dividido. Após a confirmação, você poderá concluir seu cadastro e, se o pagamento for dividido, pagar sua parte.</div>` : ""}
           ${data.precisaCompletarCadastro && !data.aguardandoPagamentoAtleta1 && String(data.statusInscricaoAtleta||"").toUpperCase()!=="CONFIRMADO" ? `
-            <form id="completePairAthleteForm" class="pair-completion-form">
+            <form id="completePairAthleteForm" class="pair-completion-form" aria-busy="false">
               <h4 class="lookup-section-title">Complete seu cadastro — Atleta 2</h4>
               <p>O Atleta 1 já realizou o cadastro inicial. Informe seus dados e envie seus documentos para concluir sua participação na dupla.</p>
               <div class="fields-grid">
@@ -1110,8 +1110,11 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         button.addEventListener("click",async()=>{
           const optionButtons=Array.from(box.querySelectorAll("[data-lookup-payment-option]"));
           if(optionButtons.some(item=>item.disabled))return;
-          optionButtons.forEach(item=>item.disabled=true);
           const area=box.querySelector(".lookup-payment-options");
+          const originalLabel=button.textContent;
+          optionButtons.forEach(item=>item.disabled=true);
+          button.textContent="Gerando pagamento...";
+          area.setAttribute("aria-busy","true");
           const option=button.dataset.lookupPaymentOption;
           try{
             const response=await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-payment-option",{
@@ -1121,15 +1124,18 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             const result=await response.json().catch(()=>({}));
             if(!response.ok||!result.sucesso||!result.dados?.checkoutUrl)throw new Error(result.mensagem||"Não foi possível gerar o link de pagamento.");
             if(!checkoutInfinitePayValido(result.dados.checkoutUrl))throw new Error("A API retornou um link de pagamento inválido. Tente novamente ou entre em contato com a organização.");
-            area.innerHTML=`<div><strong>Pagamento selecionado</strong><span>${option==="PARTE"?"O Atleta 2 deverá pagar a própria parte pela consulta do CPF.":"O pagamento integral cobre os dois atletas."}</span></div><a class="lookup-pay-button" href="${escapeHTML(result.dados.checkoutUrl)}" target="_blank" rel="noopener noreferrer">${option==="PARTE"?"Pagar minha parte":"Pagar dupla integralmente"} <span aria-hidden="true">↗</span></a>`;
+            area.innerHTML=`<div role="status"><strong>Pagamento selecionado</strong><span>${option==="PARTE"?"O Atleta 2 deverá pagar a própria parte pela consulta do CPF.":"O pagamento integral cobre os dois atletas."}</span></div><a class="lookup-pay-button" href="${escapeHTML(result.dados.checkoutUrl)}" target="_blank" rel="noopener noreferrer">${option==="PARTE"?"Pagar minha parte":"Pagar dupla integralmente"} <span aria-hidden="true">↗</span></a>`;
+            area.setAttribute("aria-busy","false");
           }catch(error){
             const feedback=document.createElement("p");
             feedback.className="lookup-payment-notice";
+            feedback.setAttribute("role","alert");
             feedback.textContent=error instanceof TypeError
               ? "Não foi possível conectar ao serviço de pagamento. Verifique sua conexão e tente novamente."
               : error.message||"Não foi possível gerar o pagamento.";
             area.appendChild(feedback);
-            optionButtons.forEach(item=>item.disabled=false);
+            area.setAttribute("aria-busy","false");
+            optionButtons.forEach(item=>{item.disabled=false;item.textContent=item===button?originalLabel:item.textContent;});
           }
         });
       });
