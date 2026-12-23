@@ -402,7 +402,7 @@ test("etapa de revisão anuncia o resumo e associa erros às confirmações", as
   assert.match(html, /id="reviewContent" role="region" aria-label="Resumo da inscrição" aria-live="polite" aria-atomic="true"/);
   assert.match(html, /id="acceptTerms" aria-describedby="step2Error"/);
   assert.match(html, /id="acceptPrivacyPolicy" aria-describedby="step2Error"/);
-  assert.match(app, /checkbox\.setAttribute\("aria-invalid","true"\)/);
+  assert.match(app, /\$\("acceptTerms"\)\.setAttribute\("aria-invalid","true"\)/);
   assert.match(app, /checkbox\.removeAttribute\("aria-invalid"\)/);
   assert.match(app, /\$\("acceptPrivacyPolicy"\)\.setAttribute\("aria-invalid","true"\)/);
 });
