@@ -1104,9 +1104,9 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           ${data.aguardandoPagamentoAtleta1 ? `
             <div class="lookup-payment-notice" role="alert"><strong>Atenção!</strong> O Atleta 1 ainda não realizou o primeiro pagamento. Ele precisa efetuar o pagamento para definir se será integral ou dividido. Após a confirmação, você poderá concluir seu cadastro e, se o pagamento for dividido, pagar sua parte.</div>` : ""}
           ${data.precisaCompletarCadastro && !data.aguardandoPagamentoAtleta1 && String(data.statusInscricaoAtleta||"").toUpperCase()!=="CONFIRMADO" ? `
-            <form id="completePairAthleteForm" class="pair-completion-form" aria-busy="false">
-              <h4 class="lookup-section-title">Complete seu cadastro — Atleta 2</h4>
-              <p>O Atleta 1 já realizou o cadastro inicial. Informe seus dados e envie seus documentos para concluir sua participação na dupla.</p>
+            <form id="completePairAthleteForm" class="pair-completion-form" aria-labelledby="pairCompletionTitle" aria-describedby="pairCompletionDescription" aria-busy="false">
+              <h4 id="pairCompletionTitle" class="lookup-section-title">Complete seu cadastro — Atleta 2</h4>
+              <p id="pairCompletionDescription">O Atleta 1 já realizou o cadastro inicial. Informe seus dados e envie seus documentos para concluir sua participação na dupla.</p>
               <div class="fields-grid">
                 <label class="field field-full"><span>Nome completo *</span><input name="nome" value="${escapeHTML(atleta2?.nome||"")}" required></label>
                 <label class="field"><span>Data de nascimento *</span><input name="dataNascimento" type="date" required></label>
