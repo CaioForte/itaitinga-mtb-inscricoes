@@ -81,8 +81,12 @@
   }
 
   async function consultarPagamento() {
-    retryButton.hidden = true;
+    const retryWasVisible = !retryButton.hidden;
     retryButton.disabled = true;
+    if (retryWasVisible) {
+      retryButton.textContent = "CONSULTANDO...";
+      retryButton.setAttribute("aria-busy", "true");
+    }
     details.hidden = true;
     details.setAttribute("aria-busy", "true");
 
@@ -94,6 +98,8 @@
       );
       retryButton.hidden = false;
       retryButton.disabled = false;
+      retryButton.textContent = "CONSULTAR NOVAMENTE";
+      retryButton.removeAttribute("aria-busy");
       return;
     }
 
@@ -212,6 +218,8 @@
         );
         retryButton.hidden = false;
         retryButton.disabled = false;
+        retryButton.textContent = "CONSULTAR NOVAMENTE";
+        retryButton.removeAttribute("aria-busy");
         return;
       } catch (error) {
         if (attempt < MAX_ATTEMPTS) {
@@ -228,6 +236,8 @@
         );
         retryButton.hidden = false;
         retryButton.disabled = false;
+        retryButton.textContent = "CONSULTAR NOVAMENTE";
+        retryButton.removeAttribute("aria-busy");
         return;
       }
     }
