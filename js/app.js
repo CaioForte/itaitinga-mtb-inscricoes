@@ -924,16 +924,27 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     }
   });
   $("btnBackToStep1").addEventListener("click",()=>goToStep(1));
+  ["acceptTerms","acceptPrivacyPolicy"].forEach(id => $(id).addEventListener("change",() => {
+    const checkbox=$(id);
+    if (checkbox.checked) {
+      checkbox.removeAttribute("aria-invalid");
+      $("step2Error").textContent="";
+    }
+  }));
   $("registrationForm").addEventListener("submit",async e => {
     e.preventDefault();
     if (!registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
     const error=$("step2Error");
+    $("acceptTerms").removeAttribute("aria-invalid");
+    $("acceptPrivacyPolicy").removeAttribute("aria-invalid");
     if (!$("acceptTerms").checked) {
+      $("acceptTerms").setAttribute("aria-invalid","true");
       error.textContent="Você precisa concordar com o Regulamento Oficial.";
       $("acceptTerms").focus();
       return;
     }
     if (!$("acceptPrivacyPolicy").checked) {
+      $("acceptPrivacyPolicy").setAttribute("aria-invalid","true");
       error.textContent="Leia a Política de Privacidade e confirme sua ciência para continuar.";
       $("acceptPrivacyPolicy").focus();
       return;
