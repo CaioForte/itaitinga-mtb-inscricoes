@@ -462,3 +462,13 @@ test("chat anuncia o estado de envio enquanto aguarda a resposta", async () => {
   assert.match(assistant, /form\.setAttribute\("aria-busy", "false"\)/);
   assert.match(assistant, /role="log" aria-live="polite"/);
 });
+
+
+test("mapa do percurso anuncia o carregamento dos dados GPX", async () => {
+  const html = await read("../percurso.html");
+  const route = await read("../js/percurso.js");
+  assert.match(html, /id="routeMap" role="region" tabindex="0" aria-busy="true"/);
+  assert.match(route, /const routeMap = \$\("routeMap"\);[\s\S]*?routeMap\.setAttribute\("aria-busy", "true"\)/);
+  assert.match(route, /renderMap\(segments\);[\s\S]*?routeMap\.setAttribute\("aria-busy", "false"\)/);
+  assert.match(route, /showError\(error\.message[\s\S]*?routeMap\.setAttribute\("aria-busy", "false"\)/);
+});
