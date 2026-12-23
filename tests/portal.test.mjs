@@ -332,3 +332,16 @@ test("percurso oferece descrição textual baseada nos dados GPX", async () => {
   assert.match(script, /Fim do traçado: latitude e longitude/);
   assert.match(script, /stats\.pointCount/);
 });
+
+
+test("consulta e conclusão anunciam estados de carregamento acessíveis", async () => {
+  const app = await read("../js/app.js");
+  const html = await read("../index.html");
+  assert.match(html, /id="lookupResult" class="lookup-result" aria-live="polite" aria-busy="false"/);
+  assert.match(app, /box\.setAttribute\("aria-busy","true"\)/);
+  assert.match(app, /box\.setAttribute\("aria-busy","false"\)/);
+  assert.match(app, /completionForm\.setAttribute\("aria-busy","true"\)/);
+  assert.match(app, /completionForm\.setAttribute\("aria-busy","false"\)/);
+  assert.match(app, /button\.textContent="Consultando\.\.\."/);
+  assert.match(app, /submit\.textContent="ENVIANDO CADASTRO\.\.\."/);
+});
