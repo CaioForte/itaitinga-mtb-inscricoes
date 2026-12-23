@@ -1069,11 +1069,15 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         statusPagamento==="PENDENTE" ? "Aguardando pagamento" : (data.pagamento || "Não informado");
       const checkoutUrl=statusPagamento==="PENDENTE" && data.periodoInscricaoAberto !== false && checkoutInfinitePayValido(data.checkoutUrl) ? data.checkoutUrl : "";
       const atleta2=data.dupla&&data.isAtleta2?(data.atletas||[])[0]:null;
-      const docsHtml=(data.documentosObrigatorios||[]).map(type=>`
+      const docsHtml=(data.documentosObrigatorios||[]).map((type,index)=>{
+        const helpId=`complete-document-help-${index+1}`;
+        return `
         <label class="field field-full">
           <span>${escapeHTML(docLabels[type]||type)} *</span>
-          <input type="file" data-complete-document="${escapeHTML(type)}" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required>
-        </label>`).join("");
+          <input id="complete-document-${index+1}" type="file" data-complete-document="${escapeHTML(type)}" aria-describedby="${helpId}" accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required>
+          <small id="${helpId}" class="registration-document-help">Arquivo obrigatório. PDF, JPG, PNG ou WEBP — até 5 MB.</small>
+        </label>`;
+      }).join("");
       box.innerHTML=`
         <article class="result-card lookup-card">
           <div class="result-header lookup-result-header">
