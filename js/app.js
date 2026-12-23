@@ -1070,7 +1070,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             statusPagamento==="PENDENTE" ? (data.inscricoesEncerradas ?
               `<div class="lookup-payment-notice">O período de inscrições foi encerrado. O pagamento não está mais disponível pelo portal.</div>` : checkoutUrl ?
               `<div class="lookup-payment-box"><div><strong>${data.dupla ? "Pagamento da dupla" : "Pagamento da inscrição"}</strong><span>${data.dupla ? "Finalize o pagamento conforme a opção escolhida para a dupla." : "Finalize o pagamento pelo checkout seguro da InfinitePay."}</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutUrl)}" target="_blank" rel="noopener noreferrer">${data.dupla ? (data.pagamentoIndividual ? "Pagar minha parte" : "Pagar dupla integralmente") : "Pagar inscrição"} <span aria-hidden="true">↗</span></a></div>` :
-              `<div class="lookup-payment-notice">Pagamento pendente. O link de pagamento ainda não está disponível. Entre em contato com a organização.</div>`) : ""}
+              `<div class="lookup-payment-notice">Não foi possível gerar o checkout agora. Consulte novamente em alguns instantes. Se o problema continuar, entre em contato com a organização.</div>`) : ""}
         </article>`;
       box.querySelectorAll("[data-lookup-payment-option]").forEach(button=>{
         button.addEventListener("click",async()=>{
