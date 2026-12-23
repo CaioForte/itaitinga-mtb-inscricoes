@@ -472,3 +472,13 @@ test("mapa do percurso anuncia o carregamento dos dados GPX", async () => {
   assert.match(route, /renderMap\(segments\);[\s\S]*?routeMap\.setAttribute\("aria-busy", "false"\)/);
   assert.match(route, /showError\(error\.message[\s\S]*?routeMap\.setAttribute\("aria-busy", "false"\)/);
 });
+
+
+test("confirmação anuncia detalhes da inscrição e carregamento do pagamento", async () => {
+  const html = await read("../pagamento.html");
+  const payment = await read("../js/payment.js");
+  assert.match(html, /id="paymentDetails" class="payment-details" role="region" aria-label="Detalhes da inscrição" aria-live="polite" aria-busy="false" hidden/);
+  assert.match(payment, /details\.setAttribute\("aria-busy", "true"\)/);
+  assert.match(payment, /details\.setAttribute\("aria-busy", "false"\)/);
+  assert.match(payment, /details\.hidden = false;[\s\S]*?details\.setAttribute\("aria-busy", "false"\)/);
+});
