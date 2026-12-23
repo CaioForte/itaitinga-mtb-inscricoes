@@ -1108,13 +1108,13 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
               <h4 id="pairCompletionTitle" class="lookup-section-title">Complete seu cadastro — Atleta 2</h4>
               <p id="pairCompletionDescription">O Atleta 1 já realizou o cadastro inicial. Informe seus dados e envie seus documentos para concluir sua participação na dupla.</p>
               <div class="fields-grid">
-                <label class="field field-full"><span>Nome completo *</span><input name="nome" value="${escapeHTML(atleta2?.nome||"")}" required></label>
-                <label class="field"><span>Data de nascimento *</span><input name="dataNascimento" type="date" required></label>
+                <label class="field field-full"><span>Nome completo *</span><input name="nome" value="${escapeHTML(atleta2?.nome||"")}" autocomplete="name" required></label>
+                <label class="field"><span>Data de nascimento *</span><input name="dataNascimento" type="date" autocomplete="bday" required></label>
                 <label class="field"><span>Sexo *</span><select name="sexo" required><option value="">Selecione</option><option value="Masculino">Masculino</option><option value="Feminino">Feminino</option></select></label>
-                <label class="field"><span>Telefone / WhatsApp *</span><input name="telefone" type="tel" required></label>
-                <label class="field"><span>E-mail *</span><input name="email" type="email" required></label>
-                <label class="field"><span>Estado (UF) *</span><select name="estado" required aria-busy="true"><option value="">Carregando estados...</option></select></label>
-                <label class="field"><span>Cidade *</span><select name="cidade" required disabled aria-busy="false"><option value="">Selecione primeiro o estado</option></select></label>
+                <label class="field"><span>Telefone / WhatsApp *</span><input name="telefone" type="tel" autocomplete="tel" required></label>
+                <label class="field"><span>E-mail *</span><input name="email" type="email" autocomplete="email" required></label>
+                <label class="field"><span>Estado (UF) *</span><select name="estado" autocomplete="address-level1" required aria-busy="true"><option value="">Carregando estados...</option></select></label>
+                <label class="field"><span>Cidade *</span><select name="cidade" autocomplete="address-level2" required disabled aria-busy="false"><option value="">Selecione primeiro o estado</option></select></label>
                 <label class="field"><span>PCD *</span><select name="pcd"><option value="NAO">Não</option><option value="SIM">Sim</option></select></label>
                 <label class="field field-full"><span>Equipe / Assessoria</span><input name="equipe"></label>
                 ${docsHtml}
