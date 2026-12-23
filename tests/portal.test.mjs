@@ -538,3 +538,10 @@ test("controle de zoom do avatar anuncia percentual e possui instrução associa
   assert.match(script, /setAttribute\("aria-valuetext", percent \+ "% de zoom"\)/);
   assert.match(script, /zoom=Number\(zoomInput\.value\);updateZoomValue\(\);/);
 });
+
+
+test("contagem regressiva não interrompe leitores de tela a cada segundo", async () => {
+  const html = await read("../index.html");
+  assert.match(html, /id="registrationCountdown"/);
+  assert.doesNotMatch(html, /id="registrationCountdown"[^>]*aria-live=/);
+});
