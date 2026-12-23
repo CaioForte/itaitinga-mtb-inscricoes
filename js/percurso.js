@@ -87,6 +87,29 @@
     }
     return { distanceKm: distance / 1000, ascentM: ascent, descentM: descent, minEle: Number.isFinite(min) ? min : null, maxEle: Number.isFinite(max) ? max : null, pointCount: count };
   }
+  function updateRouteTextSummary(segments, stats) {
+    const summary = $("routeTextSummary");
+    if (!summary) return;
+    const start = segments[0][0];
+    const finalSegment = segments[segments.length - 1];
+    const finish = finalSegment[finalSegment.length - 1];
+    const coordinate = point => point.lat.toLocaleString("pt-BR", { minimumFractionDigits: 5, maximumFractionDigits: 5 }) +
+      "°, " + point.lon.toLocaleString("pt-BR", { minimumFractionDigits: 5, maximumFractionDigits: 5 }) + "°";
+    const parts = [
+      "O arquivo GPX contém " + segments.length.toLocaleString("pt-BR") + (segments.length === 1 ? " trecho" : " trechos") +
+      " e " + stats.pointCount.toLocaleString("pt-BR") + " pontos registrados.",
+      "A distância calculada é de " + formatNumber(stats.distanceKm, 2) + " quilômetros.",
+      "Início do traçado: latitude e longitude " + coordinate(start) + ".",
+      "Fim do traçado: latitude e longitude " + coordinate(finish) + "."
+    ];
+    if (stats.minEle !== null && stats.maxEle !== null) {
+      parts.push("As altitudes registradas variam de " + Math.round(stats.minEle).toLocaleString("pt-BR") +
+        " a " + Math.round(stats.maxEle).toLocaleString("pt-BR") + " metros.");
+    } else {
+      parts.push("O arquivo GPX não contém dados de altitude suficientes para resumir a elevação.");
+    }
+    summary.textContent = parts.join(" ");
+  }
   function drawElevation() {
     const canvas = $("elevationCanvas");
     if (!canvas || elevationSamples.length < 2) return;
@@ -175,6 +198,7 @@
       }
       const segments = parseGpx(await gpxResponse.text());
       const stats = calculateStats(segments);
+      updateRouteTextSummary(segments, stats);
       $("distanceValue").textContent = formatNumber(stats.distanceKm, 2) + " km";
       $("ascentValue").textContent = stats.ascentM > 0 ? Math.round(stats.ascentM).toLocaleString("pt-BR") + " m+" : "—";
       $("maxElevationValue").textContent = stats.maxEle !== null ? Math.round(stats.maxEle).toLocaleString("pt-BR") + " m" : "—";
