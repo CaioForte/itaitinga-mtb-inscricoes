@@ -440,3 +440,11 @@ test("envio e escolha de pagamento expõem estados de processamento acessíveis"
   assert.match(app, /feedback\.setAttribute\("role","status"\)/);
   assert.match(app, /feedback\.setAttribute\("role","alert"\)/);
 });
+
+
+test("formulário de conclusão do Atleta 2 possui nome e descrição acessíveis", async () => {
+  const app = await read("../js/app.js");
+  assert.ok(app.includes('id="completePairAthleteForm" class="pair-completion-form" aria-labelledby="pairCompletionTitle" aria-describedby="pairCompletionDescription"'));
+  assert.ok(app.includes('<h4 id="pairCompletionTitle" class="lookup-section-title">Complete seu cadastro — Atleta 2</h4>'));
+  assert.ok(app.includes('<p id="pairCompletionDescription">O Atleta 1 já realizou o cadastro inicial.'));
+});
