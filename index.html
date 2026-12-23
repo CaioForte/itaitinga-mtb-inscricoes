@@ -256,7 +256,7 @@
                 <div class="fields-grid">
                   <div class="field field-full">
                     <label for="a1Nome">Nome Completo *</label>
-                    <input type="text" id="a1Nome" name="a1Nome" placeholder="Ex: João da Silva" required />
+                    <input type="text" id="a1Nome" name="a1Nome" autocomplete="name" placeholder="Ex: João da Silva" required />
                   </div>
 
                   <div class="field">
@@ -266,7 +266,7 @@
 
                   <div class="field">
                     <label for="a1Nascimento">Data de Nascimento *</label>
-                    <input type="date" id="a1Nascimento" name="a1Nascimento" required />
+                    <input type="date" id="a1Nascimento" name="a1Nascimento" autocomplete="bday" required />
                   </div>
 
                   <div class="field">
@@ -280,21 +280,21 @@
 
                   <div class="field">
                     <label for="a1Telefone">Telefone / WhatsApp *</label>
-                    <input type="tel" id="a1Telefone" name="a1Telefone" placeholder="(85) 99999-9999" maxlength="15" inputmode="tel" required />
+                    <input type="tel" id="a1Telefone" name="a1Telefone" autocomplete="tel" placeholder="(85) 99999-9999" maxlength="15" inputmode="tel" required />
                   </div>
 
                   <div class="field">
                     <label for="a1Email">E-mail *</label>
-                    <input type="email" id="a1Email" name="a1Email" placeholder="atleta@email.com" required />
+                    <input type="email" id="a1Email" name="a1Email" autocomplete="email" placeholder="atleta@email.com" required />
                   </div>
 
                   <div class="field">
                     <label for="a1Estado">Estado (UF) *</label>
-                    <select id="a1Estado" name="a1Estado" required aria-busy="true"><option value="">Selecione o estado</option></select>
+                    <select id="a1Estado" name="a1Estado" autocomplete="address-level1" required aria-busy="true"><option value="">Selecione o estado</option></select>
                   </div>
                   <div class="field">
                     <label for="a1Cidade">Cidade *</label>
-                    <select id="a1Cidade" name="a1Cidade" required disabled aria-busy="false"><option value="">Selecione primeiro o estado</option></select>
+                    <select id="a1Cidade" name="a1Cidade" autocomplete="address-level2" required disabled aria-busy="false"><option value="">Selecione primeiro o estado</option></select>
                   </div>
                   <div class="field">
                     <label for="a1Pcd">Pessoa com deficiência (PCD) *</label>
@@ -303,7 +303,7 @@
 
                   <div class="field field-full">
                     <label for="a1Equipe">Equipe / Assessoria (opcional)</label>
-                    <input type="text" id="a1Equipe" name="a1Equipe" placeholder="Nome da equipe ou independente" />
+                    <input type="text" id="a1Equipe" name="a1Equipe" autocomplete="organization" placeholder="Nome da equipe ou independente" />
                   </div>
                 </div>
               <div class="category-select-wrapper">
@@ -325,7 +325,7 @@
                 <div class="fields-grid">
                   <div class="field field-full">
                     <label for="a2Nome">Nome Completo *</label>
-                    <input type="text" id="a2Nome" name="a2Nome" placeholder="Nome completo do segundo atleta" />
+                    <input type="text" id="a2Nome" name="a2Nome" autocomplete="section-atleta2 name" placeholder="Nome completo do segundo atleta" />
                   </div>
 
                   <div class="field">
@@ -335,7 +335,7 @@
 
                   <div class="field">
                     <label for="a2Nascimento">Data de Nascimento *</label>
-                    <input type="date" id="a2Nascimento" name="a2Nascimento" />
+                    <input type="date" id="a2Nascimento" name="a2Nascimento" autocomplete="section-atleta2 bday" />
                   </div>
 
                   <div class="field">
@@ -349,21 +349,21 @@
 
                   <div class="field">
                     <label for="a2Telefone">Telefone / WhatsApp *</label>
-                    <input type="tel" id="a2Telefone" name="a2Telefone" placeholder="(85) 99999-9999" maxlength="15" inputmode="tel" />
+                    <input type="tel" id="a2Telefone" name="a2Telefone" autocomplete="section-atleta2 tel" placeholder="(85) 99999-9999" maxlength="15" inputmode="tel" />
                   </div>
 
                   <div class="field">
                     <label for="a2Email">E-mail *</label>
-                    <input type="email" id="a2Email" name="a2Email" placeholder="parceiro@email.com" />
+                    <input type="email" id="a2Email" name="a2Email" autocomplete="section-atleta2 email" placeholder="parceiro@email.com" />
                   </div>
 
                   <div class="field">
                     <label for="a2Estado">Estado (UF) *</label>
-                    <select id="a2Estado" name="a2Estado" aria-busy="true"><option value="">Selecione o estado</option></select>
+                    <select id="a2Estado" name="a2Estado" autocomplete="section-atleta2 address-level1" aria-busy="true"><option value="">Selecione o estado</option></select>
                   </div>
                   <div class="field">
                     <label for="a2Cidade">Cidade *</label>
-                    <select id="a2Cidade" name="a2Cidade" disabled aria-busy="false"><option value="">Selecione primeiro o estado</option></select>
+                    <select id="a2Cidade" name="a2Cidade" autocomplete="section-atleta2 address-level2" disabled aria-busy="false"><option value="">Selecione primeiro o estado</option></select>
                   </div>
                   <div class="field">
                     <label for="a2Pcd">Pessoa com deficiência (PCD) *</label>
@@ -371,7 +371,7 @@
                   </div>
                   <div class="field field-full">
                     <label for="a2Equipe">Equipe / Assessoria (opcional)</label>
-                    <input type="text" id="a2Equipe" name="a2Equipe" placeholder="Nome da equipe ou independente" />
+                    <input type="text" id="a2Equipe" name="a2Equipe" autocomplete="section-atleta2 organization" placeholder="Nome da equipe ou independente" />
                   </div>
                 </div>
               </fieldset>
