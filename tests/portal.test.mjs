@@ -622,3 +622,26 @@ test("navegação mobile mantém alvos de toque, rolagem e foco visível", async
   assert.match(css, /\.menu-toggle:focus-visible,[\s\S]*?\.nav-links a:focus-visible \{[\s\S]*?outline: 2px solid var\(--accent\);/);
   assert.match(css, /:where\(a, button, input, select, textarea, iframe, \[tabindex\]\):focus-visible \{[\s\S]*?outline: 3px solid #d7ff83;/);
 });
+
+
+test("paleta principal mantém contraste mínimo para textos sobre fundos escuros", async () => {
+  const css = await read("../css/styles.css");
+  const root = css.match(/:root\s*\{[^}]*--bg-primary:\s*(#[0-9a-f]{6})[^}]*--bg-card:\s*(#[0-9a-f]{6})[^}]*--text-primary:\s*(#[0-9a-f]{6})[^}]*--text-secondary:\s*(#[0-9a-f]{6})[^}]*--text-muted:\s*(#[0-9a-f]{6})[^}]*--accent:\s*(#[0-9a-f]{6})/i);
+  assert.ok(root, "Tokens principais de cor não encontrados");
+  const [, bgPrimary, bgCard, ...foregrounds] = root;
+  const hexToLuminance = hex => {
+    const channels = hex.slice(1).match(/../g).map(value => parseInt(value, 16) / 255);
+    const linear = channels.map(value => value <= 0.04045 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4);
+    return linear[0] * 0.2126 + linear[1] * 0.7152 + linear[2] * 0.0722;
+  };
+  const ratio = (a, b) => {
+    const values = [hexToLuminance(a), hexToLuminance(b)].sort((x, y) => y - x);
+    return (values[0] + 0.05) / (values[1] + 0.05);
+  };
+  for (const foreground of foregrounds) {
+    for (const background of [bgPrimary, bgCard]) {
+      assert.ok(ratio(foreground, background) >= 4.5,
+        `Contraste insuficiente: ${foreground} sobre ${background}`);
+    }
+  }
+});
