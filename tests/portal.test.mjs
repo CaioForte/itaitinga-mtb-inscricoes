@@ -525,6 +525,16 @@ test("consulta concluída transfere o foco antes de ocultar o botão de nova ten
 });
 
 
+test("resumo de pagamento distingue o atleta consultado do total da dupla", async () => {
+  const payment = await read("../js/payment.js");
+  assert.match(payment, /<strong>Pagamento deste atleta<\/strong>/);
+  assert.match(payment, /<strong>Pagamento total da dupla<\/strong>/);
+  assert.match(payment, /<strong>Cadastro da dupla<\/strong>/);
+  assert.match(payment, /escapeHTML\(paidIndividual \? "PAGO" : "PENDENTE"\)/);
+  assert.match(payment, /escapeHTML\(paidPair \? "PAGO" : "PENDENTE"\)/);
+  assert.match(payment, /escapeHTML\(confirmedPair \? "CONFIRMADO" : "PENDENTE"\)/);
+});
+
 test("detalhes da confirmação permitem quebra de textos longos em telas estreitas", async () => {
   const css = await read("../css/payment.css");
   assert.match(css, /\.payment-athlete span \{[\s\S]*?white-space: normal;[\s\S]*?overflow-wrap: anywhere;/);
