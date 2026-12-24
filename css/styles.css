@@ -2374,11 +2374,11 @@ body {
 /* Mensagens de validação junto ao campo correspondente */
 .field-error-message {
   display: block;
-  margin-top: .15rem;
+  margin-top: .25rem;
   color: var(--danger);
-  font-size: .8rem;
+  font-size: .9rem;
   font-weight: 600;
-  line-height: 1.4;
+  line-height: 1.5;
 }
 .field input.is-invalid,
 .field select.is-invalid,
