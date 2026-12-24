@@ -27,6 +27,16 @@
     feedback.hidden = false;
   }
 
+  function finishWithoutRetry(retryWasVisible) {
+    retryButton.hidden = true;
+    retryButton.disabled = true;
+    retryButton.removeAttribute("aria-busy");
+    if (retryWasVisible) {
+      feedback.setAttribute("tabindex", "-1");
+      feedback.focus();
+    }
+  }
+
   function escapeHTML(value) {
     return String(value ?? "").replace(/[&<>"']/g, ch => ({
       "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
@@ -174,7 +184,7 @@
               "PAGAMENTO CONFIRMADO! Os pagamentos e os cadastros dos dois atletas estão confirmados no Itaitinga MTB Race. Nos vemos na linha de largada!",
               "is-success"
             );
-            retryButton.remove();
+            finishWithoutRetry(retryWasVisible);
             return;
           }
 
