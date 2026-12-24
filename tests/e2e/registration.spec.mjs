@@ -439,7 +439,7 @@ test("bloqueia checkout individual que não utiliza HTTPS", async ({ page }) => 
   await page.locator("#btnConfirmRegistration").click();
 
   await expect(page.locator("#step3")).toHaveClass(/active/);
-  await expect(page.locator("#paymentActionsArea")).toContainText("checkout válido");
+  await expect(page.locator("#paymentActionsArea")).toContainText("checkout ainda não está disponível");
   await expect(page.locator("#btnProceedInfinitePay")).toHaveCount(0);
 });
 
@@ -835,7 +835,7 @@ test("bloqueia checkout inválido retornado na consulta da inscrição", async (
 
   const result = page.locator("#lookupResult");
   await expect(result).toContainText("Inscrição localizada");
-  await expect(result).toContainText("Pagamento pendente");
+  await expect(result).toContainText("Aguardando pagamento");
   await expect(result.locator('a[href*="infinitepay"]')).toHaveCount(0);
   await expect(result.getByRole("link", { name: /pagar inscrição/i })).toHaveCount(0);
   await expect(result).toContainText("link de pagamento ainda não está disponível");
@@ -2034,7 +2034,7 @@ for (const [description, checkoutUrl] of [
     await page.locator("#btnConfirmRegistration").click();
 
     await expect(page.locator("#step3")).toHaveClass(/active/);
-    await expect(page.locator("#paymentActionsArea")).toContainText("checkout válido");
+    await expect(page.locator("#paymentActionsArea")).toContainText("checkout ainda não está disponível");
     await expect(page.locator("#btnProceedInfinitePay")).toHaveCount(0);
   });
 }
@@ -2064,7 +2064,7 @@ for (const [description, checkoutUrl] of [
 
     const result = page.locator("#lookupResult");
     await expect(result).toContainText("Inscrição localizada");
-    await expect(result).toContainText("Pagamento pendente");
+    await expect(result).toContainText("Aguardando pagamento");
     await expect(result.locator('a[href*="infinitepay"]')).toHaveCount(0);
     await expect(result.getByRole("link", { name: /pagar inscrição/i })).toHaveCount(0);
     await expect(result).toContainText("link de pagamento ainda não está disponível");
@@ -2094,7 +2094,7 @@ test("bloqueia checkout cujo domínio possui ponto final", async ({ page }) => {
   await page.locator("#btnConfirmRegistration").click();
 
   await expect(page.locator("#step3")).toHaveClass(/active/);
-  await expect(page.locator("#paymentActionsArea")).toContainText("checkout válido");
+  await expect(page.locator("#paymentActionsArea")).toContainText("checkout ainda não está disponível");
   await expect(page.locator("#btnProceedInfinitePay")).toHaveCount(0);
 });
 
