@@ -655,3 +655,13 @@ test("rolagens do portal respeitam a preferência por movimento reduzido", async
   assert.match(app, /scrollTo\(\{top:Math\.max\(0,top\),behavior:scrollBehavior\(\)\}\)/);
   assert.doesNotMatch(app, /behavior:"smooth"/);
 });
+
+
+test("ajustes do avatar anunciam direção e posição para leitores de tela", async () => {
+  const html = await read("../avatar.html");
+  const script = await read("../js/avatar.js");
+  assert.match(html, /id="avatarMessage"[^>]*role="status" aria-live="polite" aria-atomic="true"/);
+  assert.match(script, /const direction = \{ ArrowLeft: "para a esquerda", ArrowRight: "para a direita", ArrowUp: "para cima", ArrowDown: "para baixo" \}\[event\.key\]/);
+  assert.match(script, /"Posição atual: horizontal " \+ Math\.round\(offsetX\) \+ " pixels e vertical " \+ Math\.round\(offsetY\)/);
+  assert.doesNotMatch(script, /Enquadramento ajustado pelo teclado\. Use as setas/);
+});
