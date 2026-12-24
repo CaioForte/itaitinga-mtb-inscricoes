@@ -670,5 +670,7 @@ test("ajustes do avatar anunciam direção e posição para leitores de tela", a
 test("controles do assistente mantêm alvos de toque confortáveis em celulares", async () => {
   const css = await read("../css/styles.css");
   assert.match(css, /\.assistant-widget-close \{[^}]*width: 44px; height: 44px;/);
+  assert.match(css, /\.assistant-form button \{ min-height: 44px;/);
+  assert.match(css, /\.assistant-widget-foot a \{ display: inline-flex; align-items: center; min-height: 44px;/);
   assert.match(css, /@media \(max-width: 680px\) \{\s*\.assistant-widget-backdrop \{ padding: 12px; \}\s*\.assistant-widget \{ height: min\(620px, calc\(100dvh - 24px\)\); \}/);
 });
