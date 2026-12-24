@@ -611,3 +611,14 @@ test("opções de pagamento da dupla são identificadas como um grupo", async ()
   assert.match(app, /data-payment-option="INTEGRAL"/);
   assert.match(app, /data-payment-option="PARTE"/);
 });
+
+
+test("navegação mobile mantém alvos de toque, rolagem e foco visível", async () => {
+  const css = await read("../css/styles.css");
+  assert.match(css, /@media \(max-width: 680px\)[\s\S]*?\.menu-toggle[\s\S]*?width: 44px;[\s\S]*?height: 44px;/);
+  assert.match(css, /\.nav-links \{[\s\S]*?max-height: calc\(100dvh - 68px\);[\s\S]*?overflow-y: auto;/);
+  assert.match(css, /\.nav-links a:not\(\.btn\) \{[\s\S]*?min-height: 48px;/);
+  assert.match(css, /\.nav-links \.btn \{[\s\S]*?min-height: 50px;/);
+  assert.match(css, /\.menu-toggle:focus-visible,[\s\S]*?\.nav-links a:focus-visible \{[\s\S]*?outline: 2px solid var\(--accent\);/);
+  assert.match(css, /:where\(a, button, input, select, textarea, iframe, \[tabindex\]\):focus-visible \{[\s\S]*?outline: 3px solid #d7ff83;/);
+});
