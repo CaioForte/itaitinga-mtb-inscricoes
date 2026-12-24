@@ -665,3 +665,10 @@ test("ajustes do avatar anunciam direção e posição para leitores de tela", a
   assert.match(script, /Posição atual: horizontal " \+ Math\.round\(offsetX\) \+ " pixels e vertical " \+ Math\.round\(offsetY\)/);
   assert.doesNotMatch(script, /Enquadramento ajustado pelo teclado\. Use as setas/);
 });
+
+
+test("controles do assistente mantêm alvos de toque confortáveis em celulares", async () => {
+  const css = await read("../css/styles.css");
+  assert.match(css, /\.assistant-widget-close \{[^}]*width: 44px; height: 44px;/);
+  assert.match(css, /@media \(max-width: 680px\) \{\s*\.assistant-widget-backdrop \{ padding: 12px; \}\s*\.assistant-widget \{ height: min\(620px, calc\(100dvh - 24px\)\); \}/);
+});
