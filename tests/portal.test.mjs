@@ -674,3 +674,9 @@ test("controles do assistente mantêm alvos de toque confortáveis em celulares"
   assert.match(css, /\.assistant-widget-foot a \{ display: inline-flex; align-items: center; min-height: 44px;/);
   assert.match(css, /@media \(max-width: 680px\) \{\s*\.assistant-widget-backdrop \{ padding: 12px; \}\s*\.assistant-widget \{ height: min\(620px, calc\(100dvh - 24px\)\); \}/);
 });
+
+
+test("campos de formulário usam fonte de 16px no celular para evitar zoom automático", async () => {
+  const css = await read("../css/styles.css");
+  assert.match(css, /@media \(max-width: 680px\) \{\s*\.field input,\s*\.field select,\s*\.lookup-form input,\s*\.lookup-form select,\s*\.lookup-form textarea \{\s*font-size: 16px;/);
+});
