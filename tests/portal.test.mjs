@@ -592,3 +592,11 @@ test("modal do regulamento identifica o diálogo e mantém o foco acessível", a
   assert.match(app, /event\.shiftKey && \(document\.activeElement===first \|\| !modal\.contains\(document\.activeElement\)\)/);
   assert.match(app, /modalOpener\.focus\(\)/);
 });
+
+test("opções de pagamento da dupla são identificadas como um grupo", async () => {
+  const app = await read("../js/app.js");
+  assert.match(app, /class="pair-payment-options" role="group" aria-label="Opções de pagamento da dupla"/);
+  assert.match(app, /class="lookup-payment-box lookup-payment-options" role="group" aria-label="Opções de pagamento da dupla"/);
+  assert.match(app, /data-payment-option="INTEGRAL"/);
+  assert.match(app, /data-payment-option="PARTE"/);
+});
