@@ -194,7 +194,8 @@
     if (event.key === "ArrowUp") offsetY -= step;
     if (event.key === "ArrowDown") offsetY += step;
     draw();
-    status("Enquadramento ajustado pelo teclado. Use as setas para continuar ajustando a foto.");
+    const direction = { ArrowLeft: "para a esquerda", ArrowRight: "para a direita", ArrowUp: "para cima", ArrowDown: "para baixo" }[event.key];
+    status("Foto movida " + direction + ". Posição atual: horizontal " + Math.round(offsetX) + " pixels e vertical " + Math.round(offsetY) + " pixels.");
   });
   canvas.addEventListener("pointerdown",e=>{if(!photo)return;dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
   canvas.addEventListener("pointermove",e=>{
