@@ -2323,10 +2323,10 @@ body {
 .assistant-message-user a { color: #11150c; }
 .assistant-form { display: flex; gap: 9px; padding: 13px; border-top: 1px solid rgba(255,255,255,.1); }
 .assistant-form input { flex: 1; min-width: 0; border: 1px solid rgba(255,255,255,.18); border-radius: 12px; padding: 12px 13px; color: #fff; background: #1c211c; font: inherit; }
-.assistant-form button { border: 0; border-radius: 12px; padding: 0 16px; color: #11150c; background: var(--accent, #a6d64f); font: inherit; font-weight: 800; cursor: pointer; }
+.assistant-form button { min-height: 44px; border: 0; border-radius: 12px; padding: 0 16px; color: #11150c; background: var(--accent, #a6d64f); font: inherit; font-weight: 800; cursor: pointer; }
 .assistant-form button:disabled { opacity: .55; cursor: wait; }
 .assistant-widget-foot { padding: 0 15px 14px; display: flex; justify-content: space-between; gap: 12px; color: #aeb5aa; font-size: .76rem; }
-.assistant-widget-foot a { color: var(--accent, #a6d64f); }
+.assistant-widget-foot a { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent, #a6d64f); }
 .assistant-page { min-height: 100vh; background: #090b0a; color: #f3f5f0; }
 .assistant-page-top { max-width: 980px; margin: 0 auto; padding: 22px 22px 0; }
 .assistant-page-top a { color: var(--accent, #a6d64f); text-decoration: none; }
