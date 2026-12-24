@@ -517,6 +517,14 @@ test("nova consulta de pagamento preserva o foco no botão e anuncia processamen
 });
 
 
+test("consulta concluída transfere o foco antes de ocultar o botão de nova tentativa", async () => {
+  const payment = await read("../js/payment.js");
+  assert.match(payment, /function finishWithoutRetry\(retryWasVisible\) \{[\s\S]*?retryButton\.hidden = true;[\s\S]*?if \(retryWasVisible\) \{[\s\S]*?feedback\.setAttribute\("tabindex", "-1"\);[\s\S]*?feedback\.focus\(\);/);
+  assert.equal((payment.match(/finishWithoutRetry\(retryWasVisible\);/g) || []).length, 3);
+  assert.doesNotMatch(payment, /retryButton\.remove\(\)/);
+});
+
+
 test("detalhes da confirmação permitem quebra de textos longos em telas estreitas", async () => {
   const css = await read("../css/payment.css");
   assert.match(css, /\.payment-athlete span \{[\s\S]*?white-space: normal;[\s\S]*?overflow-wrap: anywhere;/);
