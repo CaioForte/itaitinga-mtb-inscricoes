@@ -2504,3 +2504,15 @@ body {
   .assistant-widget { height: min(620px, calc(100dvh - 24px)); }
   .assistant-fab { right: 16px; bottom: 16px; }
 }
+
+
+/* Evita zoom automático do navegador ao focar campos em celulares. */
+@media (max-width: 680px) {
+  .field input,
+  .field select,
+  .lookup-form input,
+  .lookup-form select,
+  .lookup-form textarea {
+    font-size: 16px;
+  }
+}
