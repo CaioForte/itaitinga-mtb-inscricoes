@@ -497,6 +497,12 @@ test("mapa do percurso anuncia o carregamento dos dados GPX", async () => {
 });
 
 
+test("confirmação oculta nova tentativa quando o evento não pode ser identificado", async () => {
+  const payment = await read("../js/payment.js");
+  assert.ok(payment.includes('retryButton.hidden = true;'));
+  assert.ok(payment.includes('Não foi possível identificar o evento desta inscrição.'));
+});
+
 test("confirmação anuncia detalhes da inscrição e carregamento do pagamento", async () => {
   const html = await read("../pagamento.html");
   const payment = await read("../js/payment.js");
