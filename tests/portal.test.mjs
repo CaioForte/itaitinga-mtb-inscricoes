@@ -419,6 +419,12 @@ test("instruções do Atleta 2 são associadas ao grupo de identificação", asy
   const html = await read("../index.html");
   assert.match(html, /id="athlete2Fieldset" aria-describedby="athlete2Hint"/);
   assert.match(html, /id="athlete2Hint" class="pair-athlete-hint hidden"/);
+  assert.match(html, /<label for="a2Nome">Nome Completo \*<\/label>/);
+  assert.match(html, /<label for="a2Cpf">CPF \*<\/label>/);
+  for (const label of ["a2Nascimento", "a2Sexo", "a2Telefone", "a2Email", "a2Estado", "a2Cidade", "a2Pcd"]) {
+    assert.match(html, new RegExp(`<label for="${label}">[^<]*<\\/label>`));
+    assert.doesNotMatch(html, new RegExp(`<label for="${label}">[^<]*\\*</label>`));
+  }
 });
 
 test("etapa de revisão anuncia o resumo e associa erros às confirmações", async () => {
