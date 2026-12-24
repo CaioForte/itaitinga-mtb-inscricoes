@@ -165,13 +165,17 @@
             <span>${escapeHTML(data.percurso || "Não informado")}</span>
           </div>
           <div class="payment-athlete">
-            <strong>Pagamento</strong>
+            <strong>Pagamento deste atleta</strong>
             <span>${escapeHTML(paidIndividual ? "PAGO" : "PENDENTE")}</span>
           </div>
           ${isPair ? `
             <div class="payment-athlete">
-              <strong>Situação da dupla</strong>
-              <span>Pagamento: ${escapeHTML(paidPair ? "PAGO" : "PENDENTE")} • Inscrição: ${escapeHTML(confirmedPair ? "CONFIRMADA" : "PENDENTE")}</span>
+              <strong>Pagamento total da dupla</strong>
+              <span>${escapeHTML(paidPair ? "PAGO" : "PENDENTE")}</span>
+            </div>
+            <div class="payment-athlete">
+              <strong>Cadastro da dupla</strong>
+              <span>${escapeHTML(confirmedPair ? "CONFIRMADO" : "PENDENTE")}</span>
             </div>
           ` : ""}
         `;
