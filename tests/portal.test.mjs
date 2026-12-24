@@ -680,3 +680,9 @@ test("campos de formulário usam fonte de 16px no celular para evitar zoom autom
   const css = await read("../css/styles.css");
   assert.match(css, /@media \(max-width: 680px\) \{\s*\.field input,\s*\.field select,\s*\.lookup-form input,\s*\.lookup-form select,\s*\.lookup-form textarea \{\s*font-size: 16px;/);
 });
+
+
+test("mensagens de erro dos campos têm tamanho e espaçamento legíveis", async () => {
+  const css = await read("../css/styles.css");
+  assert.match(css, /\.field-error-message \{[^}]*margin-top: \.25rem;[^}]*font-size: \.9rem;[^}]*line-height: 1\.5;/);
+});
