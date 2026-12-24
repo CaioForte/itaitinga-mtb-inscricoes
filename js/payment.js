@@ -16,7 +16,7 @@
 
   if (!EVENT_ID) {
     showFeedback("Não foi possível identificar o evento desta inscrição. Entre em contato com a organização.", "is-error");
-    retryButton.hidden = false;
+    retryButton.hidden = true;
     retryButton.disabled = true;
     return;
   }
