@@ -646,3 +646,12 @@ test("paleta principal mantém contraste mínimo para textos sobre fundos escuro
     }
   }
 });
+
+
+test("rolagens do portal respeitam a preferência por movimento reduzido", async () => {
+  const app = await read("../js/app.js");
+  assert.match(app, /const scrollBehavior = \(\) => window\.matchMedia\("\(prefers-reduced-motion: reduce\)"\)\.matches \? "auto" : "smooth"/);
+  assert.match(app, /scrollIntoView\(\{behavior:scrollBehavior\(\)/);
+  assert.match(app, /scrollTo\(\{top:Math\.max\(0,top\),behavior:scrollBehavior\(\)\}\)/);
+  assert.doesNotMatch(app, /behavior:"smooth"/);
+});
