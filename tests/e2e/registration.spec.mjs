@@ -838,7 +838,7 @@ test("bloqueia checkout inválido retornado na consulta da inscrição", async (
   await expect(result).toContainText("Aguardando pagamento");
   await expect(result.locator('a[href*="infinitepay"]')).toHaveCount(0);
   await expect(result.getByRole("link", { name: /pagar inscrição/i })).toHaveCount(0);
-  await expect(result).toContainText("link de pagamento ainda não está disponível");
+  await expect(result).toContainText("Não foi possível gerar o checkout agora");
 });
 
 test("não exibe checkout individual na consulta após o encerramento das inscrições", async ({ page }) => {
@@ -2067,7 +2067,7 @@ for (const [description, checkoutUrl] of [
     await expect(result).toContainText("Aguardando pagamento");
     await expect(result.locator('a[href*="infinitepay"]')).toHaveCount(0);
     await expect(result.getByRole("link", { name: /pagar inscrição/i })).toHaveCount(0);
-    await expect(result).toContainText("link de pagamento ainda não está disponível");
+    await expect(result).toContainText("Não foi possível gerar o checkout agora");
   });
 }
 
