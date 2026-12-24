@@ -211,6 +211,7 @@
   let lookupAccessCode = "";
 
   const $ = id => document.getElementById(id);
+  const scrollBehavior = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, ch => ({
     "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
   }[ch]));
@@ -572,7 +573,7 @@
 
   function focarResumoErro(box) {
     if (!box) return;
-    box.scrollIntoView({behavior:"smooth",block:"center"});
+    box.scrollIntoView({behavior:scrollBehavior(),block:"center"});
     requestAnimationFrame(() => box.focus({preventScroll:true}));
   }
 
@@ -652,7 +653,7 @@
     const target=error.fieldId ? $(error.fieldId) : error.element;
     if (target) {
       mostrarErroCampo(target,error.message);
-      target.scrollIntoView({behavior:"smooth",block:"center"});
+      target.scrollIntoView({behavior:scrollBehavior(),block:"center"});
       setTimeout(()=>target.focus({preventScroll:true}),250);
     } else {
       focarResumoErro(box);
@@ -681,7 +682,7 @@
     const navbar=document.querySelector(".navbar");
     const offset=navbar ? navbar.getBoundingClientRect().height : 0;
     const top=section.getBoundingClientRect().top + window.scrollY - offset - 12;
-    window.scrollTo({top:Math.max(0,top),behavior:"smooth"});
+    window.scrollTo({top:Math.max(0,top),behavior:scrollBehavior()});
   }
 
   function renderReview(data) {
@@ -848,7 +849,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     const btn=e.target.closest("[data-select-cat]");
     if (!btn || !registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
     handleCategoryChange(btn.dataset.selectCat);
-    $("inscricao").scrollIntoView({behavior:"smooth"});
+    $("inscricao").scrollIntoView({behavior:scrollBehavior()});
     setTimeout(()=>$("a1Nome").focus(),350);
   });
   async function verificarCpfsCadastrados(cpfs) {
@@ -1238,7 +1239,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           const target=completionForm.elements.namedItem(name);
           if(!String(fd.get(name)||"").trim()){
             errorBox.textContent=message;mostrarErroCampo(target,message);
-            target?.scrollIntoView({behavior:"smooth",block:"center"});target?.focus({preventScroll:true});return;
+            target?.scrollIntoView({behavior:scrollBehavior(),block:"center"});target?.focus({preventScroll:true});return;
           }
         }
         const email=String(fd.get("email")||"").trim();
@@ -1260,18 +1261,18 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           const target=completionForm.querySelector('[name="privacyPolicyAccepted"]');
           const message="Leia a Política de Privacidade e confirme sua ciência para concluir seu cadastro.";
           errorBox.textContent=message;mostrarErroCampo(target,message);
-          target?.scrollIntoView({behavior:"smooth",block:"center"});target?.focus({preventScroll:true});return;
+          target?.scrollIntoView({behavior:scrollBehavior(),block:"center"});target?.focus({preventScroll:true});return;
         }
         for(const input of completionForm.querySelectorAll("[data-complete-document]")){
           const file=input.files?.[0];
           if(!file){
             const message="Anexe o documento obrigatório "+(docLabels[input.dataset.completeDocument]||input.dataset.completeDocument)+" do Atleta 2.";
-            errorBox.textContent=message;mostrarErroCampo(input,message);input.scrollIntoView({behavior:"smooth",block:"center"});input.focus();return;
+            errorBox.textContent=message;mostrarErroCampo(input,message);input.scrollIntoView({behavior:scrollBehavior(),block:"center"});input.focus();return;
           }
           const allowed=["application/pdf","image/jpeg","image/png","image/webp"];
           if(file.size>5*1024*1024||!allowed.includes(file.type)){
             const message="O documento "+(docLabels[input.dataset.completeDocument]||input.dataset.completeDocument)+" deve ser PDF, JPG, PNG ou WEBP e ter até 5 MB.";
-            errorBox.textContent=message;mostrarErroCampo(input,message);input.scrollIntoView({behavior:"smooth",block:"center"});input.focus();return;
+            errorBox.textContent=message;mostrarErroCampo(input,message);input.scrollIntoView({behavior:scrollBehavior(),block:"center"});input.focus();return;
           }
         }
         submit.disabled=true;completionForm.setAttribute("aria-busy","true");submit.textContent="ENVIANDO CADASTRO...";
