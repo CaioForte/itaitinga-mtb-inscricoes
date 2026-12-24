@@ -396,6 +396,12 @@ test("consulta e conclusão anunciam estados de carregamento acessíveis", async
   assert.match(html, /id="a2Cidade"[^>]*aria-busy="false"/);
 });
 
+test("imagens dos percursos têm texto alternativo direto e descritivo", async () => {
+  const app = await read("../js/app.js");
+  assert.match(app, /class="route-card-image"[^>]*alt="Percurso '\s*\+ escapeHTML\(p\.nome\) \+ '" loading="lazy"/);
+  assert.doesNotMatch(app, /class="route-card-image"[^>]*alt=""[^>]*role="img"/);
+});
+
 test("documentos obrigatórios têm rótulos e instruções acessíveis", async () => {
   const app = await read("../js/app.js");
   const html = await read("../index.html");
