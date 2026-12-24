@@ -662,6 +662,6 @@ test("ajustes do avatar anunciam direção e posição para leitores de tela", a
   const script = await read("../js/avatar.js");
   assert.match(html, /id="avatarMessage"[^>]*role="status" aria-live="polite" aria-atomic="true"/);
   assert.match(script, /const direction = \{ ArrowLeft: "para a esquerda", ArrowRight: "para a direita", ArrowUp: "para cima", ArrowDown: "para baixo" \}\[event\.key\]/);
-  assert.match(script, /"Posição atual: horizontal " \+ Math\.round\(offsetX\) \+ " pixels e vertical " \+ Math\.round\(offsetY\)/);
+  assert.match(script, /Posição atual: horizontal " \+ Math\.round\(offsetX\) \+ " pixels e vertical " \+ Math\.round\(offsetY\)/);
   assert.doesNotMatch(script, /Enquadramento ajustado pelo teclado\. Use as setas/);
 });
