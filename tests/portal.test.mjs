@@ -396,6 +396,11 @@ test("consulta e conclusão anunciam estados de carregamento acessíveis", async
   assert.match(html, /id="a2Cidade"[^>]*aria-busy="false"/);
 });
 
+test("banner principal decorativo não gera anúncio redundante em leitores de tela", async () => {
+  const html = await read("../index.html");
+  assert.match(html, /src="\.\/assets\/docs\/banner-mtb\.gif"\s+alt=""/);
+});
+
 test("imagens dos percursos têm texto alternativo direto e descritivo", async () => {
   const app = await read("../js/app.js");
   assert.match(app, /class="route-card-image"[^>]*alt="Percurso '\s*\+ escapeHTML\(p\.nome\) \+ '" loading="lazy"/);
