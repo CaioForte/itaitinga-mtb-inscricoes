@@ -209,6 +209,9 @@ test("estilos respeitam a preferência por movimento reduzido", async () => {
   assert.match(styles, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(styles, /animation-duration: 0\.01ms/);
   assert.match(styles, /transition-duration: 0\.01ms/);
+  // GIFs não respeitam animation-duration; o banner precisa ser ocultado.
+  assert.match(styles, /\.hero-media img\s*\{\s*display: none;\s*\}/);
+  assert.match(styles, /\.hero-media\s*\{\s*background: linear-gradient/);
 });
 
 
