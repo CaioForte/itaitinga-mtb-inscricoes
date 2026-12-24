@@ -2359,6 +2359,15 @@ body {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+
+  /* GIFs continuam animando mesmo com animation-duration reduzido. */
+  .hero-media {
+    background: linear-gradient(135deg, #182018, #09090b);
+  }
+
+  .hero-media img {
+    display: none;
+  }
 }
 
 
