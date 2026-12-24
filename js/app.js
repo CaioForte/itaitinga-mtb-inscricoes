@@ -272,7 +272,7 @@
         const mapaUrl = p.mapaUrl && String(p.mapaUrl).trim() ? safeHttpUrl(p.mapaUrl) : "";
         return `
         <article class="route-card">
-          ${imagemUrl ? '<img class="route-card-image" src="' + escapeHTML(imagemUrl) + '" alt="" role="img" aria-label="Imagem do percurso ' + escapeHTML(p.nome) + '" loading="lazy">' : ''}
+          ${imagemUrl ? '<img class="route-card-image" src="' + escapeHTML(imagemUrl) + '" alt="Percurso ' + escapeHTML(p.nome) + '" loading="lazy">' : ''}
           <div class="route-card-content">
             <span class="route-card-label">PERCURSO OFICIAL</span>
             <h3>${escapeHTML(p.nome)}</h3>
