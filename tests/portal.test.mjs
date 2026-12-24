@@ -626,7 +626,8 @@ test("navegação mobile mantém alvos de toque, rolagem e foco visível", async
 
 test("paleta principal mantém contraste mínimo para textos sobre fundos escuros", async () => {
   const css = await read("../css/styles.css");
-  const root = css.match(/:root\s*\{[^}]*--bg-primary:\s*(#[0-9a-f]{6})[^}]*--bg-card:\s*(#[0-9a-f]{6})[^}]*--text-primary:\s*(#[0-9a-f]{6})[^}]*--text-secondary:\s*(#[0-9a-f]{6})[^}]*--text-muted:\s*(#[0-9a-f]{6})[^}]*--accent:\s*(#[0-9a-f]{6})/i);
+  const paletteStart = css.indexOf("/* Identidade visual Itaitinga MTB Race */");
+  const root = css.slice(paletteStart).match(/:root\s*\{[^}]*--bg-primary:\s*(#[0-9a-f]{6})[^}]*--bg-card:\s*(#[0-9a-f]{6})[^}]*--text-primary:\s*(#[0-9a-f]{6})[^}]*--text-secondary:\s*(#[0-9a-f]{6})[^}]*--text-muted:\s*(#[0-9a-f]{6})[^}]*--accent:\s*(#[0-9a-f]{6})/i);
   assert.ok(root, "Tokens principais de cor não encontrados");
   const [, bgPrimary, bgCard, ...foregrounds] = root;
   const hexToLuminance = hex => {
