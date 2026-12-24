@@ -2312,7 +2312,7 @@ body {
 .assistant-widget-head { display: flex; align-items: center; gap: 12px; padding: 17px 18px; border-bottom: 1px solid rgba(255,255,255,.1); }
 .assistant-widget-head strong { display: block; color: #fff; }
 .assistant-widget-head small { color: #a6d64f; }
-.assistant-widget-close { margin-left: auto; border: 0; background: transparent; color: #fff; font-size: 1.4rem; cursor: pointer; }
+.assistant-widget-close { display: inline-flex; align-items: center; justify-content: center; flex: 0 0 44px; width: 44px; height: 44px; margin-left: auto; border: 0; border-radius: 8px; background: transparent; color: #fff; font-size: 1.4rem; cursor: pointer; }
 .assistant-widget-body { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 .assistant-messages { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; padding: 18px; }
 .assistant-message { max-width: 90%; padding: 12px 14px; border-radius: 14px; line-height: 1.5; font-size: .94rem; white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -2495,4 +2495,12 @@ body {
   transform: translateY(0);
   outline: 3px solid #fff;
   outline-offset: 3px;
+}
+
+
+/* Assistente: preserva área de toque confortável e espaço útil em celulares. */
+@media (max-width: 680px) {
+  .assistant-widget-backdrop { padding: 12px; }
+  .assistant-widget { height: min(620px, calc(100dvh - 24px)); }
+  .assistant-fab { right: 16px; bottom: 16px; }
 }
