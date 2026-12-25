@@ -176,34 +176,26 @@
     if(!["image/jpeg","image/png","image/webp"].includes(file.type)){status("Escolha uma imagem JPG, PNG ou WEBP.");photoInput.value="";return;}
     if(file.size>15*1024*1024){status("A foto deve ter no máximo 15 MB.");photoInput.value="";return;}
     if(objectUrl)URL.revokeObjectURL(objectUrl);
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
     objectUrl=URL.createObjectURL(file);
-    photo=null;
-    zoom=1;
-    offsetX=0;
-    offsetY=0;
-    zoomInput.value="1";
-    zoomInput.disabled=true;
-    updateZoomValue();
-    downloadButton.disabled=true;
     status("Carregando a foto selecionada...");
-    draw();
     const img=new Image();
     img.onload=()=>{
       photo=img;
+      zoom=1;
+      offsetX=0;
+      offsetY=0;
+      zoomInput.value="1";
       zoomInput.disabled=false;
       updateZoomValue();
+      downloadButton.disabled=false;
       status("Foto carregada. Arraste para ajustar o enquadramento.");
       draw();
     };
     img.onerror=()=>{
       URL.revokeObjectURL(objectUrl);
       objectUrl="";
-      photo=null;
       photoInput.value="";
-      zoomInput.disabled=true;
-      draw();
-      status("Não foi possível abrir essa imagem. Selecione outro arquivo JPG, PNG ou WEBP.");
+      status("Não foi possível abrir essa imagem. A foto anterior foi preservada. Selecione outro arquivo JPG, PNG ou WEBP.");
     };
     img.src=objectUrl;
   });
