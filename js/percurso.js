@@ -110,7 +110,7 @@
     }
     summary.textContent = parts.join(" ");
   }
-  function drawElevation() {
+  function drawElevation(totalDistanceKm) {
     const canvas = $("elevationCanvas");
     if (!canvas || elevationSamples.length < 2) return;
     const width = Math.max(300, canvas.clientWidth - 32);
@@ -127,7 +127,8 @@
       if (point.elevation > max) max = point.elevation;
     }
     if (max - min < 1) { min -= 1; max += 1; }
-    const maxDistance = Math.max(.1, elevationSamples[elevationSamples.length - 1].distanceKm);
+    const sampledDistance = elevationSamples[elevationSamples.length - 1].distanceKm;
+    const maxDistance = Math.max(.1, Number(totalDistanceKm) || sampledDistance);
     const x = d => pad.left + (d / maxDistance) * (width - pad.left - pad.right);
     const y = e => pad.top + ((max - e) / (max - min)) * (height - pad.top - pad.bottom);
     ctx.font = "11px Arial";
@@ -152,7 +153,7 @@
     ctx.fillStyle = "#aeb8b0"; ctx.fillText("0 km", pad.left, height - 5);
     ctx.fillText(formatNumber(maxDistance, 1) + " km", Math.max(pad.left, width - 62), height - 5);
     const summary = $("elevationSummary");
-    if (summary) summary.textContent = "Perfil de elevação: altitude mínima de " + Math.round(min).toLocaleString("pt-BR") + " metros, máxima de " + Math.round(max).toLocaleString("pt-BR") + " metros, ao longo de " + formatNumber(maxDistance, 2) + " quilômetros.";
+    if (summary) summary.textContent = "Perfil de elevação: altitude mínima de " + Math.round(min).toLocaleString("pt-BR") + " metros, máxima de " + Math.round(max).toLocaleString("pt-BR") + " metros, em um percurso de " + formatNumber(maxDistance, 2) + " quilômetros." + (sampledDistance + 0.01 < maxDistance ? " Há dados de altitude registrados até " + formatNumber(sampledDistance, 2) + " quilômetros." : "");
     canvas.setAttribute("aria-label", "Gráfico do perfil de elevação: mínimo de " + Math.round(min).toLocaleString("pt-BR") + " metros, máximo de " + Math.round(max).toLocaleString("pt-BR") + " metros, distância de " + formatNumber(maxDistance, 2) + " quilômetros.");
   }
   function renderMap(segments) {
@@ -210,8 +211,8 @@
       $("pointCountValue").textContent = stats.pointCount.toLocaleString("pt-BR");
       if (elevationSamples.length >= 2) {
         $("elevationPanel").hidden = false;
-        drawElevation();
-        window.addEventListener("resize", drawElevation, { passive: true });
+        drawElevation(stats.distanceKm);
+        window.addEventListener("resize", () => drawElevation(stats.distanceKm), { passive: true });
       }
       renderMap(segments);
       if (routeMap) routeMap.setAttribute("aria-busy", "false");
