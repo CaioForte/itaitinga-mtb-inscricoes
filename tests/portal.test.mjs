@@ -786,6 +786,15 @@ test("seleção da forma de pagamento da dupla move o foco para o checkout gerad
 });
 
 
+test("avatar anuncia carregamento da foto e bloqueia ações até concluir", async () => {
+  const avatar = await read("../js/avatar.js");
+  const html = await read("../avatar.html");
+  assert.match(avatar, /status\("Carregando a foto selecionada\.\.\."\)/);
+  assert.match(avatar, /photo=null;[\s\S]*?zoomInput\.disabled=true;[\s\S]*?downloadButton\.disabled=true;/);
+  assert.match(avatar, /img\.onerror=\(\)=>\{[\s\S]*?photoInput\.value="";[\s\S]*?status\("Não foi possível abrir essa imagem\./);
+  assert.match(html, /id="avatarMessage" class="avatar-message" role="status" aria-live="polite" aria-atomic="true"/);
+});
+
 test("leitura de documentos rejeita resultado vazio ou sem data URL", async () => {
   const app = await read("../js/app.js");
   assert.match(app, /typeof reader\.result === "string" \? reader\.result : ""/);
