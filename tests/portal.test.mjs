@@ -803,3 +803,12 @@ test("leitura de documentos rejeita resultado vazio ou sem data URL", async () =
   assert.match(app, /!result\.startsWith\("data:"\) \|\| !base64/);
   assert.match(app, /Não foi possível preparar um dos documentos\. Selecione o arquivo novamente\./);
 });
+
+
+test("avatar ignora o resultado de uma foto antiga se outra seleção já começou", async () => {
+  const avatar = await read("../js/avatar.js");
+  assert.match(avatar, /const nextObjectUrl=URL\.createObjectURL\(file\);\s*objectUrl=nextObjectUrl;/);
+  assert.match(avatar, /img\.onload=\(\)=>\{\s*if\(objectUrl!==nextObjectUrl\)return;\s*photo=img;/);
+  assert.match(avatar, /img\.onerror=\(\)=>\{\s*if\(objectUrl!==nextObjectUrl\)return;\s*URL\.revokeObjectURL\(nextObjectUrl\);/);
+  assert.match(avatar, /img\.src=nextObjectUrl;/);
+});
