@@ -1300,7 +1300,11 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             errorBox.textContent=message;mostrarErroCampo(input,message);input.scrollIntoView({behavior:scrollBehavior(),block:"center"});input.focus();return;
           }
         }
-        submit.disabled=true;completionForm.setAttribute("aria-busy","true");submit.textContent="ENVIANDO CADASTRO...";
+        const completionControls=Array.from(completionForm.querySelectorAll("input,select,textarea,button"));
+        const previousDisabledStates=completionControls.map(control=>[control,control.disabled]);
+        completionControls.forEach(control=>{control.disabled=true;});
+        completionForm.setAttribute("aria-busy","true");
+        submit.textContent="ENVIANDO CADASTRO...";
         try{
           for(const input of completionForm.querySelectorAll("[data-complete-document]")){
             const file=input.files[0];
@@ -1317,7 +1321,11 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           errorBox.textContent=err.message||"Não foi possível concluir o cadastro.";
           focarResumoErro(errorBox);
         }
-        finally{submit.disabled=false;completionForm.setAttribute("aria-busy","false");submit.textContent="Concluir meu cadastro";}
+        finally{
+          previousDisabledStates.forEach(([control,wasDisabled])=>{control.disabled=wasDisabled;});
+          completionForm.setAttribute("aria-busy","false");
+          submit.textContent="Concluir meu cadastro";
+        }
       });
       const clearPairCompletionFieldError=target=>{
         if(!target.matches("input,select"))return;
