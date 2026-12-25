@@ -2408,7 +2408,7 @@ test("formulário dinâmico do Atleta 2 se adapta a telas estreitas sem rolagem 
   const form = page.locator("#completePairAthleteForm");
   await expect(form).toBeVisible();
   await expect.poll(() => form.locator(".fields-grid").evaluate(el =>
-    getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length
+    getComputedStyle(el).gridTemplateColumns.trim().split(/\s+/).length
   )).toBe(1);
   const formBox = await form.boundingBox();
   expect(formBox).not.toBeNull();
