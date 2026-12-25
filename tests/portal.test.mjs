@@ -778,3 +778,9 @@ test("leitura de documentos informa quando o navegador cancela a operação", as
   const app = await read("../js/app.js");
   assert.match(app, /reader\.onabort = \(\) => reject\(new Error\("A leitura de um dos documentos foi cancelada\. Selecione o arquivo novamente\."\)\)/);
 });
+
+test("seleção da forma de pagamento da dupla move o foco para o checkout gerado", async () => {
+  const app = await read("../js/app.js");
+  const successBlock = app.slice(app.indexOf("Pagamento selecionado"), app.indexOf("catch(error)", app.indexOf("Pagamento selecionado")));
+  assert.match(successBlock, /area\.querySelector\("a\.lookup-pay-button"\)\?\.focus\(\)/);
+});
