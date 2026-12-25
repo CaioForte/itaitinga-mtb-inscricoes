@@ -784,3 +784,11 @@ test("seleção da forma de pagamento da dupla move o foco para o checkout gerad
   const successBlock = app.slice(app.indexOf("Pagamento selecionado"), app.indexOf("catch(error)", app.indexOf("Pagamento selecionado")));
   assert.match(successBlock, /area\.querySelector\("a\.lookup-pay-button"\)\?\.focus\(\)/);
 });
+
+
+test("leitura de documentos rejeita resultado vazio ou sem data URL", async () => {
+  const app = await read("../js/app.js");
+  assert.match(app, /typeof reader\.result === "string" \? reader\.result : ""/);
+  assert.match(app, /!result\.startsWith\("data:"\) \|\| !base64/);
+  assert.match(app, /Não foi possível preparar um dos documentos\. Selecione o arquivo novamente\./);
+});
