@@ -246,6 +246,15 @@ test("conclusão da dupla associa o aceite da privacidade ao erro e foca falhas 
   assert.match(app, /focarResumoErro\(errorBox\)/);
 });
 
+test("cadastro do Atleta 2 direciona foco ao resumo se cidades estão indisponíveis", async () => {
+  const app = await read("../js/app.js");
+  assert.match(app, /if\(name==="cidade" && target\?\.disabled\)\{\s*const waiting=target\.getAttribute\("aria-busy"\)==="true";/);
+  assert.match(app, /Aguarde o carregamento das cidades do estado selecionado antes de concluir o cadastro/);
+  assert.match(app, /Não foi possível carregar as cidades\. Selecione novamente o estado para tentar carregar a lista/);
+  assert.match(app, /focarResumoErro\(errorBox\);\s*return;/);
+});
+
+
 test("cadastro do Atleta 2 bloqueia edição durante o envio e restaura estados", async () => {
   const app = await read("../js/app.js");
   assert.match(app, /const completionControls=Array\.from\(completionForm\.querySelectorAll\("input,select,textarea,button"\)\);/);
