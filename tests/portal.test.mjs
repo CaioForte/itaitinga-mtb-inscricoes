@@ -467,6 +467,16 @@ test("envio e escolha de pagamento expõem estados de processamento acessíveis"
 });
 
 
+test("cadastro do Atleta 2 anuncia carregamento de estados e cidades", async () => {
+  const app = await read("../js/app.js");
+  assert.match(app, /id="pairStateStatus"[^>]*role="status" aria-live="polite"/);
+  assert.match(app, /id="pairCityStatus"[^>]*role="status" aria-live="polite"/);
+  assert.match(app, /Lista de estados carregada\. Selecione o estado\./);
+  assert.match(app, /Carregando cidades de /);
+  assert.match(app, /cidades\.length\+" cidades carregadas\. Selecione a cidade\."/);
+  assert.match(app, /Não foi possível carregar as cidades\. Tente selecionar o estado novamente\./);
+});
+
 test("formulário de conclusão do Atleta 2 possui nome e descrição acessíveis", async () => {
   const app = await read("../js/app.js");
   assert.ok(app.includes('id="completePairAthleteForm" class="pair-completion-form" aria-labelledby="pairCompletionTitle" aria-describedby="pairCompletionDescription"'));
