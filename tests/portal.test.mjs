@@ -246,6 +246,14 @@ test("conclusão da dupla associa o aceite da privacidade ao erro e foca falhas 
   assert.match(app, /focarResumoErro\(errorBox\)/);
 });
 
+test("resumo de erro do Atleta 2 só desaparece ao corrigir o campo inválido", async () => {
+  const app = await read("../js/app.js");
+  assert.match(app, /const clearPairCompletionFieldError=target=>\{\s*if\(!target\.matches\("input,select"\)\)return;\s*const hadFieldError=target\.classList\.contains\("is-invalid"\);\s*limparErroCampo\(target\);\s*if\(hadFieldError\)completionForm\.querySelector\("#pairCompletionError"\)\.textContent="";\s*\};/);
+  assert.match(app, /addEventListener\("input",ev=>clearPairCompletionFieldError\(ev\.target\)\)/);
+  assert.match(app, /addEventListener\("change",ev=>clearPairCompletionFieldError\(ev\.target\)\)/);
+});
+
+
 test("resumo de erro da inscrição não desaparece ao editar outro campo", async () => {
   const app = await read("../js/app.js");
   assert.match(app, /const hadFieldError=el\.classList\.contains\("is-invalid"\);\s*limparErroCampo\(el\);\s*if \(hadFieldError\) \$\("step1Error"\)\.textContent="";/);
