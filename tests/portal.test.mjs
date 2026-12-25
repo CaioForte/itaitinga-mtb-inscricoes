@@ -438,15 +438,18 @@ test("instruções do Atleta 2 são associadas ao grupo de identificação", asy
   }
 });
 
-test("etapa de revisão anuncia o resumo e associa erros às confirmações", async () => {
+test("erros de consentimento permanecem associados até as duas confirmações serem marcadas", async () => {
   const html = await read("../index.html");
   const app = await read("../js/app.js");
   assert.match(html, /id="reviewContent" role="region" aria-label="Resumo da inscrição" aria-live="polite" aria-atomic="true"/);
   assert.match(html, /id="acceptTerms" aria-describedby="step2Error"/);
   assert.match(html, /id="acceptPrivacyPolicy" aria-describedby="step2Error"/);
-  assert.match(app, /\$\("acceptTerms"\)\.setAttribute\("aria-invalid","true"\)/);
-  assert.match(app, /checkbox\.removeAttribute\("aria-invalid"\)/);
-  assert.match(app, /\$\("acceptPrivacyPolicy"\)\.setAttribute\("aria-invalid","true"\)/);
+  assert.match(app, /let consentValidationAttempted=false/);
+  assert.match(app, /terms\.toggleAttribute\("aria-invalid",!terms\.checked\)/);
+  assert.match(app, /privacy\.toggleAttribute\("aria-invalid",!privacy\.checked\)/);
+  assert.match(app, /if \(!terms\.checked\)[\s\S]*?Regulamento Oficial/);
+  assert.match(app, /else if \(!privacy\.checked\)[\s\S]*?Política de Privacidade/);
+  assert.match(app, /consentValidationAttempted=true/);
 });
 
 test("envio e escolha de pagamento expõem estados de processamento acessíveis", async () => {
