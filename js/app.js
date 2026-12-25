@@ -1189,6 +1189,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             if(!checkoutInfinitePayValido(result.dados.checkoutUrl))throw new Error("A API retornou um link de pagamento inválido. Tente novamente ou entre em contato com a organização.");
             area.innerHTML=`<div><strong>Pagamento selecionado</strong><span>${option==="PARTE"?"O Atleta 2 deverá pagar a própria parte pela consulta do CPF.":"O pagamento integral cobre os dois atletas."}</span></div><a class="lookup-pay-button" href="${escapeHTML(result.dados.checkoutUrl)}" target="_blank" rel="noopener noreferrer">${option==="PARTE"?"Pagar minha parte":"Pagar dupla integralmente"} <span aria-hidden="true">↗</span></a>`;
             area.setAttribute("aria-busy","false");
+            area.querySelector("a.lookup-pay-button")?.focus();
           }catch(error){
             const feedback=document.createElement("p");
             feedback.className="lookup-payment-notice";
