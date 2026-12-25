@@ -1361,7 +1361,7 @@ body {
   border-radius: 8px;
   background: var(--bg-primary, #09090b);
 }
-.registration-document-help { color: var(--text-muted, #71717a); font-size: .8rem; }
+.registration-document-help { color: var(--text-secondary, #a1a1aa); font-size: .8rem; }
 
 
 /* Resultado da consulta pública */
