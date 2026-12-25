@@ -445,8 +445,8 @@ test("erros de consentimento permanecem associados até as duas confirmações s
   assert.match(html, /id="acceptTerms" aria-describedby="step2Error"/);
   assert.match(html, /id="acceptPrivacyPolicy" aria-describedby="step2Error"/);
   assert.match(app, /let consentValidationAttempted=false/);
-  assert.match(app, /terms\.toggleAttribute\("aria-invalid",!terms\.checked\)/);
-  assert.match(app, /privacy\.toggleAttribute\("aria-invalid",!privacy\.checked\)/);
+  assert.match(app, /if \(terms\.checked\) terms\.removeAttribute\("aria-invalid"\);[\s\S]*?terms\.setAttribute\("aria-invalid","true"\)/);
+  assert.match(app, /if \(privacy\.checked\) privacy\.removeAttribute\("aria-invalid"\);[\s\S]*?privacy\.setAttribute\("aria-invalid","true"\)/);
   assert.match(app, /if \(!terms\.checked\)[\s\S]*?Regulamento Oficial/);
   assert.match(app, /else if \(!privacy\.checked\)[\s\S]*?Política de Privacidade/);
   assert.match(app, /consentValidationAttempted=true/);
