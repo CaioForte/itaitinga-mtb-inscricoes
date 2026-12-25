@@ -812,3 +812,24 @@ test("avatar ignora o resultado de uma foto antiga se outra seleção já começ
   assert.match(avatar, /img\.onerror=\(\)=>\{\s*if\(objectUrl!==nextObjectUrl\)return;\s*URL\.revokeObjectURL\(nextObjectUrl\);/);
   assert.match(avatar, /img\.src=nextObjectUrl;/);
 });
+
+
+test("campos estáticos das páginas têm nome acessível associado", async () => {
+  const pages = ["../index.html", "../assistente.html", "../avatar.html"];
+  for (const path of pages) {
+    const html = await read(path);
+    const controls = [...html.matchAll(/<(input|select|textarea)\\b([^>]*)>/gi)];
+    for (const match of controls) {
+      const attrs = match[2];
+      if (/\\btype=["']hidden["']/i.test(attrs)) continue;
+      const id = (attrs.match(/\\bid=["']([^"']+)["']/i) || [])[1];
+      const hasAriaName = /\\baria-label=["'][^"']+["']/i.test(attrs) || /\\baria-labelledby=["'][^"']+["']/i.test(attrs);
+      const hasExplicitLabel = id && new RegExp("<label\\\\b[^>]*\\\\bfor=[\\\\\"']" + id.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&") + "[\\\\\"']", "i").test(html);
+      const openLabel = html.lastIndexOf("<label", match.index);
+      const closeLabel = html.lastIndexOf("</label>", match.index);
+      const hasWrappingLabel = openLabel > closeLabel && html.indexOf(">", openLabel) < match.index;
+      assert.ok(hasAriaName || hasExplicitLabel || hasWrappingLabel,
+        `Campo sem nome acessível em ${path}: ${match[0]}`);
+    }
+  }
+});
