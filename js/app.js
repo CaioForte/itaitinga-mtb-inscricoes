@@ -486,6 +486,7 @@
     return new Promise((resolve,reject) => {
       const reader = new FileReader();
       reader.onerror = () => reject(new Error("Não foi possível ler um dos documentos."));
+      reader.onabort = () => reject(new Error("A leitura de um dos documentos foi cancelada. Selecione o arquivo novamente."));
       reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
       reader.readAsDataURL(file);
     });
