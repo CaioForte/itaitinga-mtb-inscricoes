@@ -930,16 +930,25 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     }
   });
   $("btnBackToStep1").addEventListener("click",()=>goToStep(1));
-  ["acceptTerms","acceptPrivacyPolicy"].forEach(id => $(id).addEventListener("change",() => {
-    const checkbox=$(id);
-    if (checkbox.checked) {
-      checkbox.removeAttribute("aria-invalid");
-      $("step2Error").textContent="";
+  let consentValidationAttempted=false;
+  function atualizarErrosConsentimento() {
+    if (!consentValidationAttempted) return;
+    const terms=$("acceptTerms"), privacy=$("acceptPrivacyPolicy"), error=$("step2Error");
+    terms.toggleAttribute("aria-invalid",!terms.checked);
+    privacy.toggleAttribute("aria-invalid",!privacy.checked);
+    if (!terms.checked) {
+      error.textContent="Você precisa concordar com o Regulamento Oficial.";
+    } else if (!privacy.checked) {
+      error.textContent="Leia a Política de Privacidade e confirme sua ciência para continuar.";
+    } else {
+      error.textContent="";
     }
-  }));
+  }
+  ["acceptTerms","acceptPrivacyPolicy"].forEach(id => $(id).addEventListener("change",atualizarErrosConsentimento));
   $("registrationForm").addEventListener("submit",async e => {
     e.preventDefault();
     if (!registrationPeriodOpen) { aplicarDisponibilidadeInscricao(); return; }
+    consentValidationAttempted=true;
     const error=$("step2Error");
     $("acceptTerms").removeAttribute("aria-invalid");
     $("acceptPrivacyPolicy").removeAttribute("aria-invalid");
