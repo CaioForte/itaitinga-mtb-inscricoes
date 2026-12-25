@@ -2516,3 +2516,16 @@ body {
     font-size: 16px;
   }
 }
+
+/* Mantém o indicador de foco perceptível em modos de alto contraste do sistema. */
+@media (forced-colors: active) {
+  :where(a, button, input, select, textarea, iframe, [tabindex]):focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+
+  .payment-lookup-form input:focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 3px;
+  }
+}
