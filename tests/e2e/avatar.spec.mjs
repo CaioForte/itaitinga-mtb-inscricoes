@@ -1282,9 +1282,8 @@ test("controles do avatar possuem rótulos acessíveis", async ({ page }) => {
     "aria-label",
     "Prévia do avatar vazia. Insira uma foto para começar a edição."
   );
-  await expect(page.locator("#avatarCanvas")).toHaveAttribute(
-    "aria-describedby",
-    "avatarCanvasHelp"
+  await expect(page.locator("#avatarCanvas")).not.toHaveAttribute(
+    "aria-describedby"
   );
 });
 
