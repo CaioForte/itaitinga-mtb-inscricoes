@@ -1263,6 +1263,14 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         for(const [name,message] of requiredFields){
           const target=completionForm.elements.namedItem(name);
           if(!String(fd.get(name)||"").trim()){
+            if(name==="cidade" && target?.disabled){
+              const waiting=target.getAttribute("aria-busy")==="true";
+              errorBox.textContent=waiting
+                ? "Aguarde o carregamento das cidades do estado selecionado antes de concluir o cadastro."
+                : "Não foi possível carregar as cidades. Selecione novamente o estado para tentar carregar a lista.";
+              focarResumoErro(errorBox);
+              return;
+            }
             errorBox.textContent=message;mostrarErroCampo(target,message);
             target?.scrollIntoView({behavior:scrollBehavior(),block:"center"});target?.focus({preventScroll:true});return;
           }
