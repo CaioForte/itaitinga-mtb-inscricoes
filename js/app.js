@@ -1129,8 +1129,8 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
                 <label class="field"><span>Sexo *</span><select name="sexo" required><option value="">Selecione</option><option value="Masculino">Masculino</option><option value="Feminino">Feminino</option></select></label>
                 <label class="field"><span>Telefone / WhatsApp *</span><input name="telefone" type="tel" autocomplete="tel" required></label>
                 <label class="field"><span>E-mail *</span><input name="email" type="email" autocomplete="email" required></label>
-                <label class="field"><span>Estado (UF) *</span><select name="estado" autocomplete="address-level1" required aria-busy="true"><option value="">Carregando estados...</option></select></label>
-                <label class="field"><span>Cidade *</span><select name="cidade" autocomplete="address-level2" required disabled aria-busy="false"><option value="">Selecione primeiro o estado</option></select></label>
+                <label class="field"><span>Estado (UF) *</span><select name="estado" autocomplete="address-level1" required aria-busy="true"><option value="">Carregando estados...</option></select><small id="pairStateStatus" class="registration-document-help" role="status" aria-live="polite" aria-atomic="true">Carregando lista de estados.</small></label>
+                <label class="field"><span>Cidade *</span><select name="cidade" autocomplete="address-level2" required disabled aria-busy="false"><option value="">Selecione primeiro o estado</option></select><small id="pairCityStatus" class="registration-document-help" role="status" aria-live="polite" aria-atomic="true">Selecione primeiro o estado.</small></label>
                 <label class="field"><span>PCD *</span><select name="pcd" required><option value="NAO">Não</option><option value="SIM">Sim</option></select></label>
                 <label class="field field-full"><span>Equipe / Assessoria</span><input name="equipe"></label>
                 ${docsHtml}
@@ -1206,6 +1206,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           estadoSelect.innerHTML='<option value="">Selecione o estado</option>'+fallbackEstados.map(e=>'<option value="'+e.sigla+'">'+e.sigla+'</option>').join("");
         }
         estadoSelect.setAttribute("aria-busy","false");
+        completionForm.querySelector("#pairStateStatus").textContent="Lista de estados carregada. Selecione o estado.";
         let pairCityRequestId=0;
         estadoSelect.addEventListener("change",async()=>{
           const uf=estadoSelect.value;
@@ -1213,6 +1214,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           cidadeSelect.disabled=true;
           cidadeSelect.setAttribute("aria-busy",uf?"true":"false");
           cidadeSelect.innerHTML=uf?'<option value="">Carregando cidades...</option>':'<option value="">Selecione primeiro o estado</option>';
+          completionForm.querySelector("#pairCityStatus").textContent=uf?"Carregando cidades de "+uf+".":"Selecione primeiro o estado.";
           if(!uf)return;
           try{
             const response=await fetchWithTimeout("https://servicodados.ibge.gov.br/api/v1/localidades/estados/"+encodeURIComponent(uf)+"/municipios", {}, 10000);
@@ -1223,11 +1225,13 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             cidadeSelect.innerHTML='<option value="">Selecione a cidade</option>'+cidades.map(c=>'<option value="'+escapeHTML(c.nome)+'">'+escapeHTML(c.nome)+'</option>').join("");
             cidadeSelect.disabled=false;
             cidadeSelect.setAttribute("aria-busy","false");
+            completionForm.querySelector("#pairCityStatus").textContent=cidades.length+" cidades carregadas. Selecione a cidade.";
           }catch(error){
             if(requestId!==pairCityRequestId)return;
             cidadeSelect.innerHTML='<option value="">Não foi possível carregar as cidades. Tente selecionar o estado novamente.</option>';
             cidadeSelect.disabled=true;
             cidadeSelect.setAttribute("aria-busy","false");
+            completionForm.querySelector("#pairCityStatus").textContent="Não foi possível carregar as cidades. Tente selecionar o estado novamente.";
           }
         });
       }
