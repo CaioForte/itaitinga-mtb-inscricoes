@@ -773,3 +773,8 @@ test("mensagens de erro dos campos têm tamanho e espaçamento legíveis", async
   const css = await read("../css/styles.css");
   assert.match(css, /\.field-error-message \{[^}]*margin-top: \.25rem;[^}]*font-size: \.9rem;[^}]*line-height: 1\.5;/);
 });
+
+test("leitura de documentos informa quando o navegador cancela a operação", async () => {
+  const app = await read("../js/app.js");
+  assert.match(app, /reader\.onabort = \(\) => reject\(new Error\("A leitura de um dos documentos foi cancelada\. Selecione o arquivo novamente\."\)\)/);
+});
