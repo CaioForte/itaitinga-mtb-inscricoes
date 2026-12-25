@@ -246,6 +246,17 @@ test("conclusão da dupla associa o aceite da privacidade ao erro e foca falhas 
   assert.match(app, /focarResumoErro\(errorBox\)/);
 });
 
+test("cadastro do Atleta 2 bloqueia edição durante o envio e restaura estados", async () => {
+  const app = await read("../js/app.js");
+  assert.match(app, /const completionControls=Array\.from\(completionForm\.querySelectorAll\("input,select,textarea,button"\)\);/);
+  assert.match(app, /const previousDisabledStates=completionControls\.map\(control=>\[control,control\.disabled\]\);/);
+  assert.match(app, /completionControls\.forEach\(control=>\{control\.disabled=true;\}\);/);
+  assert.match(app, /previousDisabledStates\.forEach\(\(\[control,wasDisabled\]\)=>\{control\.disabled=wasDisabled;\}\);/);
+  assert.match(app, /completionForm\.setAttribute\("aria-busy","true"\)/);
+  assert.match(app, /completionForm\.setAttribute\("aria-busy","false"\)/);
+});
+
+
 test("resumo de erro do Atleta 2 só desaparece ao corrigir o campo inválido", async () => {
   const app = await read("../js/app.js");
   assert.match(app, /const clearPairCompletionFieldError=target=>\{\s*if\(!target\.matches\("input,select"\)\)return;\s*const hadFieldError=target\.classList\.contains\("is-invalid"\);\s*limparErroCampo\(target\);\s*if\(hadFieldError\)completionForm\.querySelector\("#pairCompletionError"\)\.textContent="";\s*\};/);
