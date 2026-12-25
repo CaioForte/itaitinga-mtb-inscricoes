@@ -1044,6 +1044,8 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     input.removeAttribute("aria-invalid");
     input.setAttribute("aria-describedby","lookupHint");
     button.disabled=true;
+    input.disabled=true;
+    form.setAttribute("aria-busy","true");
     box.setAttribute("aria-busy","true");
     const originalText=button.textContent;
     button.textContent="Consultando...";
@@ -1334,6 +1336,8 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       box.innerHTML=`<div class="result-card" role="alert">${escapeHTML(message)}</div>`;
     } finally {
       button.disabled=false;
+      input.disabled=false;
+      form.setAttribute("aria-busy","false");
       button.textContent=originalText;
       box.setAttribute("aria-busy","false");
     }
