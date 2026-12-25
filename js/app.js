@@ -1206,7 +1206,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           estadoSelect.innerHTML='<option value="">Selecione o estado</option>'+fallbackEstados.map(e=>'<option value="'+e.sigla+'">'+e.sigla+'</option>').join("");
         }
         estadoSelect.setAttribute("aria-busy","false");
-        completionForm.querySelector("#pairStateStatus").textContent="Lista de estados carregada. Selecione o estado.";
+        completionForm.querySelector("#pairStateStatus").textContent="Lista de estados disponível. Selecione o estado.";
         let pairCityRequestId=0;
         estadoSelect.addEventListener("change",async()=>{
           const uf=estadoSelect.value;
