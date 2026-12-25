@@ -471,7 +471,7 @@ test("cadastro do Atleta 2 anuncia carregamento de estados e cidades", async () 
   const app = await read("../js/app.js");
   assert.match(app, /id="pairStateStatus"[^>]*role="status" aria-live="polite"/);
   assert.match(app, /id="pairCityStatus"[^>]*role="status" aria-live="polite"/);
-  assert.match(app, /Lista de estados disponível\\. Selecione o estado\\./);
+  assert.match(app, /Lista de estados disponível\. Selecione o estado\./);
   assert.match(app, /Carregando cidades de /);
   assert.match(app, /cidades\.length\+" cidades carregadas\. Selecione a cidade\."/);
   assert.match(app, /Não foi possível carregar as cidades\. Tente selecionar o estado novamente\./);
