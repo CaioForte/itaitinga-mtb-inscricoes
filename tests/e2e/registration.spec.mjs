@@ -2384,3 +2384,41 @@ test("Atleta 1 continua podendo pagar sua parte quando o pagamento da dupla é d
   await expect(result.getByRole("link", { name: /pagar minha parte/i })).toHaveAttribute("href", "https://checkout.infinitepay.io/parte-atleta1-pendente");
   await expect(result).not.toContainText("Pagamento confirmado");
 });
+
+test("formulário dinâmico do Atleta 2 se adapta a telas estreitas sem rolagem horizontal", async ({ page }) => {
+  await mockApi(page, {
+    lookupData: {
+      categoria: "Dupla Teste",
+      pagamento: "PENDENTE",
+      statusInscricao: "PENDENTE",
+      dupla: true,
+      precisaCompletarCadastro: true,
+      aguardandoPagamentoAtleta1: false,
+      isAtleta2: true,
+      atletas: [{ nome: "Atleta Responsável", numeroInscricao: "500-1" }],
+      documentosObrigatorios: []
+    }
+  });
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/");
+  await page.locator("#lookupInput").fill(cpfValido);
+  await page.locator("#lookupAccessCode").evaluate((el, value) => { el.value = value; }, "a".repeat(64));
+  await page.locator("#lookupForm button[type='submit']").click();
+
+  const form = page.locator("#completePairAthleteForm");
+  await expect(form).toBeVisible();
+  await expect.poll(() => form.locator(".fields-grid").evaluate(el =>
+    getComputedStyle(el).gridTemplateColumns.trim().split(/\\s+/).length
+  )).toBe(1);
+  const formBox = await form.boundingBox();
+  expect(formBox).not.toBeNull();
+  expect(formBox.x).toBeGreaterThanOrEqual(0);
+  expect(formBox.x + formBox.width).toBeLessThanOrEqual(360);
+  const overflowingFields = await form.locator("input, select, button").evaluateAll(elements =>
+    elements.filter(el => {
+      const rect = el.getBoundingClientRect();
+      return rect.left < 0 || rect.right > window.innerWidth;
+    }).map(el => el.outerHTML)
+  );
+  expect(overflowingFields).toEqual([]);
+});
