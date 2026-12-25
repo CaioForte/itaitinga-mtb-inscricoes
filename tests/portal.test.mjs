@@ -246,6 +246,15 @@ test("conclusão da dupla associa o aceite da privacidade ao erro e foca falhas 
   assert.match(app, /focarResumoErro\(errorBox\)/);
 });
 
+test("resumo de erro da inscrição não desaparece ao editar outro campo", async () => {
+  const app = await read("../js/app.js");
+  assert.match(app, /const hadFieldError=el\.classList\.contains\("is-invalid"\);\s*limparErroCampo\(el\);\s*if \(hadFieldError\) \$\("step1Error"\)\.textContent="";/);
+  assert.match(app, /const hadFieldError=e\.target\.classList\.contains\("is-invalid"\);\s*limparErroCampo\(e\.target\);\s*if \(hadFieldError\) \$\("step1Error"\)\.textContent="";/);
+  assert.match(app, /\$\("a1Estado"\)\.addEventListener\("change",e => \{\s*\$\("step1Error"\)\.textContent="";/);
+  assert.match(app, /\$\("a2Estado"\)\.addEventListener\("change",e => \{\s*\$\("step1Error"\)\.textContent="";/);
+});
+
+
 test("erros do formulário preservam descrições e recebem foco acessível", async () => {
   const app = await read("../js/app.js");
   const html = await read("../index.html");
