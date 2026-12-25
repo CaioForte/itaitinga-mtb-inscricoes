@@ -818,24 +818,32 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
   carregarEstados();
   percursosProntos.then(() => tentarCarregarCategorias());
 
-  $("a1Estado").addEventListener("change",e => carregarCidades(1,e.target.value).catch(error => {
-    $("step1Error").textContent="Não foi possível carregar as cidades. Tente selecionar o estado novamente.";
-  }));
-  $("a2Estado").addEventListener("change",e => carregarCidades(2,e.target.value).catch(error => {
-    $("step1Error").textContent="Não foi possível carregar as cidades do segundo atleta. Tente novamente.";
-  }));
+  $("a1Estado").addEventListener("change",e => {
+    $("step1Error").textContent="";
+    carregarCidades(1,e.target.value).catch(error => {
+      $("step1Error").textContent="Não foi possível carregar as cidades. Tente selecionar o estado novamente.";
+    });
+  });
+  $("a2Estado").addEventListener("change",e => {
+    $("step1Error").textContent="";
+    carregarCidades(2,e.target.value).catch(error => {
+      $("step1Error").textContent="Não foi possível carregar as cidades do segundo atleta. Tente novamente.";
+    });
+  });
   $("registrationForm").querySelectorAll("#step1 input, #step1 select").forEach(el => {
     const clear=() => {
+      const hadFieldError=el.classList.contains("is-invalid");
       limparErroCampo(el);
-      $("step1Error").textContent="";
+      if (hadFieldError) $("step1Error").textContent="";
     };
     el.addEventListener("input",clear);
     el.addEventListener("change",clear);
   });
   $("registrationDocuments").addEventListener("change",e => {
     if (e.target.matches('input[type="file"]')) {
+      const hadFieldError=e.target.classList.contains("is-invalid");
       limparErroCampo(e.target);
-      $("step1Error").textContent="";
+      if (hadFieldError) $("step1Error").textContent="";
     }
   });
   ["a1Cpf","a2Cpf"].forEach(id => $(id).addEventListener("input",e => e.target.value=maskCPF(e.target.value)));
