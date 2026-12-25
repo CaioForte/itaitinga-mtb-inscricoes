@@ -839,3 +839,9 @@ test("foco permanece visível em ambientes de alto contraste", async () => {
   assert.match(css, /outline:\s*2px solid Highlight/);
   assert.match(css, /\.payment-lookup-form input:focus-visible/);
 });
+
+test("textos auxiliares da confirmação de pagamento mantêm contraste legível", async () => {
+  const css = await read("../css/payment.css");
+  assert.match(css, /\.protocol-box span\s*\{[^}]*color:\s*var\(--text-secondary\)/);
+  assert.match(css, /\.payment-note\s*\{[^}]*color:\s*var\(--text-secondary\)/);
+});
