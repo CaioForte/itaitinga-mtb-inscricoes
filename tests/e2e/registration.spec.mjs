@@ -118,6 +118,28 @@ async function preencherAtletaIndividual(page, categoryId = "categoria-teste") {
   await page.locator("#a1Cidade").selectOption("Itaitinga");
 }
 
+test("mantém o erro de consentimento até regulamento e privacidade serem aceitos", async ({ page }) => {
+  await mockApi(page);
+  await page.goto("/");
+  await preencherAtletaIndividual(page);
+  await page.locator("#btnToStep2").click();
+  await expect(page.locator("#step2")).toHaveClass(/active/);
+
+  await page.locator("#btnConfirmRegistration").click();
+  await expect(page.locator("#step2Error")).toContainText("Você precisa concordar com o Regulamento Oficial.");
+  await expect(page.locator("#acceptTerms")).toHaveAttribute("aria-invalid", "true");
+
+  await page.locator("#acceptTerms").check();
+  await expect(page.locator("#step2Error")).toContainText("Leia a Política de Privacidade");
+  await expect(page.locator("#acceptTerms")).not.toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#acceptPrivacyPolicy")).toHaveAttribute("aria-invalid", "true");
+
+  await page.locator("#acceptPrivacyPolicy").check();
+  await expect(page.locator("#step2Error")).toBeEmpty();
+  await expect(page.locator("#acceptTerms")).not.toHaveAttribute("aria-invalid", "true");
+  await expect(page.locator("#acceptPrivacyPolicy")).not.toHaveAttribute("aria-invalid", "true");
+});
+
 test("layout mobile mantém navegação funcional e sem rolagem horizontal", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await mockApi(page);
