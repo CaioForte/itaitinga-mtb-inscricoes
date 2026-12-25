@@ -2422,3 +2422,23 @@ test("formulário dinâmico do Atleta 2 se adapta a telas estreitas sem rolagem 
   );
   expect(overflowingFields).toEqual([]);
 });
+
+test("indicador de foco continua visível no modo de alto contraste", async ({ page }) => {
+  await mockApi(page);
+  await page.emulateMedia({ forcedColors: "active" });
+  await page.goto("/");
+  const input = page.locator("#lookupInput");
+  await input.focus();
+  await expect.poll(() => input.evaluate(el => {
+    const style = getComputedStyle(el);
+    return {
+      forcedColors: matchMedia("(forced-colors: active)").matches,
+      outlineStyle: style.outlineStyle,
+      outlineWidth: style.outlineWidth
+    };
+  })).toEqual({
+    forcedColors: true,
+    outlineStyle: "solid",
+    outlineWidth: "2px"
+  });
+});
