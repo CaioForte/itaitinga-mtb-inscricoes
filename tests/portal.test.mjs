@@ -725,6 +725,11 @@ test("campos de formulário usam fonte de 16px no celular para evitar zoom autom
 });
 
 
+test("instruções e avisos dos documentos usam cor de texto com contraste adequado", async () => {
+  const css = await read("../css/styles.css");
+  assert.match(css, /\.registration-document-help\s*\{[^}]*color:\s*var\(--text-secondary, #a1a1aa\)/);
+});
+
 test("mensagens de erro dos campos têm tamanho e espaçamento legíveis", async () => {
   const css = await read("../css/styles.css");
   assert.match(css, /\.field-error-message \{[^}]*margin-top: \.25rem;[^}]*font-size: \.9rem;[^}]*line-height: 1\.5;/);
