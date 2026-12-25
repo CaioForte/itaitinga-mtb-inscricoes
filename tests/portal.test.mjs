@@ -348,7 +348,7 @@ test("editor de avatar oferece ajuste de enquadramento pelo teclado", async () =
   const html = await read("../avatar.html");
   const script = await read("../js/avatar.js");
   assert.match(html, /role="group" tabindex="0" aria-label="Ajuste do enquadramento da foto do avatar"/);
-  assert.match(html, /id="avatarCanvasHelp"/);
+  assert.doesNotMatch(html, /avatarCanvasHelp|Após inserir uma foto, use as setas do teclado|Segure Shift para mover mais rápido|Também é possível arrastar a foto com o mouse ou toque/);
   assert.match(script, /canvas\.addEventListener\("keydown"/);
   assert.match(script, /event\.key === "ArrowLeft"/);
   assert.match(script, /event\.key === "ArrowRight"/);
