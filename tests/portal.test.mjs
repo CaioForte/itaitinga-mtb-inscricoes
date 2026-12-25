@@ -832,3 +832,10 @@ test("campos estáticos das páginas têm nome acessível associado", async () =
     }
   }
 });
+
+test("foco permanece visível em ambientes de alto contraste", async () => {
+  const css = await read("../css/styles.css");
+  assert.match(css, /@media\s*\(forced-colors:\s*active\)/);
+  assert.match(css, /outline:\s*2px solid Highlight/);
+  assert.match(css, /\.payment-lookup-form input:focus-visible/);
+});
