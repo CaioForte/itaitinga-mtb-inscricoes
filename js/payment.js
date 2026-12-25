@@ -22,6 +22,10 @@
   }
 
   function showFeedback(message, type) {
+    const isError = type === "is-error";
+    feedback.setAttribute("role", isError ? "alert" : "status");
+    feedback.setAttribute("aria-live", isError ? "assertive" : "polite");
+    feedback.setAttribute("aria-atomic", "true");
     feedback.textContent = message;
     feedback.className = "payment-feedback " + type;
     feedback.hidden = false;
