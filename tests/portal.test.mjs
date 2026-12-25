@@ -571,6 +571,14 @@ test("confirmação anuncia detalhes da inscrição e carregamento do pagamento"
 });
 
 
+test("erros da consulta de pagamento são anunciados com prioridade assertiva", async () => {
+  const payment = await read("../js/payment.js");
+  assert.match(payment, /const isError = type === "is-error"/);
+  assert.match(payment, /feedback\.setAttribute\("role", isError \? "alert" : "status"\)/);
+  assert.match(payment, /feedback\.setAttribute\("aria-live", isError \? "assertive" : "polite"\)/);
+  assert.match(payment, /feedback\.setAttribute\("aria-atomic", "true"\)/);
+});
+
 test("nova consulta de pagamento preserva o foco no botão e anuncia processamento", async () => {
   const payment = await read("../js/payment.js");
   assert.match(payment, /const retryWasVisible = !retryButton\.hidden/);
