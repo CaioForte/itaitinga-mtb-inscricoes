@@ -1317,14 +1317,14 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
         }
         finally{submit.disabled=false;completionForm.setAttribute("aria-busy","false");submit.textContent="Concluir meu cadastro";}
       });
-      completionForm?.addEventListener("input",ev=>{
-        const target=ev.target;
-        if(target.matches("input,select"))limparErroCampo(target);
-        completionForm.querySelector("#pairCompletionError").textContent="";
-      });
-      completionForm?.addEventListener("change",ev=>{
-        if(ev.target.matches("input,select"))limparErroCampo(ev.target);
-      });
+      const clearPairCompletionFieldError=target=>{
+        if(!target.matches("input,select"))return;
+        const hadFieldError=target.classList.contains("is-invalid");
+        limparErroCampo(target);
+        if(hadFieldError)completionForm.querySelector("#pairCompletionError").textContent="";
+      };
+      completionForm?.addEventListener("input",ev=>clearPairCompletionFieldError(ev.target));
+      completionForm?.addEventListener("change",ev=>clearPairCompletionFieldError(ev.target));
     } catch (error) {
       const message=error instanceof SyntaxError
         ? "O servidor retornou uma resposta inválida. Tente novamente."
