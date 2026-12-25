@@ -497,6 +497,12 @@ test("mapa do percurso anuncia o carregamento dos dados GPX", async () => {
 });
 
 
+test("botão de nova consulta na confirmação tem alvo de toque confortável", async () => {
+  const css = await read("../css/payment.css");
+  assert.match(css, /#paymentRetryButton \{[\s\S]*?width: 100%;[\s\S]*?min-height: 48px;/);
+  assert.match(css, /#paymentRetryButton\[hidden\] \{\s*display: none;/);
+});
+
 test("confirmação oculta nova tentativa quando o evento não pode ser identificado", async () => {
   const payment = await read("../js/payment.js");
   assert.ok(payment.includes('retryButton.hidden = true;'));
