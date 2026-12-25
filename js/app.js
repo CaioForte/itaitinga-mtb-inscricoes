@@ -487,7 +487,16 @@
       const reader = new FileReader();
       reader.onerror = () => reject(new Error("Não foi possível ler um dos documentos."));
       reader.onabort = () => reject(new Error("A leitura de um dos documentos foi cancelada. Selecione o arquivo novamente."));
-      reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+      reader.onload = () => {
+        const result = typeof reader.result === "string" ? reader.result : "";
+        const separator = result.indexOf(",");
+        const base64 = separator >= 0 ? result.slice(separator + 1) : "";
+        if (!result.startsWith("data:") || !base64) {
+          reject(new Error("Não foi possível preparar um dos documentos. Selecione o arquivo novamente."));
+          return;
+        }
+        resolve(base64);
+      };
       reader.readAsDataURL(file);
     });
   }
