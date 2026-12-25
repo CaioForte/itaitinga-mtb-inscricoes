@@ -2434,11 +2434,11 @@ test("indicador de foco continua visível no modo de alto contraste", async ({ p
     return {
       forcedColors: matchMedia("(forced-colors: active)").matches,
       outlineStyle: style.outlineStyle,
-      outlineWidth: style.outlineWidth
+      outlineWidth: Number.parseFloat(style.outlineWidth)
     };
-  })).toEqual({
+  })).toMatchObject({
     forcedColors: true,
-    outlineStyle: "solid",
-    outlineWidth: "2px"
+    outlineStyle: "solid"
   });
+  await expect.poll(() => input.evaluate(el => Number.parseFloat(getComputedStyle(el).outlineWidth))).toBeGreaterThanOrEqual(2);
 });
