@@ -176,10 +176,12 @@
     if(!["image/jpeg","image/png","image/webp"].includes(file.type)){status("Escolha uma imagem JPG, PNG ou WEBP.");photoInput.value="";return;}
     if(file.size>15*1024*1024){status("A foto deve ter no máximo 15 MB.");photoInput.value="";return;}
     if(objectUrl)URL.revokeObjectURL(objectUrl);
-    objectUrl=URL.createObjectURL(file);
+    const nextObjectUrl=URL.createObjectURL(file);
+    objectUrl=nextObjectUrl;
     status("Carregando a foto selecionada...");
     const img=new Image();
     img.onload=()=>{
+      if(objectUrl!==nextObjectUrl)return;
       photo=img;
       zoom=1;
       offsetX=0;
@@ -192,12 +194,13 @@
       draw();
     };
     img.onerror=()=>{
-      URL.revokeObjectURL(objectUrl);
+      if(objectUrl!==nextObjectUrl)return;
+      URL.revokeObjectURL(nextObjectUrl);
       objectUrl="";
       photoInput.value="";
       status("Não foi possível abrir essa imagem. A foto anterior foi preservada. Selecione outro arquivo JPG, PNG ou WEBP.");
     };
-    img.src=objectUrl;
+    img.src=nextObjectUrl;
   });
   ["avatarName","avatarTeam","avatarCategory"].forEach(id=>$(id).addEventListener("input",draw));
   $("avatarCategory").addEventListener("change",draw);
