@@ -634,6 +634,15 @@ test("prévia do avatar anuncia quando a foto está carregada e relaciona o cont
   assert.match(script, /Prévia do avatar vazia/);
 });
 
+test("perfil de elevação usa a distância total mesmo quando faltam altitudes no fim do GPX", async () => {
+  const script = await read("../js/percurso.js");
+  assert.match(script, /function drawElevation\(totalDistanceKm\)/);
+  assert.match(script, /const sampledDistance = elevationSamples\[elevationSamples\.length - 1\]\.distanceKm/);
+  assert.match(script, /Number\(totalDistanceKm\) \|\| sampledDistance/);
+  assert.match(script, /Há dados de altitude registrados até/);
+  assert.match(script, /drawElevation\(stats\.distanceKm\)/);
+});
+
 test("mapa e gráfico identificam o percurso e anunciam os valores do perfil", async () => {
   const script = await read("../js/percurso.js");
   assert.match(script, /Mapa interativo do percurso " \+ \(route\.nome/);
