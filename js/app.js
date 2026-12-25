@@ -934,8 +934,10 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
   function atualizarErrosConsentimento() {
     if (!consentValidationAttempted) return;
     const terms=$("acceptTerms"), privacy=$("acceptPrivacyPolicy"), error=$("step2Error");
-    terms.toggleAttribute("aria-invalid",!terms.checked);
-    privacy.toggleAttribute("aria-invalid",!privacy.checked);
+    if (terms.checked) terms.removeAttribute("aria-invalid");
+    else terms.setAttribute("aria-invalid","true");
+    if (privacy.checked) privacy.removeAttribute("aria-invalid");
+    else privacy.setAttribute("aria-invalid","true");
     if (!terms.checked) {
       error.textContent="Você precisa concordar com o Regulamento Oficial.";
     } else if (!privacy.checked) {
