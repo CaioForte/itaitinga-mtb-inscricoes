@@ -115,6 +115,7 @@
     const encerrado = registrationClosesAt !== null && now > registrationClosesAt;
     registrationPeriodOpen = !aguardandoAbertura && !encerrado;
     aplicarDisponibilidadeInscricao();
+    if (eventCapacityFull) return false;
 
     if (encerrado) {
       countdown.heading.textContent = "INSCRIÇÕES ENCERRADAS";
