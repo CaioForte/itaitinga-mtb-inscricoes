@@ -312,7 +312,7 @@
       throw new Error(result.mensagem || "Não foi possível carregar as categorias.");
     }
     categories = result.dados.categorias;
-    eventCapacityFull = Boolean(result.dados.full);
+    eventCapacityFull = Boolean(result.dados.full) || (categories.length > 0 && categories.every(cat => Boolean(cat.full)));
     eventAvailableSlots = result.dados.availableSlots == null ? null : Number(result.dados.availableSlots);
     eventDate = String(result.dados.eventDate || "").slice(0,10) || null;
     categories.sort((a, b) => {
