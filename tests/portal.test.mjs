@@ -13,6 +13,15 @@ test("configuração aponta para a API compartilhada e não usa dados simulados"
   assert.match(config, /EVENT_ID:/);
 });
 
+test("portal informa vagas disponíveis e impede seleção de categorias esgotadas", async () => {
+  const app = await read("../js/app.js");
+  assert.match(app, /eventCapacityFull/);
+  assert.match(app, /availableSlots/);
+  assert.match(app, /cat\.full/);
+  assert.match(app, /VAGAS ESGOTADAS/);
+  assert.match(app, /Todas as vagas deste evento foram preenchidas/);
+});
+
 test("página pública contém as etapas e campos essenciais da inscrição", async () => {
   const html = await read("../index.html");
   for (const id of [
