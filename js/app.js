@@ -83,8 +83,8 @@
     }
     const select = document.getElementById("categorySelect");
     const next = document.getElementById("btnToStep2");
-    if (select) select.disabled = disabled || !document.getElementById("a1Nascimento")?.value || !document.getElementById("a1Sexo")?.value;
-    if (next) next.disabled = disabled;
+    if (select) select.disabled = disabled || !document.getElementById("a1Nascimento")?.value || !document.getElementById("a1Sexo")?.value || select.options.length <= 1;
+    if (next) next.disabled = disabled || Boolean(select && select.options.length <= 1);
     document.querySelectorAll("[data-select-cat]").forEach(button => { button.disabled = disabled; });
     const paymentArea = document.getElementById("paymentActionsArea");
     if (disabled && paymentArea?.querySelector("#btnProceedInfinitePay")) {
