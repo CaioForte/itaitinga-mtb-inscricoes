@@ -31,6 +31,8 @@
   let registrationClosesAt = null;
   let eventAvailabilityVerified = false;
   let registrationPeriodOpen = false;
+  let eventCapacityFull = false;
+  let eventAvailableSlots = null;
   const formatarData = value => {
     if (!value) return "";
     const parts = String(value).slice(0,10).split("-");
@@ -73,7 +75,12 @@
     date: document.getElementById("countdownDate")
   };
   function aplicarDisponibilidadeInscricao() {
-    const disabled = !registrationPeriodOpen;
+    const disabled = !registrationPeriodOpen || eventCapacityFull;
+    if (eventCapacityFull) {
+      if (countdown.heading) countdown.heading.textContent = "VAGAS ESGOTADAS";
+      if (countdown.units) countdown.units.hidden = true;
+      if (countdown.date) countdown.date.textContent = "LIMITE DE INSCRIÇÕES ATINGIDO";
+    }
     const select = document.getElementById("categorySelect");
     const next = document.getElementById("btnToStep2");
     if (select) select.disabled = disabled || !document.getElementById("a1Nascimento")?.value || !document.getElementById("a1Sexo")?.value;
@@ -85,11 +92,13 @@
     }
     const formError = document.getElementById("step1Error");
     if (disabled && formError) {
-      formError.textContent = !eventAvailabilityVerified
-        ? "Não foi possível confirmar a disponibilidade das inscrições. Tente novamente em instantes."
-        : registrationOpensAt && Date.now() < registrationOpensAt
-          ? "As inscrições ainda não foram abertas."
-          : "O período de inscrições foi encerrado.";
+      formError.textContent = eventCapacityFull
+        ? "Todas as vagas deste evento foram preenchidas."
+        : !eventAvailabilityVerified
+          ? "Não foi possível confirmar a disponibilidade das inscrições. Tente novamente em instantes."
+          : registrationOpensAt && Date.now() < registrationOpensAt
+            ? "As inscrições ainda não foram abertas."
+            : "O período de inscrições foi encerrado.";
     }
   }
   function updateRegistrationCountdown() {
@@ -302,6 +311,8 @@
       throw new Error(result.mensagem || "Não foi possível carregar as categorias.");
     }
     categories = result.dados.categorias;
+    eventCapacityFull = Boolean(result.dados.full);
+    eventAvailableSlots = result.dados.availableSlots == null ? null : Number(result.dados.availableSlots);
     eventDate = String(result.dados.eventDate || "").slice(0,10) || null;
     categories.sort((a, b) => {
       const aOrder = routeOrder.has(String(a.routeId || "")) ? routeOrder.get(String(a.routeId)) : Number.MAX_SAFE_INTEGER;
@@ -318,6 +329,7 @@
     const idade = calcularIdade(nascimento, eventDate);
     if (idade === null) return [];
     return categories.filter(cat => {
+      if (eventCapacityFull || cat.full) return false;
       const min = cat.minAge == null ? null : Number(cat.minAge);
       const max = cat.maxAge == null ? null : Number(cat.maxAge);
       if (min !== null && idade < min) return false;
@@ -346,6 +358,7 @@
       const descricao = String(cat.description || "").split(" • Percurso:")[0].trim();
       const idadeMinima = cat.minAge == null || cat.minAge === "" ? "Não definida" : `${Number(cat.minAge)} anos`;
       const idadeMaxima = cat.maxAge == null || cat.maxAge === "" ? "Não definida" : `${Number(cat.maxAge)} anos`;
+      const disponibilidade = eventCapacityFull || cat.full ? "VAGAS ESGOTADAS" : cat.availableSlots != null ? `Restam ${Number(cat.availableSlots)} vaga(s)` : "";
       return `
       <article class="cat-card">
         <div>
@@ -358,6 +371,7 @@
           </div>
           <div class="cat-price"><span class="cat-price-label">Valor da inscrição</span>
             <strong>${escapeHTML(dinheiro(cat.price))}</strong></div>
+          ${disponibilidade ? `<p class="cat-meta" aria-label="Disponibilidade de vagas">${escapeHTML(disponibilidade)}</p>` : ""}
         </div>
       </article>`;
     }).join("") : '<p class="routes-loading" role="status">Nenhuma categoria disponível no momento.</p>';
