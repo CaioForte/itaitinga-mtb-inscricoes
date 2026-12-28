@@ -381,8 +381,7 @@ test("bloqueia novas inscrições após o encerramento configurado", async ({ pa
 test("formulário impede avançar sem categoria e dados obrigatórios", async ({ page }) => {
   await mockApi(page);
   await page.goto("/");
-  await page.locator("#btnToStep2").click();
-  await expect(page.locator("#step1Error")).toContainText("Selecione uma categoria");
+  await expect(page.locator("#btnToStep2")).toBeDisabled();
   await expect(page.locator("#step2")).not.toHaveClass(/active/);
 });
 
