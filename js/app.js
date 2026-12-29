@@ -1180,23 +1180,23 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
                 const status=String(doc.status||"PENDENTE").toUpperCase();
                 const label=status==="APROVADO"?"Aprovado":status==="RECUSADO"?"Precisa de correção":"Em análise";
                 const expired=doc.prazo && doc.prazo < new Date().toLocaleDateString("en-CA",{timeZone:"America/Fortaleza"});
-                return `<div style="padding:12px 0;border-top:1px solid #e2e8e3">
-                  <div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">
-                    <strong>${escapeHTML(docLabels[doc.tipo]||doc.tipo)}</strong>
-                    <span class="status-pill ${status==="APROVADO"?"status-paid":status==="RECUSADO"?"status-waiting":"status-other"}">${label}</span>
-                  </div>
-                  ${status==="RECUSADO"?`
-                    <p style="margin:8px 0;color:#8a3b26"><strong>Motivo:</strong> ${escapeHTML(doc.motivo||"Documento recusado pela organização.")}</p>
-                    <p class="lookup-hint" style="margin:5px 0 10px"><strong>Prazo para reenvio:</strong> ${escapeHTML(formatarData(doc.prazo)||doc.prazo||"Não informado")}</p>
-                    ${expired?`<p class="lookup-payment-notice" role="alert">O prazo para reenvio terminou. Entre em contato com a organização.</p>`:`
-                      <form class="document-resubmit-form" data-review-id="${escapeHTML(doc.reviewId)}" style="display:grid;gap:8px">
-                        <label class="field field-full"><span>Enviar documento corrigido</span><input type="file" data-review-file accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required></label>
-                        <button type="submit" class="lookup-pay-button">Enviar novo documento</button>
-                        <small class="registration-document-help">PDF, JPG, PNG ou WEBP — até 5 MB. O documento anterior será mantido no histórico.</small>
-                        <p class="form-error" data-review-error role="alert"></p>
-                      </form>`}`
-                  `:status==="PENDENTE"?`<p class="lookup-hint" style="margin:7px 0 0">Recebemos o arquivo e ele está aguardando análise da organização.</p>`:`<p class="lookup-hint" style="margin:7px 0 0">Este documento foi validado pela organização.</p>`}
-                </div>`;
+                let detail="";
+                if(status==="RECUSADO"){
+                  detail='<p style="margin:8px 0;color:#8a3b26"><strong>Motivo:</strong> '+escapeHTML(doc.motivo||"Documento recusado pela organização.")+'</p>'+
+                    '<p class="lookup-hint" style="margin:5px 0 10px"><strong>Prazo para reenvio:</strong> '+escapeHTML(formatarData(doc.prazo)||doc.prazo||"Não informado")+'</p>';
+                  detail+=expired
+                    ? '<p class="lookup-payment-notice" role="alert">O prazo para reenvio terminou. Entre em contato com a organização.</p>'
+                    : '<form class="document-resubmit-form" data-review-id="'+escapeHTML(doc.reviewId)+'" style="display:grid;gap:8px">'+
+                      '<label class="field field-full"><span>Enviar documento corrigido</span><input type="file" data-review-file accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required></label>'+
+                      '<button type="submit" class="lookup-pay-button">Enviar novo documento</button>'+
+                      '<small class="registration-document-help">PDF, JPG, PNG ou WEBP — até 5 MB. O documento anterior será mantido no histórico.</small>'+
+                      '<p class="form-error" data-review-error role="alert"></p></form>';
+                } else if(status==="PENDENTE") detail='<p class="lookup-hint" style="margin:7px 0 0">Recebemos o arquivo e ele está aguardando análise da organização.</p>';
+                else detail='<p class="lookup-hint" style="margin:7px 0 0">Este documento foi validado pela organização.</p>';
+                return '<div style="padding:12px 0;border-top:1px solid #e2e8e3">'+
+                  '<div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap">'+
+                  '<strong>'+escapeHTML(docLabels[doc.tipo]||doc.tipo)+'</strong>'+
+                  '<span class="status-pill '+(status==="APROVADO"?"status-paid":status==="RECUSADO"?"status-waiting":"status-other")+'">'+label+'</span></div>'+detail+'</div>';
               }).join("")}
             </section>` : ""}
           ${data.aguardandoPagamentoAtleta1 ? `
