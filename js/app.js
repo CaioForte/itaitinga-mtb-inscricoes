@@ -1103,7 +1103,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       const response=await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-lookup",{
         method:"POST",
         headers:{"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify({evento:cfg.EVENT_ID,cpf})
+        body:JSON.stringify({evento:cfg.EVENT_ID,cpf,codigoAcesso})
       });
       const apiConsultaMs = performance.now() - etapaDiagnostico;
       etapaDiagnostico = performance.now();
