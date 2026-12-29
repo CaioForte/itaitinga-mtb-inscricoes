@@ -1179,7 +1179,11 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
               ${data.documentosRevisao.map(doc=>{
                 const status=String(doc.status||"PENDENTE").toUpperCase();
                 const label=status==="APROVADO"?"Aprovado":status==="RECUSADO"?"Precisa de correção":"Em análise";
-                const expired=doc.prazo && doc.prazo < new Date().toLocaleDateString("en-CA",{timeZone:"America/Fortaleza"});
+                const hojePartes=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Fortaleza",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+                const hojeObj={};hojePartes.forEach(p=>{hojeObj[p.type]=p.value;});
+                const hojeISO=hojeObj.year+"-"+hojeObj.month+"-"+hojeObj.day;
+                const prazoISO=String(doc.prazo||"").slice(0,10);
+                const expired=Boolean(prazoISO && prazoISO.length===10 && prazoISO < hojeISO);
                 let detail="";
                 if(status==="RECUSADO"){
                   detail='<p style="margin:8px 0;color:#8a3b26"><strong>Motivo:</strong> '+escapeHTML(doc.motivo||"Documento recusado pela organização.")+'</p>'+
