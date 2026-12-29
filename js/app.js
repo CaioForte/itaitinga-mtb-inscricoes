@@ -365,13 +365,16 @@
       const vagasNecessarias = cat.isTeam || String(cat.participationType || "").toUpperCase() === "DUPLA" ? 2 : 1;
       const vagasInsuficientes = (eventAvailableSlots != null && eventAvailableSlots < vagasNecessarias) ||
         (cat.availableSlots != null && Number(cat.availableSlots) < vagasNecessarias);
-      const disponibilidade = eventCapacityFull || cat.full ? "VAGAS ESGOTADAS" :
-        vagasInsuficientes ? "VAGAS INSUFICIENTES PARA ESTA INSCRIÇÃO" :
+      const semVagas = Boolean(eventCapacityFull || cat.full || vagasInsuficientes);
+      const disponibilidade = semVagas ? "SEM VAGAS" :
         cat.availableSlots != null ? `Restam ${Number(cat.availableSlots)} vaga(s)` : "";
       return `
-      <article class="cat-card">
+      <article class="cat-card${semVagas ? " cat-card--full" : ""}"${semVagas ? ' aria-label="Categoria ' + escapeHTML(cat.name) + ', sem vagas disponíveis"' : ""}>
         <div>
-          <span class="cat-type">${escapeHTML(percurso)}</span>
+          <div class="cat-card-heading">
+            <span class="cat-type">${escapeHTML(percurso)}</span>
+            ${semVagas ? '<span class="cat-availability cat-availability--full" role="status">SEM VAGAS</span>' : ""}
+          </div>
           <h3 class="cat-name">${escapeHTML(cat.name)}</h3>
           <p class="cat-meta">${escapeHTML(descricao)}</p>
           <div class="cat-age-range" aria-label="Faixa etária da categoria">
@@ -380,7 +383,7 @@
           </div>
           <div class="cat-price"><span class="cat-price-label">Valor da inscrição</span>
             <strong>${escapeHTML(dinheiro(cat.price))}</strong></div>
-          ${disponibilidade ? `<p class="cat-meta" aria-label="Disponibilidade de vagas">${escapeHTML(disponibilidade)}</p>` : ""}
+          ${!semVagas && disponibilidade ? `<p class="cat-meta cat-availability-open" aria-label="Disponibilidade de vagas">${escapeHTML(disponibilidade)}</p>` : ""}
         </div>
       </article>`;
     }).join("") : '<p class="routes-loading" role="status">Nenhuma categoria disponível no momento.</p>';
