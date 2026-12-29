@@ -330,7 +330,10 @@
     const idade = calcularIdade(nascimento, eventDate);
     if (idade === null) return [];
     return categories.filter(cat => {
+      const vagasNecessarias = cat.isTeam || String(cat.participationType || "").toUpperCase() === "DUPLA" ? 2 : 1;
       if (eventCapacityFull || cat.full) return false;
+      if (eventAvailableSlots != null && eventAvailableSlots < vagasNecessarias) return false;
+      if (cat.availableSlots != null && Number(cat.availableSlots) < vagasNecessarias) return false;
       const min = cat.minAge == null ? null : Number(cat.minAge);
       const max = cat.maxAge == null ? null : Number(cat.maxAge);
       if (min !== null && idade < min) return false;
