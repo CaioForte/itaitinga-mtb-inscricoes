@@ -18,6 +18,9 @@ test("portal informa vagas disponíveis e impede seleção de categorias esgotad
   assert.match(app, /eventCapacityFull/);
   assert.match(app, /availableSlots/);
   assert.match(app, /cat\.full/);
+  assert.match(app, /vagasNecessarias = cat\.isTeam[\s\S]*?\? 2 : 1/);
+  assert.match(app, /eventAvailableSlots != null && eventAvailableSlots < vagasNecessarias/);
+  assert.match(app, /cat\.availableSlots != null && Number\(cat\.availableSlots\) < vagasNecessarias/);
   assert.match(app, /VAGAS ESGOTADAS/);
   assert.match(app, /Todas as vagas deste evento foram preenchidas/);
 });
