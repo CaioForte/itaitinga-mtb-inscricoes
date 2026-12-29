@@ -362,7 +362,12 @@
       const descricao = String(cat.description || "").split(" • Percurso:")[0].trim();
       const idadeMinima = cat.minAge == null || cat.minAge === "" ? "Não definida" : `${Number(cat.minAge)} anos`;
       const idadeMaxima = cat.maxAge == null || cat.maxAge === "" ? "Não definida" : `${Number(cat.maxAge)} anos`;
-      const disponibilidade = eventCapacityFull || cat.full ? "VAGAS ESGOTADAS" : cat.availableSlots != null ? `Restam ${Number(cat.availableSlots)} vaga(s)` : "";
+      const vagasNecessarias = cat.isTeam || String(cat.participationType || "").toUpperCase() === "DUPLA" ? 2 : 1;
+      const vagasInsuficientes = (eventAvailableSlots != null && eventAvailableSlots < vagasNecessarias) ||
+        (cat.availableSlots != null && Number(cat.availableSlots) < vagasNecessarias);
+      const disponibilidade = eventCapacityFull || cat.full ? "VAGAS ESGOTADAS" :
+        vagasInsuficientes ? "VAGAS INSUFICIENTES PARA ESTA INSCRIÇÃO" :
+        cat.availableSlots != null ? `Restam ${Number(cat.availableSlots)} vaga(s)` : "";
       return `
       <article class="cat-card">
         <div>
