@@ -160,6 +160,16 @@
     const eventYear = eventData.event_date ? String(eventData.event_date).slice(0,4) : "";
     if (heroYear) heroYear.textContent = eventYear;
     if (footerYear) footerYear.textContent = eventYear;
+    const xcmEventYear = document.getElementById("xcmEventYear");
+    if (xcmEventYear) xcmEventYear.textContent = eventYear;
+    const eventTitle = eventYear ? `Itaitinga MTB Race ${eventYear}` : "Itaitinga MTB Race";
+    document.title = `${eventTitle} — Inscrições Oficiais`;
+    const metaDescription = `Portal oficial de inscrições do ${eventTitle}. Consulte categorias, percursos e informações do evento.`;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", metaDescription);
+    document.querySelector('meta[property="og:title"]')?.setAttribute("content", `${eventTitle} — Inscrições Oficiais`);
+    document.querySelector('meta[property="og:description"]')?.setAttribute("content", metaDescription);
+    document.querySelector('meta[name="twitter:title"]')?.setAttribute("content", `${eventTitle} — Inscrições Oficiais`);
+    document.querySelector('meta[name="twitter:description"]')?.setAttribute("content", metaDescription);
     const eventDateValue = document.getElementById("eventDateValue");
     if (eventDateValue) eventDateValue.textContent = eventDate || "A definir";
     const xcmEventDate = document.getElementById("xcmEventDate");
