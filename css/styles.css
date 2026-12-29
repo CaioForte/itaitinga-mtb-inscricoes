@@ -2529,3 +2529,40 @@ body {
     outline-offset: 3px;
   }
 }
+
+
+/* Disponibilidade das categorias */
+.cat-card-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .55rem;
+}
+.cat-availability {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: .28rem .65rem;
+  font-size: .68rem;
+  font-weight: 800;
+  letter-spacing: .06em;
+  line-height: 1.25;
+}
+.cat-availability--full {
+  color: #fecaca;
+  background: rgba(239, 68, 68, .14);
+  border: 1px solid rgba(239, 68, 68, .42);
+}
+.cat-card--full {
+  border-color: rgba(239, 68, 68, .34);
+}
+.cat-card--full:hover {
+  border-color: rgba(239, 68, 68, .55);
+  transform: none;
+  box-shadow: 0 16px 42px rgba(0,0,0,.16);
+}
+.cat-availability-open {
+  color: var(--success);
+  font-weight: 600;
+}
