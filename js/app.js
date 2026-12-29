@@ -1065,9 +1065,70 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     event.target.removeAttribute("aria-invalid");
     event.target.setAttribute("aria-describedby","lookupHint");
     $("lookupResult").querySelector("#lookupError")?.remove();
-    $("lookupAccessCode").value = "";
     lookupAccessCode = "";
   });
+
+  function conectarReenvioDocumentos(box, cpfConsulta) {
+    box.querySelectorAll(".document-resubmit-form").forEach(reviewForm=>{
+      reviewForm.addEventListener("submit",async ev=>{
+        ev.preventDefault();
+        const fileInput=reviewForm.querySelector("[data-review-file]");
+        const errorBox=reviewForm.querySelector("[data-review-error]");
+        const submit=reviewForm.querySelector('button[type="submit"]');
+        const file=fileInput?.files?.[0];
+        errorBox.textContent="";
+        if(!file){errorBox.textContent="Selecione o documento corrigido.";return;}
+        const allowed=["application/pdf","image/jpeg","image/png","image/webp"];
+        if(file.size>5*1024*1024||!allowed.includes(file.type)){errorBox.textContent="O arquivo deve ser PDF, JPG, PNG ou WEBP e ter até 5 MB.";return;}
+        submit.disabled=true;submit.textContent="ENVIANDO DOCUMENTO...";
+        try{
+          const response=await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-document-resubmit",{
+            method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+            body:JSON.stringify({evento:cfg.EVENT_ID,cpf:cpfConsulta,reviewId:reviewForm.dataset.reviewId,nome:file.name,mimeType:file.type,arquivoBase64:await lerArquivo(file)})
+          },30000);
+          const result=await response.json().catch(()=>({}));
+          if(!response.ok||!result.sucesso)throw new Error(result.mensagem||"Não foi possível reenviar o documento.");
+          reviewForm.innerHTML='<p class="lookup-payment-notice" role="status">Documento reenviado com sucesso. Ele voltou para a fila de análise.</p>';
+          $("lookupForm").requestSubmit();
+        }catch(error){
+          errorBox.textContent=error.message||"Não foi possível reenviar o documento.";
+          submit.disabled=false;submit.textContent="Enviar novo documento";
+        }
+      });
+    });
+  }
+
+  function renderDocumentosRevisaoPublica(documentos) {
+    if(!Array.isArray(documentos)||!documentos.length)return "";
+    return '<section class="lookup-documents-review" aria-labelledby="lookupDocumentsReviewTitle" style="margin-top:18px;padding:15px;border:1px solid #dce5df;border-radius:12px;background:#f8faf8">'+
+      '<h4 id="lookupDocumentsReviewTitle" class="lookup-section-title">Situação dos documentos</h4>'+
+      documentos.map(doc=>{
+        const status=String(doc.status||"PENDENTE").toUpperCase();
+        const label=status==="APROVADO"?"Aprovado":status==="RECUSADO"?"Precisa de correção":"Em análise";
+        const hojeParts=new Intl.DateTimeFormat("en-CA",{timeZone:"America/Fortaleza",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+        const hoje={};hojeParts.forEach(part=>{hoje[part.type]=part.value;});
+        const hojeISO=hoje.year+"-"+hoje.month+"-"+hoje.day;
+        const prazo=String(doc.prazo||"").slice(0,10);
+        const expirado=Boolean(prazo&&prazo.length===10&&prazo<hojeISO);
+        let detalhe="";
+        if(status==="RECUSADO"){
+          detalhe='<p style="margin:8px 0;color:#8a3b26"><strong>Motivo:</strong> '+escapeHTML(doc.motivo||"Documento recusado pela organização.")+'</p>'+
+            '<p class="lookup-hint" style="margin:5px 0 10px"><strong>Prazo para reenvio:</strong> '+escapeHTML(formatarData(doc.prazo)||doc.prazo||"Não informado")+'</p>';
+          detalhe+=expirado
+            ? '<p class="lookup-payment-notice" role="alert">O prazo para reenvio terminou. Entre em contato com a organização.</p>'
+            : '<form class="document-resubmit-form" data-review-id="'+escapeHTML(doc.reviewId)+'" style="display:grid;gap:8px">'+
+              '<label class="field field-full"><span>Enviar documento corrigido</span><input type="file" data-review-file accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp" required></label>'+
+              '<button type="submit" class="lookup-pay-button">Enviar novo documento</button>'+
+              '<small class="registration-document-help">PDF, JPG, PNG ou WEBP — até 5 MB. O documento anterior será mantido no histórico.</small>'+
+              '<p class="form-error" data-review-error role="alert"></p></form>';
+        }else if(status==="PENDENTE"){
+          detalhe='<p class="lookup-hint" style="margin:7px 0 0">Recebemos o arquivo e ele está aguardando análise da organização.</p>';
+        }else{
+          detalhe='<p class="lookup-hint" style="margin:7px 0 0">Este documento foi validado pela organização.</p>';
+        }
+        return '<div style="padding:12px 0;border-top:1px solid #e2e8e3"><div style="display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap"><strong>'+escapeHTML(docLabels[doc.tipo]||doc.tipo)+'</strong><span class="status-pill '+(status==="APROVADO"?"status-paid":status==="RECUSADO"?"status-waiting":"status-other")+'">'+label+'</span></div>'+detalhe+'</div>';
+      }).join("")+'</section>';
+  }
 
   $("lookupForm").addEventListener("submit",async e => {
     e.preventDefault();
@@ -1076,8 +1137,8 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
     const box=$("lookupResult");
     const button=form.querySelector('button[type="submit"]');
     const cpf=String(input.value || "").replace(/\D/g,"");
-    const codigoAcesso=String($("lookupAccessCode")?.value||"").trim();
-    lookupAccessCode=codigoAcesso;
+    const codigoAcesso="";
+    lookupAccessCode="";
 
     box.innerHTML="";
     if (!validarCPF(cpf)) {
@@ -1103,7 +1164,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       const response=await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-lookup",{
         method:"POST",
         headers:{"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify({evento:cfg.EVENT_ID,cpf,codigoAcesso})
+        body:JSON.stringify({evento:cfg.EVENT_ID,cpf})
       });
       const apiConsultaMs = performance.now() - etapaDiagnostico;
       etapaDiagnostico = performance.now();
@@ -1128,8 +1189,10 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
           <p><strong>${escapeHTML(pagamentoResumo)}</strong></p>
           <p><strong>Placa:</strong> ${escapeHTML(data.numeroPlaca||"A definir")}</p>
           ${checkoutBasico ? `<div class="lookup-payment-box"><div><strong>Pagamento pendente</strong><span>Finalize o pagamento pelo checkout seguro da InfinitePay.</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutBasico)}" target="_blank" rel="noopener noreferrer">Pagar inscrição <span aria-hidden="true">↗</span></a></div>` : !data.dupla && String(data.pagamento||"").toUpperCase()==="PENDENTE" && data.periodoInscricaoAberto!==false ? `<p class="lookup-payment-notice">O link de pagamento ainda não está disponível. Consulte novamente em alguns instantes para tentar recuperar o checkout.</p>` : ""}
-          <p class="lookup-hint">Consulta básica realizada pelo CPF.</p>
+          ${renderDocumentosRevisaoPublica(data.documentosRevisao)}
+          <p class="lookup-hint">Consulta realizada pelo CPF.</p>
         </article>`;
+        conectarReenvioDocumentos(box,cpf);
         return;
       }
       const statusPagamento=String(data.pagamento || "").toUpperCase();
@@ -1244,34 +1307,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
               `<div class="lookup-payment-box"><div><strong>${data.dupla ? "Pagamento da dupla" : "Pagamento da inscrição"}</strong><span>${data.dupla ? "Finalize o pagamento conforme a opção escolhida para a dupla." : "Finalize o pagamento pelo checkout seguro da InfinitePay."}</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutUrl)}" target="_blank" rel="noopener noreferrer">${data.dupla ? (data.pagamentoIndividual ? "Pagar minha parte" : "Pagar dupla integralmente") : "Pagar inscrição"} <span aria-hidden="true">↗</span></a></div>` :
               `<div class="lookup-payment-notice">Não foi possível gerar o checkout agora. Consulte novamente em alguns instantes. Se o problema continuar, entre em contato com a organização.</div>`) : ""}
         </article>`;
-      box.querySelectorAll(".document-resubmit-form").forEach(reviewForm=>{
-        reviewForm.addEventListener("submit",async ev=>{
-          ev.preventDefault();
-          const fileInput=reviewForm.querySelector("[data-review-file]");
-          const errorBox=reviewForm.querySelector("[data-review-error]");
-          const submit=reviewForm.querySelector('button[type="submit"]');
-          const file=fileInput?.files?.[0];
-          errorBox.textContent="";
-          if(!codigoAcesso){errorBox.textContent="Informe o código individual de acesso para reenviar documentos.";return;}
-          if(!file){errorBox.textContent="Selecione o documento corrigido.";return;}
-          const allowed=["application/pdf","image/jpeg","image/png","image/webp"];
-          if(file.size>5*1024*1024||!allowed.includes(file.type)){errorBox.textContent="O arquivo deve ser PDF, JPG, PNG ou WEBP e ter até 5 MB.";return;}
-          submit.disabled=true;submit.textContent="ENVIANDO DOCUMENTO...";
-          try{
-            const response=await fetchWithTimeout(cfg.API_BASE_URL.replace(/\/$/,"")+"/public/registration-document-resubmit",{
-              method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
-              body:JSON.stringify({evento:cfg.EVENT_ID,cpf,codigoAcesso,reviewId:reviewForm.dataset.reviewId,nome:file.name,mimeType:file.type,arquivoBase64:await lerArquivo(file)})
-            },30000);
-            const result=await response.json().catch(()=>({}));
-            if(!response.ok||!result.sucesso)throw new Error(result.mensagem||"Não foi possível reenviar o documento.");
-            reviewForm.innerHTML='<p class="lookup-payment-notice" role="status">Documento reenviado com sucesso. Ele voltou para a fila de análise.</p>';
-            $("lookupForm").requestSubmit();
-          }catch(error){
-            errorBox.textContent=error.message||"Não foi possível reenviar o documento.";
-            submit.disabled=false;submit.textContent="Enviar novo documento";
-          }
-        });
-      });
+      conectarReenvioDocumentos(box,cpf);
       box.querySelectorAll("[data-lookup-payment-option]").forEach(button=>{
         button.addEventListener("click",async()=>{
           const optionButtons=Array.from(box.querySelectorAll("[data-lookup-payment-option]"));
