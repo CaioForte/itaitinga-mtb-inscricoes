@@ -2566,3 +2566,61 @@ body {
   color: var(--success);
   font-weight: 600;
 }
+
+
+/* Reenvio de documentos: evita que o seletor nativo ultrapasse o card no celular */
+.lookup-documents-review,
+.lookup-documents-review * {
+  box-sizing: border-box;
+}
+.lookup-documents-review {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+.document-resubmit-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.document-resubmit-form .field,
+.document-resubmit-form .field-full {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.document-resubmit-form input[type="file"] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: .55rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--bg-primary);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: .78rem;
+}
+.document-resubmit-form button[type="submit"] {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.3;
+}
+.document-resubmit-form .registration-document-help,
+.document-resubmit-form .form-error {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
