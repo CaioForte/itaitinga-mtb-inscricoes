@@ -190,6 +190,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
+    if (!eventId) return;
     const full = document.getElementById("assistantFullChat");
     if (full) makeChat(full);
     else createFloatingWidget();
