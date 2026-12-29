@@ -2,7 +2,7 @@
   "use strict";
   const cfg = window.MTB_CONFIG || {};
   const apiBase = String(cfg.API_BASE_URL || "").replace(/\/$/, "");
-  const eventId = String(cfg.EVENT_ID || "MTB2026");
+  const eventId = String(cfg.EVENT_ID || "").trim();
   const history = [];
 
   async function fetchWithTimeout(url, options = {}, timeoutMs = 30000) {
