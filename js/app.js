@@ -378,8 +378,8 @@
         cat.routeDistanceKm != null ? Number(cat.routeDistanceKm).toLocaleString("pt-BR") + " km" : ""
       ].filter(Boolean).join(" • ");
       const descricao = String(cat.description || "").split(" • Percurso:")[0].trim();
-      const idadeMinima = cat.minAge == null || cat.minAge === "" ? "Não definida" : `${Number(cat.minAge)} anos`;
-      const idadeMaxima = cat.maxAge == null || cat.maxAge === "" ? "Não definida" : `${Number(cat.maxAge)} anos`;
+      const idadeMinima = cat.minAge == null || cat.minAge === "" ? "Livre" : `${Number(cat.minAge)} anos`;
+      const idadeMaxima = cat.maxAge == null || cat.maxAge === "" ? "Livre" : `${Number(cat.maxAge)} anos`;
       const vagasNecessarias = cat.isTeam || String(cat.participationType || "").toUpperCase() === "DUPLA" ? 2 : 1;
       const vagasInsuficientes = (eventAvailableSlots != null && eventAvailableSlots < vagasNecessarias) ||
         (cat.availableSlots != null && Number(cat.availableSlots) < vagasNecessarias);
