@@ -2578,12 +2578,16 @@ body {
 .lookup-documents-review .lookup-hint {
   color: #26332b;
 }
-.lookup-documents-review .status-pill {
-  color: inherit;
+.lookup-documents-review .status-pill.status-other {
+  color: #fff !important;
+  background: #087443 !important;
+  border: 1px solid #087443 !important;
+  border-radius: 999px;
+  padding: .4rem .75rem;
+  font-weight: 800;
 }
 .lookup-documents-review .status-paid { color: #087443; }
 .lookup-documents-review .status-waiting { color: #925500; }
-.lookup-documents-review .status-pill.status-other { color: #087443 !important; }
 
 /* Card de documentos no mesmo padrão visual do card de pagamento */
 .lookup-documents-review.lookup-payment-box {
