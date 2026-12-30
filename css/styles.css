@@ -2585,31 +2585,29 @@ body {
 .lookup-documents-review .status-waiting { color: #925500; }
 .lookup-documents-review .status-other { color: #46534a; }
 
-/* Botão de reenvio no padrão visual do botão de pagamento */
-.lookup-documents-review .document-resubmit-form button.lookup-pay-button,
-.lookup-documents-review .document-resubmit-form button[type="submit"] {
-  display: inline-flex;
+/* Card de documentos no mesmo padrão visual do card de pagamento */
+.lookup-documents-review.lookup-payment-box {
+  display: block;
   width: 100%;
-  min-height: 46px;
-  align-items: center;
-  justify-content: center;
-  padding: .85rem 1.15rem;
-  border: 0;
-  border-radius: 999px;
-  background: #087443 !important;
-  color: #fff !important;
-  font: inherit;
-  font-weight: 800;
-  text-align: center;
-  cursor: pointer;
-  transition: transform .15s ease, filter .15s ease;
+  min-width: 0;
+  max-width: 100%;
+  margin-top: 1.2rem;
+  padding: 1.1rem;
+  border: 1px solid #f0d28b;
+  border-radius: var(--radius-md);
+  background: #fff8e8;
+  overflow: hidden;
 }
-.lookup-documents-review .document-resubmit-form button.lookup-pay-button:hover,
-.lookup-documents-review .document-resubmit-form button[type="submit"]:hover {
-  background: #087443 !important;
-  color: #fff !important;
-  filter: brightness(1.08);
-  transform: translateY(-1px);
+.lookup-documents-review .lookup-section-title,
+.lookup-documents-review strong {
+  color: #684000;
+}
+.lookup-documents-review p,
+.lookup-documents-review .lookup-hint {
+  color: #795b2b;
+}
+.lookup-documents-review > div {
+  border-top-color: #f0dcae !important;
 }
 
 /* Reenvio de documentos: evita que o seletor nativo ultrapasse o card no celular */
