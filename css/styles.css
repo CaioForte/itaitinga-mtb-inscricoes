@@ -2585,6 +2585,33 @@ body {
 .lookup-documents-review .status-waiting { color: #925500; }
 .lookup-documents-review .status-other { color: #46534a; }
 
+/* Botão de reenvio no padrão visual do botão de pagamento */
+.lookup-documents-review .document-resubmit-form button.lookup-pay-button,
+.lookup-documents-review .document-resubmit-form button[type="submit"] {
+  display: inline-flex;
+  width: 100%;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: .85rem 1.15rem;
+  border: 0;
+  border-radius: 999px;
+  background: #087443 !important;
+  color: #fff !important;
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+  transition: transform .15s ease, filter .15s ease;
+}
+.lookup-documents-review .document-resubmit-form button.lookup-pay-button:hover,
+.lookup-documents-review .document-resubmit-form button[type="submit"]:hover {
+  background: #087443 !important;
+  color: #fff !important;
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
 /* Reenvio de documentos: evita que o seletor nativo ultrapasse o card no celular */
 .lookup-documents-review,
 .lookup-documents-review * {
