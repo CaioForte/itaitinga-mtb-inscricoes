@@ -358,10 +358,18 @@
   function renderCategories() {
     const dadosAtletaPreenchidos = Boolean($("a1Nascimento")?.value && $("a1Sexo")?.value && calcularIdade($("a1Nascimento").value, eventDate) !== null);
     const disponiveis = categoriasCompativeisComAtleta1();
+    // Mantém a ordem oficial dos percursos recebida em /public/routes.
+    // O sort anterior por displayOrder/order ignorava o percurso e podia
+    // misturar categorias de percursos diferentes.
     const catalogo = [...categories].sort((a, b) => {
-      const aOrder = Number(a.displayOrder ?? a.order ?? 0);
-      const bOrder = Number(b.displayOrder ?? b.order ?? 0);
-      return aOrder - bOrder || String(a.name || "").localeCompare(String(b.name || ""), "pt-BR");
+      const aOrder = routeOrder.has(String(a.routeId || ""))
+        ? routeOrder.get(String(a.routeId))
+        : Number.MAX_SAFE_INTEGER;
+      const bOrder = routeOrder.has(String(b.routeId || ""))
+        ? routeOrder.get(String(b.routeId))
+        : Number.MAX_SAFE_INTEGER;
+      return aOrder - bOrder ||
+        String(a.name || "").localeCompare(String(b.name || ""), "pt-BR");
     });
     $("categoriesGrid").hidden = false;
     $("categoriesGrid").innerHTML = catalogo.length ? catalogo.map(cat => {
