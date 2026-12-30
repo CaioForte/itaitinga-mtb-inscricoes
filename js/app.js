@@ -1100,7 +1100,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
 
   function renderDocumentosRevisaoPublica(documentos) {
     if(!Array.isArray(documentos)||!documentos.length)return "";
-    return '<section class="lookup-documents-review" aria-labelledby="lookupDocumentsReviewTitle" style="margin-top:18px;padding:15px;border:1px solid #dce5df;border-radius:12px;background:#f8faf8">'+
+    return '<section class="lookup-documents-review lookup-payment-box" aria-labelledby="lookupDocumentsReviewTitle">'+
       '<h4 id="lookupDocumentsReviewTitle" class="lookup-section-title">Situação dos documentos</h4>'+
       documentos.map(doc=>{
         const status=String(doc.status||"PENDENTE").toUpperCase();
