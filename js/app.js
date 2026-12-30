@@ -1181,14 +1181,15 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       }
 
       const data=result.dados;
+      const pagamentoDisponivel = data.periodoInscricaoAberto !== false && data.inscricoesEncerradas !== true && data.vagasEsgotadas !== true;
       if(data.autenticacaoNecessaria){
         const pagamentoResumo=String(data.pagamento||"").toUpperCase()==="PAGO"?"Pagamento confirmado":String(data.pagamento||"").toUpperCase()==="PENDENTE"?"Aguardando pagamento":(data.pagamento||"Não informado");
-        const checkoutBasico=String(data.pagamento||"").toUpperCase()==="PENDENTE" && data.periodoInscricaoAberto!==false && checkoutInfinitePayValido(data.checkoutUrl) ? data.checkoutUrl : "";
+        const checkoutBasico=String(data.pagamento||"").toUpperCase()==="PENDENTE" && pagamentoDisponivel && checkoutInfinitePayValido(data.checkoutUrl) ? data.checkoutUrl : "";
         box.innerHTML=`<article class="result-card lookup-card">
           <div class="result-header lookup-result-header"><div><span class="lookup-eyebrow">ITAITINGA MTB RACE</span><strong class="lookup-title">Inscrição localizada</strong><div class="lookup-category-highlight">${escapeHTML(data.categoria||"Categoria não informada")}</div>${data.percurso ? `<div class="lookup-hint"><strong>Percurso:</strong> ${escapeHTML(data.percurso)}</div>` : ""}</div></div>
           <p><strong>${escapeHTML(pagamentoResumo)}</strong></p>
           <p><strong>Placa:</strong> ${escapeHTML(data.numeroPlaca||"A definir")}</p>
-          ${checkoutBasico ? `<div class="lookup-payment-box"><div><strong>Pagamento pendente</strong><span>Finalize o pagamento pelo checkout seguro da InfinitePay.</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutBasico)}" target="_blank" rel="noopener noreferrer">Pagar inscrição <span aria-hidden="true">↗</span></a></div>` : !data.dupla && String(data.pagamento||"").toUpperCase()==="PENDENTE" && data.periodoInscricaoAberto!==false ? `<p class="lookup-payment-notice">O link de pagamento ainda não está disponível. Consulte novamente em alguns instantes para tentar recuperar o checkout.</p>` : ""}
+          ${checkoutBasico ? `<div class="lookup-payment-box"><div><strong>Pagamento pendente</strong><span>Finalize o pagamento pelo checkout seguro da InfinitePay.</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutBasico)}" target="_blank" rel="noopener noreferrer">Pagar inscrição <span aria-hidden="true">↗</span></a></div>` : !data.dupla && String(data.pagamento||"").toUpperCase()==="PENDENTE" && data.vagasEsgotadas ? `<p class="lookup-payment-notice">As vagas deste evento ou categoria foram preenchidas. O pagamento não está mais disponível.</p>` : !data.dupla && String(data.pagamento||"").toUpperCase()==="PENDENTE" && pagamentoDisponivel ? `<p class="lookup-payment-notice">O link de pagamento ainda não está disponível. Consulte novamente em alguns instantes para tentar recuperar o checkout.</p>` : ""}
           ${renderDocumentosRevisaoPublica(data.documentosRevisao)}
           <p class="lookup-hint">Consulta realizada pelo CPF.</p>
         </article>`;
@@ -1198,7 +1199,7 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
       const statusPagamento=String(data.pagamento || "").toUpperCase();
       const pagamentoLabel=statusPagamento==="PAGO" ? "Pagamento confirmado" :
         statusPagamento==="PENDENTE" ? "Aguardando pagamento" : (data.pagamento || "Não informado");
-      const checkoutUrl=statusPagamento==="PENDENTE" && data.periodoInscricaoAberto !== false && checkoutInfinitePayValido(data.checkoutUrl) ? data.checkoutUrl : "";
+      const checkoutUrl=statusPagamento==="PENDENTE" && pagamentoDisponivel && checkoutInfinitePayValido(data.checkoutUrl) ? data.checkoutUrl : "";
       const atleta2=data.dupla&&data.isAtleta2?(data.atletas||[])[0]:null;
       const docsHtml=(data.documentosObrigatorios||[]).map((type,index)=>{
         const helpId=`complete-document-help-${index+1}`;
@@ -1295,14 +1296,15 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             `<div class="lookup-payment-notice">${data.pagamentoIndividual ? "Sua parte do pagamento está confirmada. Obrigado!" : "O pagamento integral da dupla já foi confirmado pelo Atleta 1. Você não precisa pagar novamente."}</div>` :
             data.pagamentoIndividual && checkoutUrl && !data.inscricoesEncerradas ?
               `<div class="lookup-payment-box"><div><strong>Pagamento do Atleta 2</strong><span>O Atleta 1 pagou apenas a própria parte. Realize o pagamento da sua parte para concluir a inscrição da dupla.</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutUrl)}" target="_blank" rel="noopener noreferrer">Pagar minha parte <span aria-hidden="true">↗</span></a></div>` :
-            data.pagamentoIndividual && !data.inscricoesEncerradas ?
+            data.pagamentoIndividual && pagamentoDisponivel ?
               `<div class="lookup-payment-notice">O pagamento foi dividido, mas o link da sua parte ainda não está disponível. Tente consultar novamente em instantes.</div>` :
               `<div class="lookup-payment-notice">${data.inscricoesEncerradas ? "O período de inscrições foi encerrado." : data.opcaoPagamentoSelecionada ? "O pagamento integral da dupla será realizado pelo Atleta 1. Você não precisa efetuar outro pagamento." : "Aguardando o Atleta 1 escolher a forma de pagamento da dupla."}</div>`) :
             data.dupla && statusPagamento==="PAGO" && !data.duplaCompleta ?
               `<div class="lookup-payment-notice">${data.pagamentoIndividual ? "Sua parte está paga. A confirmação da dupla depende do pagamento e da conclusão do cadastro do Atleta 2." : "Pagamento integral confirmado. A dupla ficará totalmente confirmada assim que o Atleta 2 concluir o cadastro e enviar os documentos."}</div>` :
-            data.dupla && !data.isAtleta2 && statusPagamento==="PENDENTE" && (!checkoutUrl || data.opcaoPagamentoAlteravel) && !data.inscricoesEncerradas ?
+            data.dupla && !data.isAtleta2 && statusPagamento==="PENDENTE" && (!checkoutUrl || data.opcaoPagamentoAlteravel) && pagamentoDisponivel ?
               `<div class="lookup-payment-box lookup-payment-options" role="group" aria-label="Opções de pagamento da dupla"><div><strong>Escolha como pagar a dupla</strong><span>Atleta 1: selecione pagar o valor integral ou somente sua parte.</span></div><button type="button" class="lookup-pay-button" data-lookup-payment-option="INTEGRAL">Pagar dupla integralmente — ${escapeHTML(dinheiro(data.valorTotalDupla))}</button><button type="button" class="lookup-pay-button" data-lookup-payment-option="PARTE">Pagar apenas minha parte — ${escapeHTML(dinheiro(Math.floor(Math.round(Number(data.valorTotalDupla||0)*100)/2)/100))}</button></div>` :
-            statusPagamento==="PENDENTE" ? (data.inscricoesEncerradas ?
+            statusPagamento==="PENDENTE" ? (data.vagasEsgotadas ?
+              `<div class="lookup-payment-notice">As vagas deste evento ou categoria foram preenchidas. O pagamento não está mais disponível.</div>` : data.inscricoesEncerradas || data.periodoInscricaoAberto === false ?
               `<div class="lookup-payment-notice">O período de inscrições foi encerrado. O pagamento não está mais disponível pelo portal.</div>` : checkoutUrl ?
               `<div class="lookup-payment-box"><div><strong>${data.dupla ? "Pagamento da dupla" : "Pagamento da inscrição"}</strong><span>${data.dupla ? "Finalize o pagamento conforme a opção escolhida para a dupla." : "Finalize o pagamento pelo checkout seguro da InfinitePay."}</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutUrl)}" target="_blank" rel="noopener noreferrer">${data.dupla ? (data.pagamentoIndividual ? "Pagar minha parte" : "Pagar dupla integralmente") : "Pagar inscrição"} <span aria-hidden="true">↗</span></a></div>` :
               `<div class="lookup-payment-notice">Não foi possível gerar o checkout agora. Consulte novamente em alguns instantes. Se o problema continuar, entre em contato com a organização.</div>`) : ""}
