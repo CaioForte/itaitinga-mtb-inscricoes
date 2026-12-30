@@ -1294,7 +1294,9 @@ ${two ? `<div class="review-group"><h4>Atleta 2</h4><div><strong>${escapeHTML(tw
             </form>` : ""}
           ${data.dupla && data.isAtleta2 ? (data.aguardandoPagamentoAtleta1 ? "" : statusPagamento==="PAGO" ?
             `<div class="lookup-payment-notice">${data.pagamentoIndividual ? "Sua parte do pagamento está confirmada. Obrigado!" : "O pagamento integral da dupla já foi confirmado pelo Atleta 1. Você não precisa pagar novamente."}</div>` :
-            data.pagamentoIndividual && checkoutUrl && !data.inscricoesEncerradas ?
+            data.vagasEsgotadas ? `<div class="lookup-payment-notice">As vagas deste evento ou categoria foram preenchidas. O pagamento não está mais disponível.</div>` :
+            data.inscricoesEncerradas || data.periodoInscricaoAberto === false ? `<div class="lookup-payment-notice">O período de inscrições foi encerrado. O pagamento não está mais disponível pelo portal.</div>` :
+            data.pagamentoIndividual && checkoutUrl ?
               `<div class="lookup-payment-box"><div><strong>Pagamento do Atleta 2</strong><span>O Atleta 1 pagou apenas a própria parte. Realize o pagamento da sua parte para concluir a inscrição da dupla.</span></div><a class="lookup-pay-button" href="${escapeHTML(checkoutUrl)}" target="_blank" rel="noopener noreferrer">Pagar minha parte <span aria-hidden="true">↗</span></a></div>` :
             data.pagamentoIndividual && pagamentoDisponivel ?
               `<div class="lookup-payment-notice">O pagamento foi dividido, mas o link da sua parte ainda não está disponível. Tente consultar novamente em instantes.</div>` :
