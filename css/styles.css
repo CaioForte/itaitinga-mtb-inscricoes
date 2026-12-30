@@ -2568,6 +2568,23 @@ body {
 }
 
 
+/* Contraste da situação dos documentos na consulta por CPF */
+.lookup-documents-review {
+  color: #26332b;
+}
+.lookup-documents-review .lookup-section-title,
+.lookup-documents-review strong,
+.lookup-documents-review p,
+.lookup-documents-review .lookup-hint {
+  color: #26332b;
+}
+.lookup-documents-review .status-pill {
+  color: inherit;
+}
+.lookup-documents-review .status-paid { color: #087443; }
+.lookup-documents-review .status-waiting { color: #925500; }
+.lookup-documents-review .status-other { color: #46534a; }
+
 /* Reenvio de documentos: evita que o seletor nativo ultrapasse o card no celular */
 .lookup-documents-review,
 .lookup-documents-review * {
