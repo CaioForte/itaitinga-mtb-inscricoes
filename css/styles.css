@@ -2583,7 +2583,7 @@ body {
 }
 .lookup-documents-review .status-paid { color: #087443; }
 .lookup-documents-review .status-waiting { color: #925500; }
-.lookup-documents-review .status-other { color: #46534a; }
+.lookup-documents-review .status-pill.status-other { color: #795b2b !important; }
 
 /* Card de documentos no mesmo padrão visual do card de pagamento */
 .lookup-documents-review.lookup-payment-box {
